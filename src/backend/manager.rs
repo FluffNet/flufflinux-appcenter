@@ -7,7 +7,7 @@ mod navigation;
 mod queue;
 mod recovery_state;
 mod update_state;
-use super::{bytes, flag, normalized_id, number, progress, rows, storage, text};
+use super::{app_id, bytes, flag, normalized_id, number, progress, rows, storage, text};
 use serde_json::{json, Map, Value};
 use std::{
     collections::{HashMap, VecDeque},
@@ -326,7 +326,7 @@ impl Manager {
     }
     fn catalog_app(&self, id: &str) -> Option<&Value> {
         self.metadata
-            .get(normalized_id(id))
+            .get(id).or_else(|| self.metadata.get(normalized_id(id)))
             .and_then(|index| self.properties["catalog"].get(*index))
     }
     fn finish_envelope(&mut self, result: Value) -> Value {

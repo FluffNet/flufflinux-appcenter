@@ -44,12 +44,14 @@ impl Manager {
         if !flag(&self.properties, "installedLoading") {
             for source in std::mem::take(&mut self.pending_installed_links) {
                 let id = link_id(&source).unwrap_or_default();
-                let id = normalized_id(&id);
+                let id = if rows(&self.properties["installedApps"]).iter().any(|app| app_id(app).eq_ignore_ascii_case(&id)) {
+                    id.as_str()
+                } else { normalized_id(&id) };
                 let mut matching = None;
                 let mut folded = HashSet::new();
                 if text(&self.properties, "installedError").is_empty() {
                     for app in rows(&self.properties["installedApps"]) {
-                        let candidate = normalized_id(text(app, "id"));
+                        let candidate = app_id(app);
                         if candidate == id {
                             matching = Some(app.clone());
                             folded = HashSet::from([candidate.to_owned()]);
@@ -117,10 +119,13 @@ impl Manager {
                 }
                 return;
             }
-            let normalized = normalized_id(&id);
+            let normalized = if self.metadata.keys().any(|key| key.eq_ignore_ascii_case(&id))
+                || rows(&self.properties["installedApps"]).iter().any(|app| app_id(app).eq_ignore_ascii_case(&id)) {
+                id.as_str()
+            } else { normalized_id(&id) };
             if let Some(app) = rows(&self.properties["installedApps"])
                 .iter()
-                .find(|app| normalized_id(text(app, "id")) == normalized)
+                .find(|app| app_id(app) == normalized)
                 .cloned()
             {
                 self.signal("appOpened", json!([app]));
@@ -137,7 +142,7 @@ impl Manager {
                 .chain(
                     rows(&self.properties["installedApps"])
                         .iter()
-                        .map(|app| normalized_id(text(app, "id"))),
+                        .map(app_id),
                 )
                 .filter(|candidate| candidate.eq_ignore_ascii_case(normalized))
                 .map(String::from)
@@ -146,7 +151,7 @@ impl Manager {
                 let canonical = matches.iter().next().unwrap();
                 let app = rows(&self.properties["installedApps"])
                     .iter()
-                    .find(|app| normalized_id(text(app, "id")) == canonical)
+                    .find(|app| app_id(app) == canonical)
                     .cloned()
                     .unwrap_or_else(|| self.metadata(canonical));
                 self.signal("appOpened", json!([app]));

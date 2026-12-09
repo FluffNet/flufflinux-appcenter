@@ -101,7 +101,7 @@ Page {
     }
     function catalogId(app) {
         const ref = String(app.flatpakRef || "").split("/")
-        return ref.length === 4 ? ref[1] : String(app.id).replace(/\.desktop$/, "")
+        return ref.length === 4 ? ref[1] : window.appId(app)
     }
     readonly property var recommendedApps: {
         const available = {}

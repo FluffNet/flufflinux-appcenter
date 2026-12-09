@@ -31,6 +31,36 @@ TestCase {
         function retryJob(index) { requested = "retry:" + index }
     }
     AppCenter.Main { id: main; backend: backend; visible: true }
+    function test_telegram_keeps_canonical_identity_for_sizes_and_jobs() {
+        const app={id:"org.telegram.desktop",name:"Telegram",developer:"Telegram FZ-LLC",icon:"",description:"",summary:"",screenshots:[],
+            category:"Internet",license:"",homepage:"",flatpakRef:"app/org.telegram.desktop/x86_64/stable",remote:"flathub"}
+        backend.jobs=[];backend.installedApps=[]
+        main.catalog=[app]
+        compare(main.normalizedId(app.id),app.id)
+        compare(main.normalizedId("org.telegram.desktop.desktop"),app.id)
+        compare(main.normalizedId("org.mozilla.firefox.desktop"),"org.mozilla.firefox")
+        compare(main.appId({id:"org.example.App.desktop",flatpakRef:"app/org.example.App.desktop/x86_64/stable"}),"org.example.App.desktop")
+        compare(main.appId({id:"org.example.App.desktop",installedBranch:"stable"}),"org.example.App.desktop")
+        compare(main.catalogApp(app.id),app)
+        backend.installSizes={[app.id]:{state:"ready",appSize:"120.07 MiB",totalSize:"1.20 GiB"}}
+        main.openApp(app)
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        compare(findChild(stack.currentItem,"appDownloadSize").text,"120.07 MiB")
+        backend.jobs=[{id:app.id,name:app.name,index:44,action:"install",active:true,queued:false,operations:[]}]
+        compare(main.jobForApp(app).index,44)
+        verify(findChild(stack.currentItem,"cancelAppButton").visible)
+        const base=Object.assign({},app,{id:"org.example.App",flatpakRef:"app/org.example.App/x86_64/stable"})
+        const desktop=Object.assign({},app,{id:"org.example.App.desktop",flatpakRef:"app/org.example.App.desktop/x86_64/stable"})
+        main.catalog=[base,desktop]
+        backend.installedApps=[Object.assign({},base,{installation:"user",installedBranch:"stable",installedRef:base.flatpakRef})]
+        compare(main.findInstalled(desktop),null,"A distinct canonical .desktop app must not match its shorter neighbor")
+        backend.installedApps=backend.installedApps.concat([Object.assign({},desktop,{installation:"user",installedBranch:"stable",installedRef:desktop.flatpakRef})])
+        compare(main.findInstalled(desktop).id,desktop.id)
+        backend.installedApps=[]
+        backend.jobs=[];backend.installSizes={};main.catalog=[]
+        main.showCatalog();tryCompare(stack,"busy",false)
+    }
     function confirmCancellation() {
         const dialog=findChild(main,"cancelJobDialog")
         tryCompare(dialog,"opened",true)

@@ -41,6 +41,21 @@ ApplicationWindow {
     readonly property color hoverColor: Qt.tint(surfaceColor, Qt.rgba(textColor.r, textColor.g, textColor.b, 0.085))
     readonly property color cardHoverColor: Qt.tint(surfaceColor, Qt.rgba(textColor.r, textColor.g, textColor.b, darkMode ? 0.035 : 0.025))
     readonly property int cornerRadius: 8
+    function normalizedId(value) {
+        const id=String(value || "")
+        if (!id.endsWith(".desktop")) return id
+        const candidate=id.slice(0,-8)
+        return candidate.length<=255 && /^[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+){2,}$/.test(candidate) ? candidate : id
+    }
+    function appId(app) {
+        if (!app) return ""
+        for (const reference of [app.installedRef,app.flatpakRef]) {
+            const parts=String(reference || "").split("/")
+            if (parts.length===4 && (parts[0]==="app" || parts[0]==="runtime")) return parts[1]
+        }
+        if (app.installedBranch) return String(app.id || "")
+        return normalizedId(app.id)
+    }
     property var desktopTheme: typeof fluffDesktopTheme !== "undefined" ? fluffDesktopTheme : null
     // KDE notifies both the theme adapter and Flatpak's desktop integration.
     // Use one revision source, otherwise every icon is decoded twice for the
@@ -54,12 +69,12 @@ ApplicationWindow {
     readonly property var catalogByAppId: {
         const indexed = {}
         for (const app of catalog) {
-            const key = "$" + String(app.id).replace(/\.desktop$/, "")
+            const key = "$" + window.appId(app)
             if (!indexed[key]) indexed[key] = app
         }
         return indexed
     }
-    function catalogApp(id) { return catalogByAppId["$" + String(id).replace(/\.desktop$/, "")] || null }
+    function catalogApp(id) { return catalogByAppId["$" + String(id)] || catalogByAppId["$" + window.normalizedId(id)] || null }
     function jobError(job) {
         if (!job || !job.error) return ""
         return job.error + (job.errorKind === "network"
@@ -90,7 +105,7 @@ ApplicationWindow {
     readonly property var installedByAppId: {
         const grouped = {}
         for (const app of installedApps) {
-            const key = "$" + String(app.id).replace(/\.desktop$/, "")
+            const key = "$" + window.appId(app)
             if (!grouped[key]) grouped[key] = []
             grouped[key].push(app)
         }
@@ -151,7 +166,7 @@ ApplicationWindow {
         const grouped = {}
         for (const job of backendJobs) {
             if (job.cancelled === true) continue
-            const key = "$" + String(job.id).replace(/\.desktop$/, "")
+            const key = "$" + window.appId(job)
             if (!grouped[key]) grouped[key] = []
             grouped[key].push(job)
         }
@@ -167,14 +182,14 @@ ApplicationWindow {
     readonly property alias downloadQueue: downloads
     function findInstalled(app) {
         if (!app) return null
-        const id = String(app.id).replace(/\.desktop$/, "")
+        const id = window.appId(app)
         const matches = installedByAppId["$" + id] || []
         return matches.find(function(item) { return item.installation === app.installation
             && item.installedBranch === app.installedBranch }) || matches[0] || null
     }
     function jobForApp(app) {
         if (!app) return null
-        const id = String(app.id).replace(/\.desktop$/, "")
+        const id = window.appId(app)
         // App/Installed progress also includes removals, which never belong
         // in Downloads or its badge. Cancellations are never status history.
         const matches = jobsByAppId["$" + id] || []

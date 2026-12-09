@@ -1,5 +1,5 @@
 //! Read-only catalog inputs. No remote refresh or per-app network request.
-use super::{normalized_id, sources, storage};
+use super::{sources, storage};
 use gio::prelude::*;
 use libflatpak::prelude::*;
 use serde_json::{json, Value};
@@ -29,7 +29,7 @@ pub fn inputs() -> Inputs {
             if installed.kind() == libflatpak::RefKind::App {
                 result
                     .installed
-                    .insert(normalized_id(&installed.name().unwrap_or_default()).into());
+                    .insert(installed.name().unwrap_or_default().into());
             }
         }
         for remote in installation

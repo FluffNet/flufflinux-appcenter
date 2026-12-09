@@ -13,7 +13,7 @@ ColumnLayout {
     readonly property bool pending: running && job.queued === true
     readonly property var sizeInfo: running && !removing && job.sizeInfo && job.sizeInfo.state === "ready"
                                    ? job.sizeInfo : window.backend && window.backend.installSizes
-                                   ? window.backend.installSizes[String(app.id).replace(/\.desktop$/, "")] || ({}) : ({})
+                                   ? window.backend.installSizes[window.appId(app)] || ({}) : ({})
     // Hide redundant displayed sizes, including differences lost to rounding.
     // Missing estimates are not equal sizes: keep their unavailable row.
     readonly property bool showDependencyTotal: !(sizeInfo.appSize && sizeInfo.totalSize

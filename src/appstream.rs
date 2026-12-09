@@ -87,11 +87,7 @@ pub fn load_catalog(mut progress: impl FnMut(u32)) -> Vec<App> {
                     .copied();
                 let variant = app.clone();
                 app.sources.push(variant);
-                let key = app
-                    .id
-                    .strip_suffix(".desktop")
-                    .unwrap_or(&app.id)
-                    .to_string();
+                let key = crate::backend::ref_id(&app.flatpak_ref).unwrap_or_else(|| crate::backend::normalized_id(&app.id)).to_string();
                 apps.entry(key)
                     .and_modify(|current| merge(current, &app))
                     .or_insert(app);
@@ -115,7 +111,7 @@ pub fn load_catalog(mut progress: impl FnMut(u32)) -> Vec<App> {
 }
 
 fn attach_addons(app: &mut App, addons: &[App]) {
-    let id = app.id.strip_suffix(".desktop").unwrap_or(&app.id);
+    let id = crate::backend::ref_id(&app.flatpak_ref).unwrap_or_else(|| crate::backend::normalized_id(&app.id));
     app.addons = addons
         .iter()
         .filter(|addon| {
@@ -124,7 +120,7 @@ fn attach_addons(app: &mut App, addons: &[App]) {
                 && addon
                     .extends
                     .iter()
-                    .any(|parent| parent.strip_suffix(".desktop").unwrap_or(parent) == id)
+                    .any(|parent| parent == id || crate::backend::normalized_id(parent) == id)
         })
         .cloned()
         .collect();

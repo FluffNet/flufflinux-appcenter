@@ -261,14 +261,14 @@ impl Manager {
                 .collect::<Vec<_>>()
                 .into();
         }
-        let id = normalized_id(text(&request, "id")).to_owned();
+        let id = app_id(&request).to_owned();
         if request["action"] != "update" {
             request["id"] = id.clone().into();
         }
         if self.jobs.iter().any(|job| {
             flag(job, "active")
                 && ((!id.is_empty()
-                    && normalized_id(text(job, "id")) == id
+                    && app_id(job) == id
                     && (request["action"] != "update"
                         || job["action"] != "update"
                         || job["key"] == request["key"]))
@@ -568,7 +568,7 @@ impl Manager {
                             prepared["remote"] = op["remote"].clone();
                         }
                     }
-                    let mut app = if normalized_id(text(&message["app"], "id")) == id {
+                    let mut app = if app_id(&message["app"]) == id {
                         // A skipped operation (already installed) is absent from
                         // the download plan but still has resolved preview identity.
                         prepared["flatpakRef"] = message["app"]["flatpakRef"].clone();
@@ -603,7 +603,7 @@ impl Manager {
                     self.signal("appOpened", json!([app]));
                 }
                 if request["action"] != "uninstall"
-                    && id == normalized_id(text(&self.size_app, "id"))
+                    && id == app_id(&self.size_app)
                 {
                     self.cancel_reader("sizes");
                     self.set("installSizes", json!({id:message}));
@@ -772,7 +772,7 @@ impl Manager {
         }
     }
     fn apply_removal(&mut self, removed: &Value) {
-        let id = normalized_id(text(removed, "id"));
+        let id = app_id(removed);
         let reference = format!(
             "{}/{}/{}/{}",
             if flag(removed, "addon") {
@@ -787,7 +787,7 @@ impl Manager {
         for job in &mut self.jobs {
             if flag(job, "active")
                 || job["action"] == "uninstall"
-                || normalized_id(text(job, "id")) != id
+                || app_id(job) != id
                 || job["installation"] != removed["installation"]
             {
                 continue;
@@ -808,18 +808,18 @@ impl Manager {
         let apps: Vec<_> = rows(&self.properties["installedApps"])
             .iter()
             .filter(|app| {
-                !(normalized_id(text(app, "id")) == id
+                !(app_id(app) == id
                     && ["installation", "installedArch", "installedBranch"]
                         .iter()
                         .all(|key| app[*key] == removed[*key]))
             })
             .cloned()
             .collect();
-        let viewed_id = normalized_id(text(&self.size_app, "id")).to_owned();
+        let viewed_id = app_id(&self.size_app).to_owned();
         let refresh_sizes = !viewed_id.is_empty()
             && !apps
                 .iter()
-                .any(|app| normalized_id(text(app, "id")) == viewed_id);
+                .any(|app| app_id(app) == viewed_id);
         if refresh_sizes {
             // Removal changes dependency totals and can evict source summaries.
             // Publish the pending estimate before revealing install controls.
