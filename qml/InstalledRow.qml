@@ -23,7 +23,7 @@ AbstractButton {
     Accessible.name: app.name + ", " + app.installedSize
     background: Rectangle {
         radius: window.cornerRadius
-        color: row.hovered ? window.hoverColor : window.surfaceColor
+        color: row.hovered ? window.cardHoverColor : window.surfaceColor
         border.color: row.visualFocus ? window.accentColor : window.borderColor
         border.width: row.visualFocus ? 2 : 1
     }
@@ -55,7 +55,7 @@ AbstractButton {
                 columns: 2
                 columnSpacing: 8
                 rowSpacing: 3
-                MetadataLabel { text: qsTr("Version:"); color: window.mutedTextColor; Layout.maximumWidth: metadataGrid.width * 0.45 }
+                MetadataLabel { text: qsTr("Version:"); color: window.mutedTextColor; Layout.maximumWidth: row.availableWidth * 0.45 }
                 MetadataLabel {
                     objectName: "installedVersionValue"
                     Layout.fillWidth: true
@@ -64,7 +64,7 @@ AbstractButton {
                     font.weight: Font.Bold
                     wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel { text: qsTr("Size:"); color: window.mutedTextColor; Layout.maximumWidth: metadataGrid.width * 0.45 }
+                MetadataLabel { text: qsTr("Size:"); color: window.mutedTextColor; Layout.maximumWidth: row.availableWidth * 0.45 }
                 MetadataLabel {
                     Layout.fillWidth: true
                     text: app.installedSize || qsTr("Unavailable")
@@ -72,7 +72,7 @@ AbstractButton {
                     font.weight: Font.Bold
                     wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel { text: qsTr("Source:"); color: window.mutedTextColor; Layout.maximumWidth: metadataGrid.width * 0.45 }
+                MetadataLabel { text: qsTr("Source:"); color: window.mutedTextColor; Layout.maximumWidth: row.availableWidth * 0.45 }
                 MetadataLabel {
                     objectName: "installedSourceValue"
                     Layout.fillWidth: true
@@ -83,7 +83,7 @@ AbstractButton {
                 }
                 MetadataLabel {
                     objectName: "installedDateCaption"
-                    Layout.maximumWidth: metadataGrid.width * 0.45
+                    Layout.maximumWidth: row.availableWidth * 0.45
                     visible: !!app.installedDate
                     text: qsTr("Installed on:"); color: window.mutedTextColor
                 }
@@ -97,7 +97,7 @@ AbstractButton {
                 }
                 MetadataLabel {
                     objectName: "installedUpdatedDateCaption"
-                    Layout.maximumWidth: metadataGrid.width * 0.45
+                    Layout.maximumWidth: row.availableWidth * 0.45
                     visible: !!app.updatedDate
                     text: qsTr("Last updated:"); color: window.mutedTextColor
                 }
@@ -141,12 +141,13 @@ AbstractButton {
                 fillMode: Image.PreserveAspectFit
             }
             background: FluffButtonBackground {
-                idleColor: "transparent"
+                idleColor: Qt.tint(row.background.color,Qt.rgba(window.textColor.r,window.textColor.g,window.textColor.b,0.012))
+                activeColor: Qt.tint(row.background.color,Qt.rgba(window.textColor.r,window.textColor.g,window.textColor.b,0.05))
                 // The ordinary card border disappears against the row's
                 // hover tint. Keep this nested action distinct in both themes
                 // without using the red keyboard-focus outline for hover.
-                idleBorderColor: Qt.tint(window.surfaceColor,
-                    Qt.rgba(window.textColor.r, window.textColor.g, window.textColor.b, 0.28))
+                idleBorderColor: Qt.tint(row.background.color,
+                    Qt.rgba(window.textColor.r, window.textColor.g, window.textColor.b, 0.16))
             }
         }
     }

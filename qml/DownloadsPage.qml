@@ -154,7 +154,7 @@ Page {
             readonly property bool canOpen: !modelData.active && !modelData.failed
                 && !modelData.cancelled && !!installedApp && (!appJob || !appJob.active)
             padding: 12
-            background: Rectangle { radius: window.cornerRadius; color: downloadCard.hovered ? window.hoverColor : window.surfaceColor; border.color: window.borderColor }
+            background: Rectangle { radius: window.cornerRadius; color: downloadCard.hovered ? window.cardHoverColor : window.surfaceColor; border.color: window.borderColor }
             contentItem: ColumnLayout {
                 spacing: 10
                 ColumnLayout {
@@ -206,6 +206,7 @@ Page {
                     }
                     AppActionButton {
                         objectName: "cancelDownloadButton"
+                        blendWithCard: true; cardSurface: downloadCard.background.color
                         Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
                         visible: modelData.active
@@ -222,6 +223,7 @@ Page {
                         spacing: 8
                         AppActionButton {
                             objectName: "retryDownloadButton"
+                            blendWithCard: true; cardSurface: downloadCard.background.color
                             visible: modelData.canRetry === true
                             enabled: !window.backend || !window.backend.sourcesBusy
                             text: qsTr("Retry")
@@ -230,6 +232,7 @@ Page {
                         }
                         AppActionButton {
                             objectName: "clearFailedDownloadButton"
+                            blendWithCard: true; cardSurface: downloadCard.background.color
                             Layout.fillWidth: false
                             visible: modelData.failed === true && !modelData.active
                             text: qsTr("Clear")
@@ -240,6 +243,7 @@ Page {
                     }
                     AppActionButton {
                         objectName: "openDownloadButton"
+                        blendWithCard: true; cardSurface: downloadCard.background.color
                         Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
                         visible: downloadCard.canOpen

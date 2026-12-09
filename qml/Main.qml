@@ -39,6 +39,7 @@ ApplicationWindow {
     // Keep hover visibly distinct from the raised button surface. This is a
     // background tint only; hovering must not look like keyboard focus.
     readonly property color hoverColor: Qt.tint(surfaceColor, Qt.rgba(textColor.r, textColor.g, textColor.b, 0.085))
+    readonly property color cardHoverColor: Qt.tint(surfaceColor, Qt.rgba(textColor.r, textColor.g, textColor.b, darkMode ? 0.035 : 0.025))
     readonly property int cornerRadius: 8
     property var desktopTheme: typeof fluffDesktopTheme !== "undefined" ? fluffDesktopTheme : null
     // KDE notifies both the theme adapter and Flatpak's desktop integration.
