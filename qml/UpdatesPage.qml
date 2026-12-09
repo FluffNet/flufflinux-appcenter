@@ -249,9 +249,22 @@ Page {
                 clip: true
                 anchors.rightMargin: page.mirrored ? 0 : 12
                 anchors.leftMargin: page.mirrored ? 12 : 0
-                readonly property int columns: Math.max(1, Math.floor(width / 320))
+                readonly property int columns: Math.max(1, Math.floor(width / 280))
                 cellWidth: width / columns
-                cellHeight: page.updating ? 420 : (cellWidth >= 380 ? 270 : 330)
+                // Size rows to their actual contents, including translated
+                // labels and live progress, rather than reserving empty space.
+                property real cardHeight: 150
+                function measureCards() {
+                    let height = 150
+                    for (const child of contentItem.children)
+                        if (child.cardContentHeight !== undefined)
+                            height = Math.max(height, child.cardContentHeight)
+                    if (Math.abs(cardHeight - height) > 1) cardHeight = height
+                }
+                onWidthChanged: cardMeasure.restart()
+                onCountChanged: cardMeasure.restart()
+                Timer { id: cardMeasure; interval: 0; onTriggered: list.measureCards() }
+                cellHeight: cardHeight + 8
                 // A hidden Updates page must not rebuild native controls for
                 // each completion while the user is scrolling Queue/App view.
                 model: updateRows
@@ -274,15 +287,17 @@ Page {
                     objectName: "updateRow-" + modelData.key
                     readonly property var job: page.jobFor(modelData)
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
-                    width: list.cellWidth - 12; height: list.cellHeight - 12
+                    readonly property real cardContentHeight: contents.implicitHeight + 24
+                    width: list.cellWidth - 8; height: list.cellHeight - 8
                     color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
                     ColumnLayout {
                         id: contents
-                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 16
-                        spacing: 12
+                        onImplicitHeightChanged: cardMeasure.restart()
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12
+                        spacing: 8
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 12
+                            spacing: 8
                         UpdateCheckBox {
                             objectName: "selectUpdate-" + modelData.key
                             visible: !page.updating
@@ -290,15 +305,15 @@ Page {
                             Accessible.name: qsTr("Update %1").arg(modelData.name)
                             onClicked: window.backend.selectUpdate(modelData.key, checked)
                         }
-                        AppIcon { icon: modelData.icon || ""; sourceSize: Qt.size(64, 64); Layout.preferredWidth: 56; Layout.preferredHeight: 56 }
+                        AppIcon { icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
                         ColumnLayout {
-                            Layout.fillWidth: true; spacing: 5
-                            Label { text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 18; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                            Layout.fillWidth: true; spacing: 2
+                            Label { text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
                             AppPublisher { objectName: "updateAppPublisher"; app: modelData; Layout.fillWidth: true }
                         }
                         }
                         ColumnLayout {
-                            Layout.fillWidth: true; spacing: 6
+                            Layout.fillWidth: true; spacing: 4
                             Label { objectName: "updateVersion"; text: page.versionLabel(modelData); textFormat: Text.PlainText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
                             Label {
                                 objectName: "updateDownloadSize"
