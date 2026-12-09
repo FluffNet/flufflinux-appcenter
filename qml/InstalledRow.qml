@@ -12,7 +12,8 @@ AbstractButton {
     readonly property bool awaitingRemovalConfirmation: removing && job.removalConfirmed !== true
     readonly property bool removalPending: removing && job.removalConfirmed === true && job.queued === true
     readonly property bool removalFailed: !!job && job.action === "uninstall" && job.failed === true
-    height: Math.max(108, contentItem.implicitHeight + topPadding + bottomPadding)
+    readonly property real cardContentHeight: Math.max(108, contentItem.implicitHeight + topPadding + bottomPadding)
+    height: cardContentHeight
     padding: 16
     topPadding: 12
     bottomPadding: 12
@@ -26,11 +27,14 @@ AbstractButton {
         border.color: row.visualFocus ? window.accentColor : window.borderColor
         border.width: row.visualFocus ? 2 : 1
     }
-    contentItem: RowLayout {
-        spacing: 16
+    contentItem: ColumnLayout {
+        spacing: 10
+        RowLayout {
+        Layout.fillWidth: true
+        spacing: 10
         AppIcon {
-            Layout.preferredWidth: 56; Layout.preferredHeight: 56
-            sourceSize: Qt.size(64, 64)
+            Layout.preferredWidth: 40; Layout.preferredHeight: 40
+            sourceSize: Qt.size(48, 48)
             icon: app.icon || ""
         }
         ColumnLayout {
@@ -39,10 +43,12 @@ AbstractButton {
             Label {
                 Layout.fillWidth: true
                 text: app.name; color: window.textColor
-                font.pixelSize: 18; font.weight: Font.DemiBold
+                font.pixelSize: 16; font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             AppPublisher { objectName: "installedAppPublisher"; app: row.app; Layout.fillWidth: true }
+        }
+        }
             GridLayout {
                 Layout.fillWidth: true
                 columns: 2
@@ -118,11 +124,11 @@ AbstractButton {
                 indeterminate: row.removing
                 palette.highlight: window.accentColor
             }
-        }
         FluffToolButton {
             objectName: "uninstallButton"
             enabled: !!window.backend && !window.backend.sourcesBusy && !(row.job && row.job.active)
             Layout.preferredWidth: 44; Layout.preferredHeight: 44
+            Layout.alignment: Qt.AlignRight
             Accessible.name: qsTr("Uninstall %1").arg(app.name)
             onClicked: window.uninstallApp(app)
             // Explicit image keeps the trash red in both Breeze palettes.

@@ -49,7 +49,7 @@ TestCase {
             waitForPolish(row)
             compare(row.topPadding, 12); compare(row.bottomPadding, 12)
             compare(row.leftPadding, 16); compare(row.rightPadding, 16)
-            compare(row.height, Math.max(108, row.contentItem.implicitHeight + 24))
+            tryCompare(row, "height", Math.max(108, row.contentItem.implicitHeight + 24))
             const last = findChild(row, "installedUpdatedDateValue")
             verify(last.visible)
             verify(last.mapToItem(row, 0, last.height).y <= row.height - row.bottomPadding + 1)

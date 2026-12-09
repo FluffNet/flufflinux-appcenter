@@ -955,7 +955,7 @@ Page {
                         onClicked: window.openApp(app)
                     }
                 }
-                ListView {
+                CardFlowView {
                     id: installedList
                     EmptySpaceFocus { parent: installedList }
                     objectName: "installedList"
@@ -978,8 +978,12 @@ Page {
                             installedList.restoringScroll = false
                         })
                     }
-                    reuseItems: true
-                    cacheBuffer: 200
+                    FontMetrics { id: installedNameMetrics; font.family: window.font.family; font.pixelSize:16; font.weight:Font.DemiBold }
+                    widthFor: function(model) {
+                        const app=model && model.modelData || ({})
+                        return Math.max(280,installedNameMetrics.advanceWidth(app.name || "")+100,
+                            installedNameMetrics.advanceWidth(window.publisherFor(app))+100)
+                    }
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: PageScrollBar {
                         objectName: "installedPageScrollBar"
@@ -987,11 +991,8 @@ Page {
                         anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right
                         visible: installedList.visible && size < 1
                     }
-                    PageWheelScroll { scrollTarget: installedList }
                     delegate: InstalledRow {
-                        required property var modelData
-                        width: ListView.view.width
-                        app: modelData
+                        app: parent && parent.cardModel ? parent.cardModel.modelData || ({}) : ({})
                         onClicked: window.openApp(app)
                     }
                 }

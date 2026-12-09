@@ -99,7 +99,7 @@ Page {
             }
         }
     }
-    ListView {
+    CardFlowView {
         id: scroll
         objectName: "downloadJobs"
         EmptySpaceFocus { parent: scroll }
@@ -110,8 +110,11 @@ Page {
         spacing: 16
         // Only visible cards and a small look-ahead are instantiated. A long
         // completed queue must not keep hundreds of controls/images alive.
-        cacheBuffer: 200
-        reuseItems: true
+        FontMetrics { id: queueNameMetrics; font.family:window.font.family; font.pixelSize:16; font.weight:Font.Bold }
+        widthFor: function(model) {
+            const job=window.downloadQueue.jobsByIndex[model.jobIndex] || ({})
+            return Math.max(280,queueNameMetrics.advanceWidth(job.name || "")+100)
+        }
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: PageScrollBar {
             objectName: "downloadsPageScrollBar"
@@ -123,12 +126,12 @@ Page {
             anchors.right: parent.right
             visible: page.visible && size < 1
         }
-        PageWheelScroll { scrollTarget: scroll }
         model: jobRows
         delegate: Pane {
             focusPolicy: Qt.ClickFocus
             id: downloadCard
-            required property int jobIndex
+            readonly property int jobIndex: parent && parent.cardModel ? parent.cardModel.jobIndex : -1
+            readonly property real cardContentHeight: implicitHeight
             readonly property var modelData: window.downloadQueue.jobsByIndex[jobIndex]
                 || {id: "", name: "", active: false, operations: []}
             // Progress is not app identity. Keep catalog/publisher lookups
@@ -149,13 +152,14 @@ Page {
             readonly property var appJob: window.jobForApp(installedApp)
             readonly property bool canOpen: !modelData.active && !modelData.failed
                 && !modelData.cancelled && !!installedApp && (!appJob || !appJob.active)
-            width: scroll.width
-            padding: 20
+            padding: 12
             background: Rectangle { radius: window.cornerRadius; color: window.surfaceColor; border.color: window.borderColor }
             contentItem: ColumnLayout {
                 spacing: 10
-                RowLayout {
+                ColumnLayout {
                     Layout.fillWidth: true
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignTop
                     spacing: 14
                     AbstractButton {
                         focusPolicy: Qt.TabFocus
@@ -172,7 +176,7 @@ Page {
                             spacing: 14
                             AppIcon {
                                 objectName: "downloadAppIcon"
-                                Layout.preferredWidth: 56; Layout.preferredHeight: 56
+                                Layout.preferredWidth: 40; Layout.preferredHeight: 40
                                 Layout.alignment: Qt.AlignVCenter
                                 sourceSize: Qt.size(64, 64)
                                 Accessible.ignored: true
@@ -181,7 +185,7 @@ Page {
                             ColumnLayout {
                                 objectName: "downloadAppText"
                                 Layout.fillWidth: true; spacing: 5
-                                Label { objectName: "downloadAppName"; text: modelData.name; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: 20; font.bold: true; color: window.textColor; Layout.fillWidth: true }
+                                Label { objectName: "downloadAppName"; text: modelData.name; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: 16; font.bold: true; color: window.textColor; Layout.fillWidth: true }
                                 AppPublisher { objectName: "downloadAppPublisher"; app: downloadCard.detailsApp; Layout.fillWidth: true }
                                 Label {
                                     objectName: "downloadJobAction"
@@ -249,8 +253,17 @@ Page {
                           : modelData.queued ? qsTr("Pending…")
                           : !(modelData.operations || []).length ? qsTr("Preparing…") : ""
                     textFormat: Text.PlainText; wrapMode: Text.Wrap
+                    horizontalAlignment: modelData.queued ? Text.AlignHCenter : Text.AlignLeft
                     font.bold: modelData.active && modelData.queued === true
                     color: modelData.failed ? window.accentTextColor : font.bold ? window.textColor : window.mutedTextColor
+                }
+                Label {
+                    objectName: "downloadQueuedPosition"
+                    Layout.fillWidth: true
+                    visible: modelData.active === true && modelData.queued === true && Number(modelData.queueTotal || 0)>1
+                    text: visible ? qsTranslate("InstallationProgress", "App %1/%2").arg(modelData.queuePosition).arg(modelData.queueTotal) : ""
+                    horizontalAlignment: Text.AlignHCenter
+                    font.bold: true; color: window.textColor
                 }
                 InstallationProgress {
                     objectName: "downloadJobProgress"
