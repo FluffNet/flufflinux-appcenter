@@ -310,6 +310,5 @@
   "User": "Користувач",
   "Cancel installing %1?": "Скасувати встановлення %1?",
   "Cancel updating %1?": "Скасувати оновлення %1?",
-  "Cancel removing %1?": "Скасувати видалення %1?",
-  "Completed changes will be kept.": "Завершені зміни буде збережено."
+  "Cancel removing %1?": "Скасувати видалення %1?"
 }

@@ -310,6 +310,5 @@
   "User": "사용자",
   "Cancel installing %1?": "%1 설치를 취소하시겠습니까?",
   "Cancel updating %1?": "%1 업데이트를 취소하시겠습니까?",
-  "Cancel removing %1?": "%1 제거를 취소하시겠습니까?",
-  "Completed changes will be kept.": "완료된 변경 사항은 유지됩니다."
+  "Cancel removing %1?": "%1 제거를 취소하시겠습니까?"
 }

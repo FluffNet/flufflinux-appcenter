@@ -310,6 +310,5 @@
   "User": "ユーザー",
   "Cancel installing %1?": "%1 のインストールをキャンセルしますか？",
   "Cancel updating %1?": "%1 の更新をキャンセルしますか？",
-  "Cancel removing %1?": "%1 の削除をキャンセルしますか？",
-  "Completed changes will be kept.": "完了した変更は保持されます。"
+  "Cancel removing %1?": "%1 の削除をキャンセルしますか？"
 }

@@ -310,6 +310,5 @@
   "User": "Хэрэглэгч",
   "Cancel installing %1?": "%1 суулгахыг цуцлах уу?",
   "Cancel updating %1?": "%1 шинэчлэхийг цуцлах уу?",
-  "Cancel removing %1?": "%1 устгахыг цуцлах уу?",
-  "Completed changes will be kept.": "Дууссан өөрчлөлтүүд хадгалагдана."
+  "Cancel removing %1?": "%1 устгахыг цуцлах уу?"
 }

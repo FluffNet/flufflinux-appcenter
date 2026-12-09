@@ -310,6 +310,5 @@
   "User": "User",
   "Cancel installing %1?": "Kanselahin ang pag-install ng %1?",
   "Cancel updating %1?": "Kanselahin ang pag-update ng %1?",
-  "Cancel removing %1?": "Kanselahin ang pag-alis ng %1?",
-  "Completed changes will be kept.": "Pananatilihin ang mga nakumpletong pagbabago."
+  "Cancel removing %1?": "Kanselahin ang pag-alis ng %1?"
 }

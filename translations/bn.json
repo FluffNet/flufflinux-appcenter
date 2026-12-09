@@ -310,6 +310,5 @@
   "User": "ব্যবহারকারী",
   "Cancel installing %1?": "%1 ইনস্টল করা বাতিল করবেন?",
   "Cancel updating %1?": "%1 আপডেট করা বাতিল করবেন?",
-  "Cancel removing %1?": "%1 অপসারণ করা বাতিল করবেন?",
-  "Completed changes will be kept.": "সম্পন্ন পরিবর্তনগুলো রাখা হবে।"
+  "Cancel removing %1?": "%1 অপসারণ করা বাতিল করবেন?"
 }

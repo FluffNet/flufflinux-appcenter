@@ -310,6 +310,5 @@
   "User": "Gebruiker",
   "Cancel installing %1?": "Installatie van %1 annuleren?",
   "Cancel updating %1?": "Bijwerken van %1 annuleren?",
-  "Cancel removing %1?": "Verwijderen van %1 annuleren?",
-  "Completed changes will be kept.": "Voltooide wijzigingen blijven behouden."
+  "Cancel removing %1?": "Verwijderen van %1 annuleren?"
 }

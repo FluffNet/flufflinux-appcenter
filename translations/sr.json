@@ -310,6 +310,5 @@
   "User": "Корисник",
   "Cancel installing %1?": "Отказати инсталацију за %1?",
   "Cancel updating %1?": "Отказати ажурирање за %1?",
-  "Cancel removing %1?": "Отказати уклањање за %1?",
-  "Completed changes will be kept.": "Довршене измене ће бити сачуване."
+  "Cancel removing %1?": "Отказати уклањање за %1?"
 }

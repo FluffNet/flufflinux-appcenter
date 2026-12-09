@@ -310,6 +310,5 @@
   "User": "Användare",
   "Cancel installing %1?": "Avbryt installationen av %1?",
   "Cancel updating %1?": "Avbryt uppdateringen av %1?",
-  "Cancel removing %1?": "Avbryt borttagningen av %1?",
-  "Completed changes will be kept.": "Slutförda ändringar behålls."
+  "Cancel removing %1?": "Avbryt borttagningen av %1?"
 }

@@ -310,6 +310,5 @@
   "User": "Lietotājs",
   "Cancel installing %1?": "Atcelt %1 instalēšanu?",
   "Cancel updating %1?": "Atcelt %1 atjaunināšanu?",
-  "Cancel removing %1?": "Atcelt %1 noņemšanu?",
-  "Completed changes will be kept.": "Pabeigtās izmaiņas tiks saglabātas."
+  "Cancel removing %1?": "Atcelt %1 noņemšanu?"
 }

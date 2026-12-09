@@ -310,6 +310,5 @@
   "User": "ຜູ້ໃຊ້",
   "Cancel installing %1?": "ຍົກເລີກການຕິດຕັ້ງ %1 ບໍ?",
   "Cancel updating %1?": "ຍົກເລີກການອັບເດດ %1 ບໍ?",
-  "Cancel removing %1?": "ຍົກເລີກການລຶບ %1 ບໍ?",
-  "Completed changes will be kept.": "ການປ່ຽນແປງທີ່ສຳເລັດແລ້ວຈະຖືກເກັບໄວ້."
+  "Cancel removing %1?": "ຍົກເລີກການລຶບ %1 ບໍ?"
 }

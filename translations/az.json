@@ -310,6 +310,5 @@
   "User": "İstifadəçi",
   "Cancel installing %1?": "%1 quraşdırılması ləğv edilsin?",
   "Cancel updating %1?": "%1 yenilənməsi ləğv edilsin?",
-  "Cancel removing %1?": "%1 silinməsi ləğv edilsin?",
-  "Completed changes will be kept.": "Tamamlanmış dəyişikliklər saxlanılacaq."
+  "Cancel removing %1?": "%1 silinməsi ləğv edilsin?"
 }

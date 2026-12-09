@@ -310,6 +310,5 @@
   "User": "User",
   "Cancel installing %1?": "Cancel installing %1?",
   "Cancel updating %1?": "Cancel updating %1?",
-  "Cancel removing %1?": "Cancel removing %1?",
-  "Completed changes will be kept.": "Completed changes will be kept."
+  "Cancel removing %1?": "Cancel removing %1?"
 }

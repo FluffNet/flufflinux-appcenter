@@ -310,6 +310,5 @@
   "User": "Naudotojas",
   "Cancel installing %1?": "Atšaukti %1 diegimą?",
   "Cancel updating %1?": "Atšaukti %1 atnaujinimą?",
-  "Cancel removing %1?": "Atšaukti %1 šalinimą?",
-  "Completed changes will be kept.": "Užbaigti pakeitimai bus išsaugoti."
+  "Cancel removing %1?": "Atšaukti %1 šalinimą?"
 }

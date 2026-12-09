@@ -310,6 +310,5 @@
   "User": "ผู้ใช้",
   "Cancel installing %1?": "ยกเลิกการติดตั้ง %1 หรือไม่?",
   "Cancel updating %1?": "ยกเลิกการอัปเดต %1 หรือไม่?",
-  "Cancel removing %1?": "ยกเลิกการลบ %1 หรือไม่?",
-  "Completed changes will be kept.": "การเปลี่ยนแปลงที่เสร็จแล้วจะยังคงอยู่"
+  "Cancel removing %1?": "ยกเลิกการลบ %1 หรือไม่?"
 }

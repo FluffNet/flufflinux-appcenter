@@ -310,6 +310,5 @@
   "User": "Foydalanuvchi",
   "Cancel installing %1?": "%1 o‘rnatilishi bekor qilinsinmi?",
   "Cancel updating %1?": "%1 yangilanishi bekor qilinsinmi?",
-  "Cancel removing %1?": "%1 olib tashlanishi bekor qilinsinmi?",
-  "Completed changes will be kept.": "Tugallangan o‘zgarishlar saqlanadi."
+  "Cancel removing %1?": "%1 olib tashlanishi bekor qilinsinmi?"
 }

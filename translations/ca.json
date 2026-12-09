@@ -310,6 +310,5 @@
   "User": "Usuari",
   "Cancel installing %1?": "Voleu cancel·lar la instal·lació de %1?",
   "Cancel updating %1?": "Voleu cancel·lar l’actualització de %1?",
-  "Cancel removing %1?": "Voleu cancel·lar la desinstal·lació de %1?",
-  "Completed changes will be kept.": "Es conservaran els canvis completats."
+  "Cancel removing %1?": "Voleu cancel·lar la desinstal·lació de %1?"
 }

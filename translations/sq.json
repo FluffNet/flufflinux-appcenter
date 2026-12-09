@@ -310,6 +310,5 @@
   "User": "Përdoruesi",
   "Cancel installing %1?": "Të anulohet instalimi i %1?",
   "Cancel updating %1?": "Të anulohet përditësimi i %1?",
-  "Cancel removing %1?": "Të anulohet heqja e %1?",
-  "Completed changes will be kept.": "Ndryshimet e përfunduara do të ruhen."
+  "Cancel removing %1?": "Të anulohet heqja e %1?"
 }

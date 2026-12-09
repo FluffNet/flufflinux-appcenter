@@ -310,6 +310,5 @@
   "User": "Bruger",
   "Cancel installing %1?": "Annuller installationen af %1?",
   "Cancel updating %1?": "Annuller opdateringen af %1?",
-  "Cancel removing %1?": "Annuller fjernelsen af %1?",
-  "Completed changes will be kept.": "Fuldførte ændringer bevares."
+  "Cancel removing %1?": "Annuller fjernelsen af %1?"
 }

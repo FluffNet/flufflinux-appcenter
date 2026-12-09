@@ -310,6 +310,5 @@
   "User": "Utente",
   "Cancel installing %1?": "Annullare l’installazione di %1?",
   "Cancel updating %1?": "Annullare l’aggiornamento di %1?",
-  "Cancel removing %1?": "Annullare la rimozione di %1?",
-  "Completed changes will be kept.": "Le modifiche completate verranno mantenute."
+  "Cancel removing %1?": "Annullare la rimozione di %1?"
 }

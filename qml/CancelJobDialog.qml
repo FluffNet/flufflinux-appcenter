@@ -40,11 +40,7 @@ Dialog {
         font.pixelSize:22;color:window.textColor
         leftPadding:20;rightPadding:20;topPadding:20;bottomPadding:12
     }
-    contentItem: Label {
-        objectName:"cancelJobMessage"
-        text: qsTr("Completed changes will be kept.")
-        textFormat:Text.PlainText;wrapMode:Text.Wrap;color:window.textColor
-    }
+    contentItem: Item { implicitHeight: 0 }
     footer: Item {
         implicitHeight:buttons.implicitHeight+24
         RowLayout {

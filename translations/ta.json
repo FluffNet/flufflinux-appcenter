@@ -310,6 +310,5 @@
   "User": "பயனர்",
   "Cancel installing %1?": "%1 நிறுவலை ரத்து செய்யவா?",
   "Cancel updating %1?": "%1 புதுப்பிப்பை ரத்து செய்யவா?",
-  "Cancel removing %1?": "%1 அகற்றலை ரத்து செய்யவா?",
-  "Completed changes will be kept.": "முடிந்த மாற்றங்கள் தக்கவைக்கப்படும்."
+  "Cancel removing %1?": "%1 அகற்றலை ரத்து செய்யவா?"
 }

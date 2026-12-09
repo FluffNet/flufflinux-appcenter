@@ -15,6 +15,5 @@
   "Locations available outside the app's private storage. Denied entries are exceptions to broader access.": "Verfügbare Orte ausserhalb des privaten Anwendungsspeichers. Verweigerte Einträge sind Ausnahmen von umfassenderen Zugriffsrechten.",
   "Cancel installing %1?": "Installation von %1 abbrechen?",
   "Cancel updating %1?": "Aktualisierung von %1 abbrechen?",
-  "Cancel removing %1?": "Entfernen von %1 abbrechen?",
-  "Completed changes will be kept.": "Abgeschlossene Änderungen bleiben erhalten."
+  "Cancel removing %1?": "Entfernen von %1 abbrechen?"
 }

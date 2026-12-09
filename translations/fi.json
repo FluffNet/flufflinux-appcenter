@@ -310,6 +310,5 @@
   "User": "Käyttäjä",
   "Cancel installing %1?": "Perutaanko sovelluksen %1 asennus?",
   "Cancel updating %1?": "Perutaanko sovelluksen %1 päivitys?",
-  "Cancel removing %1?": "Perutaanko sovelluksen %1 poisto?",
-  "Completed changes will be kept.": "Valmiit muutokset säilytetään."
+  "Cancel removing %1?": "Perutaanko sovelluksen %1 poisto?"
 }

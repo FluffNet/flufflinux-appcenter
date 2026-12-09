@@ -310,6 +310,5 @@
   "User": "Օգտատեր",
   "Cancel installing %1?": "Չեղարկե՞լ %1-ի տեղադրումը։",
   "Cancel updating %1?": "Չեղարկե՞լ %1-ի թարմացումը։",
-  "Cancel removing %1?": "Չեղարկե՞լ %1-ի հեռացումը։",
-  "Completed changes will be kept.": "Ավարտված փոփոխությունները կպահպանվեն։"
+  "Cancel removing %1?": "Չեղարկե՞լ %1-ի հեռացումը։"
 }

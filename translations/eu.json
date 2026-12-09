@@ -310,6 +310,5 @@
   "User": "Erabiltzailea",
   "Cancel installing %1?": "%1 instalatzea bertan behera utzi?",
   "Cancel updating %1?": "%1 eguneratzea bertan behera utzi?",
-  "Cancel removing %1?": "%1 kentzea bertan behera utzi?",
-  "Completed changes will be kept.": "Amaitutako aldaketak mantenduko dira."
+  "Cancel removing %1?": "%1 kentzea bertan behera utzi?"
 }
