@@ -307,5 +307,7 @@
   "Working…": "Working…",
   "Deleting sandbox data and resetting permissions…": "Deleting sandbox data and resetting permissions…",
   "The Flatpak worker stopped unexpectedly": "The Flatpak worker stopped unexpectedly",
-  "User": "User"
+  "User": "User",
+  "Cancel this operation?": "Cancel this operation?",
+  "Do you want to cancel the operation for %1?\nCompleted changes will be kept.": "Do you want to cancel the operation for %1?\nCompleted changes will be kept."
 }

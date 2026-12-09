@@ -15,7 +15,9 @@ Dialog {
         requestedJob=Object.assign({},job)
         open()
     }
-    onCurrentJobChanged: if (visible && (!currentJob || !currentJob.active || currentJob.cancelling)) close()
+    onCurrentJobChanged: Qt.callLater(function() {
+        if (visible && (!currentJob || !currentJob.active || currentJob.cancelling)) close()
+    })
     onAccepted: {
         if (window.backend && currentJob && currentJob.active && !currentJob.cancelling)
             window.backend.cancelJob(currentJob.index)
@@ -28,7 +30,7 @@ Dialog {
     focus: true
     closePolicy: Popup.CloseOnEscape
     padding: 20
-    title: qsTr("Confirm action")
+    title: qsTr("Cancel this operation?")
     background: Rectangle { color:window.raisedSurfaceColor;radius:window.cornerRadius;border.color:window.borderColor }
     header: Label {
         text:dialog.title;textFormat:Text.PlainText;wrapMode:Text.Wrap
@@ -37,7 +39,8 @@ Dialog {
     }
     contentItem: Label {
         objectName:"cancelJobMessage"
-        text:qsTr("Cancel")+" - "+Bidi.format("%1",[dialog.requestedJob ? dialog.requestedJob.name || dialog.requestedJob.id : ""],dialog.mirrored)
+        text: Bidi.format(qsTr("Do you want to cancel the operation for %1?\nCompleted changes will be kept."),
+            [dialog.requestedJob ? dialog.requestedJob.name || dialog.requestedJob.id : ""],dialog.mirrored)
         textFormat:Text.PlainText;wrapMode:Text.Wrap;color:window.textColor
     }
     footer: Item {
@@ -49,14 +52,14 @@ Dialog {
             FluffButton {
                 objectName:"confirmCancelJobButton"
                 Layout.fillWidth:true;Layout.minimumWidth:0
-                text:qsTr("Yes");icon.name:"dialog-cancel"
+                text:qsTr("Yes");icon.name:"dialog-ok"
                 onClicked:dialog.accept()
             }
             FluffButton {
                 id:rejectButton
                 objectName:"rejectCancelJobButton"
                 Layout.fillWidth:true;Layout.minimumWidth:0
-                text:qsTr("No")
+                text:qsTr("No");icon.name:"dialog-cancel"
                 onClicked:dialog.reject()
             }
         }

@@ -307,5 +307,7 @@
   "Working…": "מתבצע…",
   "Deleting sandbox data and resetting permissions…": "מחיקת נתוני ארגז החול ואיפוס הרשאות…",
   "The Flatpak worker stopped unexpectedly": "תהליך Flatpak הופסק באופן בלתי צפוי",
-  "User": "משתמש"
+  "User": "משתמש",
+  "Cancel this operation?": "לבטל את הפעולה?",
+  "Do you want to cancel the operation for %1?\nCompleted changes will be kept.": "לבטל את הפעולה עבור %1?\nשינויים שכבר הושלמו יישמרו."
 }
