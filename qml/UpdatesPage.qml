@@ -27,7 +27,7 @@ Page {
     readonly property string membership: JSON.stringify(rows.map(row => row.key))
     ListModel { id: updateRows }
     function syncRows() {
-        const keys = page.rows.map(row => row.key)
+        const keys = page.rows.slice().sort((a, b) => page.cardWidth(a) - page.cardWidth(b)).map(row => row.key)
         if (!keys.length) {
             if (updateRows.count) updateRows.clear()
             return

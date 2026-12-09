@@ -452,11 +452,13 @@ TestCase {
         open()
         const shortApp = Object.assign(row("Firefox", "user"), {developer:"Mozilla"})
         const longApp = row("org.mozilla.firefox.Locale", "user")
-        backend.updates = {state:"ready",items:[shortApp,longApp]}
+        backend.updates = {state:"ready",items:[longApp,shortApp]}
         const view = findChild(page(), "updatesList")
         tryVerify(() => view.itemAtIndex(0) && view.itemAtIndex(1))
         waitForPolish(view);wait(50)
         const shortCard = view.itemAtIndex(0), longCard = view.itemAtIndex(1)
+        compare(shortCard.modelData.key, shortApp.key)
+        compare(longCard.modelData.key, longApp.key)
         compare(shortCard.width, page().cardWidth(shortApp))
         compare(longCard.width, page().cardWidth(longApp))
         verify(longCard.width > shortCard.width)
