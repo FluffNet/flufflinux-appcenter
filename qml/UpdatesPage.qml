@@ -13,9 +13,11 @@ Page {
     readonly property var rows: visible ? window.updateItems : []
     FontMetrics { id: titleMetrics; font.family: window.font.family; font.pixelSize: 16; font.weight: Font.DemiBold }
     FontMetrics { id: authorMetrics; font.family: window.font.family; font.pixelSize: 14; font.weight: Font.Bold }
+    FontMetrics { id: versionMetrics; font.family: window.font.family; font.pixelSize: 16 }
     function cardWidth(row) {
         return Math.max(250, Math.ceil(Math.max(titleMetrics.advanceWidth(row.name || ""),
-            authorMetrics.advanceWidth(window.publisherFor(row)))) + 120)
+            authorMetrics.advanceWidth(window.publisherFor(row)))) + 120,
+            Math.ceil(versionMetrics.advanceWidth(versionLabel(row))) + 24)
     }
     readonly property var rowsByKey: {
         const result = {}
@@ -348,6 +350,7 @@ Page {
                         || ({key: updateKey, name: "", selected: false, remote: "", permissions: {state: "unchanged"}})
                     objectName: "updateRow-" + modelData.key
                     readonly property var job: page.jobFor(modelData)
+                    readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
                     readonly property bool spaciousDetails: !job
                         && (page.updating || modelData.runtime || permissionChanges.state === "unchanged")
@@ -413,12 +416,12 @@ Page {
                                 onClicked: { changesDialog.app = modelData; changesDialog.changes = updateRow.permissionChanges; changesDialog.open() }
                             }
                             Label {
-                                objectName: "updateJobStatus"
+                                objectName: updateRow.queuedStatus ? "" : "updateJobStatus"
                                 horizontalAlignment: Text.AlignHCenter
                                 readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
                                 // The shared installation display supplies normal
                                 // transfer/deployment details. Keep actionable states.
-                                visible: !!job && (queuedStatus || !job.active || job.failed || job.error || job.cancelling
+                                visible: !!job && !queuedStatus && (!job.active || job.failed || job.error || job.cancelling
                                     || !updateProgress.planned || (job.index !== undefined && window.backend.review && window.backend.review.jobIndex === job.index))
                                 text: job ? (queuedStatus ? qsTr("Queued…") : qsTranslate("AppCenter", job.status || ""))
                                     + (job.error ? "\n" + window.jobError(job) : "") : ""
@@ -432,7 +435,20 @@ Page {
                                 Layout.fillWidth: true
                                 job: updateRow.job
                             }
+                            Item { visible: updateRow.queuedStatus; Layout.preferredHeight: queuedFooter.implicitHeight + 4 }
                         }
+                    }
+                    Label {
+                        id: queuedFooter
+                        objectName: updateRow.queuedStatus ? "updateJobStatus" : "queuedProgressPlaceholder"
+                        visible: updateRow.queuedStatus
+                        anchors.left: parent.left; anchors.right: parent.right
+                        anchors.bottom: parent.bottom; anchors.margins: 12
+                        anchors.bottomMargin: Math.max(0, 16 - implicitHeight / 2)
+                        horizontalAlignment: Text.AlignHCenter
+                        text: qsTr("Queued…"); textFormat: Text.PlainText
+                        font.bold: true; color: window.textColor
+                        wrapMode: Text.Wrap
                     }
                 }
                         }

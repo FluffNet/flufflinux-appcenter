@@ -587,6 +587,12 @@ TestCase {
             verify(findChild(first, "updateJobProgress").visible)
             compare(findChild(second, "updateJobStatus").text, "Queued…")
             verify(findChild(second, "updateJobStatus").visible)
+            wait(60)
+            const queued = findChild(second, "updateJobStatus")
+            const bar = findChild(first, "overallInstallProgress")
+            fuzzyCompare(queued.mapToItem(second, queued.width / 2, queued.height / 2).x, second.width / 2, 1)
+            fuzzyCompare(queued.mapToItem(second, 0, queued.height / 2).y,
+                         bar.mapToItem(first, 0, bar.height / 2).y, 1)
             backend.updates = Object.assign({}, backend.updates, {items:[beta]})
             backend.jobs = [
                 Object.assign({}, backend.jobs[0], {active:false, status:"Complete"}),
@@ -617,20 +623,25 @@ TestCase {
         open(); ready()
         const list = findChild(page(), "updatesList")
         const card = list.itemAtIndex(0), other = list.itemAtIndex(1)
-        const label = findChild(card, "updateJobStatus"), progress = findChild(card, "updateJobProgress")
+        let label = findChild(card, "updateJobStatus")
+        const progress = findChild(card, "updateJobProgress")
         const bar = findChild(progress, "overallInstallProgress")
         const queued = {key:"user:Alpha", action:"update", active:true, queued:true, progress:data.progress, status:"Queued"}
         backend.jobs = [queued]
+        label = findChild(card, "updateJobStatus")
         verify(label.visible); compare(label.text, "Queued…"); verify(!progress.visible && !bar.visible)
         verify(label.font.bold); compare(label.color, main.textColor)
         verify(!findChild(other, "updateJobStatus").visible)
         backend.jobs = [Object.assign({}, queued, {queued:false, progress:0.5, status:"Updating…"})]
+        label = findChild(card, "updateJobStatus")
         verify(progress.visible); compare(bar.value, 0.5); compare(label.text, "Updating…")
         verify(!label.font.bold); compare(label.color, main.mutedTextColor)
         backend.jobs = [queued]
+        label = findChild(card, "updateJobStatus")
         verify(!progress.visible); compare(label.text, "Queued…")
         verify(label.font.bold); compare(label.color, main.textColor)
         backend.jobs = [Object.assign({}, queued, {cancelling:true, status:"Cancelling…"})]
+        label = findChild(card, "updateJobStatus")
         compare(label.text, "Cancelling…"); verify(!progress.visible)
         verify(!label.font.bold); compare(label.color, main.mutedTextColor)
         backend.jobs = [Object.assign({}, queued, {active:false, queued:false, failed:true, status:"Failed", error:"Connection lost"})]
