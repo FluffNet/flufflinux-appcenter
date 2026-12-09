@@ -307,5 +307,9 @@
   "Working…": "Strādā…",
   "Deleting sandbox data and resetting permissions…": "Dzēš smilškastes datus un atiestata atļaujas…",
   "The Flatpak worker stopped unexpectedly": "Flatpak darba process negaidīti apstājās",
-  "User": "Lietotājs"
+  "User": "Lietotājs",
+  "Cancel installing %1?": "Atcelt %1 instalēšanu?",
+  "Cancel updating %1?": "Atcelt %1 atjaunināšanu?",
+  "Cancel removing %1?": "Atcelt %1 noņemšanu?",
+  "Completed changes will be kept.": "Pabeigtās izmaiņas tiks saglabātas."
 }

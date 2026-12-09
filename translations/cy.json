@@ -307,5 +307,9 @@
   "Working…": "Wrthi'n gweithio…",
   "Deleting sandbox data and resetting permissions…": "Wrthi'n dileu data'r amgylchedd ynysig ac ailosod caniatadau…",
   "The Flatpak worker stopped unexpectedly": "Daeth proses weithredol Flatpak i ben yn annisgwyl",
-  "User": "Defnyddiwr"
+  "User": "Defnyddiwr",
+  "Cancel installing %1?": "Canslo gosod %1?",
+  "Cancel updating %1?": "Canslo diweddaru %1?",
+  "Cancel removing %1?": "Canslo tynnu %1?",
+  "Completed changes will be kept.": "Bydd newidiadau sydd wedi'u cwblhau yn cael eu cadw."
 }

@@ -307,5 +307,9 @@
   "Working…": "Dixebite…",
   "Deleting sandbox data and resetting permissions…": "Daneyên hawîrdora veqetandî tên jêbirin û destûr tên vesazkirin…",
   "The Flatpak worker stopped unexpectedly": "Pêvajoya xebatkar a Flatpak bi awayekî nedihat hêvîkirin sekinî",
-  "User": "Bikarhêner"
+  "User": "Bikarhêner",
+  "Cancel installing %1?": "Sazkirina %1 betal bike?",
+  "Cancel updating %1?": "Nûkirina %1 betal bike?",
+  "Cancel removing %1?": "Rakirina %1 betal bike?",
+  "Completed changes will be kept.": "Guhertinên qediyayî dê bên parastin."
 }

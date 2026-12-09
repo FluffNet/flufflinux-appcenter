@@ -307,5 +307,9 @@
   "Working…": "လုပ်ဆောင်နေသည်…",
   "Deleting sandbox data and resetting permissions…": "သီးခြားပတ်ဝန်းကျင်ဒေတာကို ဖျက်ပြီး ခွင့်ပြုချက်များ ပြန်သတ်မှတ်နေသည်…",
   "The Flatpak worker stopped unexpectedly": "Flatpak အလုပ်လုပ်ငန်းစဉ် မမျှော်လင့်ဘဲ ရပ်တန့်သွားသည်",
-  "User": "အသုံးပြုသူ"
+  "User": "အသုံးပြုသူ",
+  "Cancel installing %1?": "%1 ထည့်သွင်းခြင်းကို ပယ်ဖျက်မလား။",
+  "Cancel updating %1?": "%1 အပ်ဒိတ်လုပ်ခြင်းကို ပယ်ဖျက်မလား။",
+  "Cancel removing %1?": "%1 ဖယ်ရှားခြင်းကို ပယ်ဖျက်မလား။",
+  "Completed changes will be kept.": "ပြီးစီးသွားသော ပြောင်းလဲမှုများကို ထိန်းသိမ်းထားပါမည်။"
 }

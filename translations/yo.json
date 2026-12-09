@@ -307,5 +307,9 @@
   "Working…": "Ń ṣiṣẹ́…",
   "Deleting sandbox data and resetting permissions…": "Ń pa dátà àyíká àdáyàtọ̀ rẹ́, ń tún ìyọ̀nda tò…",
   "The Flatpak worker stopped unexpectedly": "Ìlànà òṣìṣẹ́ Flatpak dúró lójijì",
-  "User": "Aṣàmúlò"
+  "User": "Aṣàmúlò",
+  "Cancel installing %1?": "Fagilé fífi %1 sí ẹ̀rọ?",
+  "Cancel updating %1?": "Fagilé ṣíṣe àfikún tuntun sí %1?",
+  "Cancel removing %1?": "Fagilé yíyọ %1 kúrò?",
+  "Completed changes will be kept.": "Àwọn àyípadà tí ó ti parí yóò wà nípamọ́."
 }

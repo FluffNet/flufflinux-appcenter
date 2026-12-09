@@ -307,5 +307,9 @@
   "Working…": "Dirbama…",
   "Deleting sandbox data and resetting permissions…": "Trinami izoliuotos aplinkos duomenys ir atkuriami leidimai…",
   "The Flatpak worker stopped unexpectedly": "Flatpak darbo procesas netikėtai sustojo",
-  "User": "Naudotojas"
+  "User": "Naudotojas",
+  "Cancel installing %1?": "Atšaukti %1 diegimą?",
+  "Cancel updating %1?": "Atšaukti %1 atnaujinimą?",
+  "Cancel removing %1?": "Atšaukti %1 šalinimą?",
+  "Completed changes will be kept.": "Užbaigti pakeitimai bus išsaugoti."
 }

@@ -307,5 +307,9 @@
   "Working…": "काम हो रहा है…",
   "Deleting sandbox data and resetting permissions…": "सैंडबॉक्स डेटा मिटाया जा रहा है और अनुमतियाँ रीसेट की जा रही हैं…",
   "The Flatpak worker stopped unexpectedly": "Flatpak कार्य प्रक्रिया अप्रत्याशित रूप से बंद हो गई",
-  "User": "उपयोगकर्ता"
+  "User": "उपयोगकर्ता",
+  "Cancel installing %1?": "%1 का इंस्टॉलेशन रद्द करें?",
+  "Cancel updating %1?": "%1 का अपडेट रद्द करें?",
+  "Cancel removing %1?": "%1 को हटाना रद्द करें?",
+  "Completed changes will be kept.": "पूरे हो चुके बदलाव रखे जाएँगे।"
 }

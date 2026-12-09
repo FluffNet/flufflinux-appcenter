@@ -307,5 +307,9 @@
   "Working…": "Đang xử lý…",
   "Deleting sandbox data and resetting permissions…": "Đang xóa dữ liệu môi trường cách ly và đặt lại quyền…",
   "The Flatpak worker stopped unexpectedly": "Tiến trình Flatpak đã dừng bất ngờ",
-  "User": "Người dùng"
+  "User": "Người dùng",
+  "Cancel installing %1?": "Hủy cài đặt %1?",
+  "Cancel updating %1?": "Hủy cập nhật %1?",
+  "Cancel removing %1?": "Hủy gỡ bỏ %1?",
+  "Completed changes will be kept.": "Các thay đổi đã hoàn tất sẽ được giữ lại."
 }

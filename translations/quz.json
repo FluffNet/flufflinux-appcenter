@@ -307,5 +307,9 @@
   "Working…": "Llamk'achkan…",
   "Deleting sandbox data and resetting permissions…": "Sapanchasqa muyup willakuyninta pichaspa saqillikuykunata musuqmanta wakichichkan…",
   "The Flatpak worker stopped unexpectedly": "Flatpak llamk'aq mana suyasqapi sayarqan",
-  "User": "Llamk'achiq"
+  "User": "Llamk'achiq",
+  "Cancel installing %1?": "%1 churayta sayachiychu?",
+  "Cancel updating %1?": "%1 musuqyachiyta sayachiychu?",
+  "Cancel removing %1?": "%1 qichuyta sayachiychu?",
+  "Completed changes will be kept.": "Tukusqa tikraykuna waqaychasqa kanqa."
 }

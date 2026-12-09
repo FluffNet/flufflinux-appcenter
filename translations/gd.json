@@ -307,5 +307,9 @@
   "Working…": "Ag obair…",
   "Deleting sandbox data and resetting permissions…": "A' sguabadh às dàta na h-àrainneachd iomallaich is ag ath-shuidheachadh nan ceadan…",
   "The Flatpak worker stopped unexpectedly": "Stad pròiseas-obrach Flatpak gun dùil",
-  "User": "Cleachdaiche"
+  "User": "Cleachdaiche",
+  "Cancel installing %1?": "An sguir thu de stàladh %1?",
+  "Cancel updating %1?": "An sguir thu de dh’ùrachadh %1?",
+  "Cancel removing %1?": "An sguir thu de thoirt air falbh %1?",
+  "Completed changes will be kept.": "Thèid na h-atharraichean a chaidh a choileanadh a ghlèidheadh."
 }

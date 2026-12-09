@@ -307,5 +307,9 @@
   "Working…": "Vinn…",
   "Deleting sandbox data and resetting permissions…": "Eyði gögnum einangraða umhverfisins og endurstilli heimildir…",
   "The Flatpak worker stopped unexpectedly": "Vinnuferli Flatpak stöðvaðist óvænt",
-  "User": "Notandi"
+  "User": "Notandi",
+  "Cancel installing %1?": "Hætta við uppsetningu á %1?",
+  "Cancel updating %1?": "Hætta við uppfærslu á %1?",
+  "Cancel removing %1?": "Hætta við að fjarlægja %1?",
+  "Completed changes will be kept.": "Loknum breytingum verður haldið."
 }

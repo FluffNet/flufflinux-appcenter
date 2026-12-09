@@ -307,5 +307,9 @@
   "Working…": "Աշխատում է…",
   "Deleting sandbox data and resetting permissions…": "Ջնջվում են մեկուսացված միջավայրի տվյալները և վերակայվում թույլտվությունները…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-ի աշխատանքային գործընթացն անսպասելիորեն դադարեց",
-  "User": "Օգտատեր"
+  "User": "Օգտատեր",
+  "Cancel installing %1?": "Չեղարկե՞լ %1-ի տեղադրումը։",
+  "Cancel updating %1?": "Չեղարկե՞լ %1-ի թարմացումը։",
+  "Cancel removing %1?": "Չեղարկե՞լ %1-ի հեռացումը։",
+  "Completed changes will be kept.": "Ավարտված փոփոխությունները կպահպանվեն։"
 }

@@ -307,5 +307,9 @@
   "Working…": "Työskennellään…",
   "Deleting sandbox data and resetting permissions…": "Poistetaan hiekkalaatikon tietoja ja palautetaan oikeuksia…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-työprosessi pysähtyi odottamatta",
-  "User": "Käyttäjä"
+  "User": "Käyttäjä",
+  "Cancel installing %1?": "Perutaanko sovelluksen %1 asennus?",
+  "Cancel updating %1?": "Perutaanko sovelluksen %1 päivitys?",
+  "Cancel removing %1?": "Perutaanko sovelluksen %1 poisto?",
+  "Completed changes will be kept.": "Valmiit muutokset säilytetään."
 }

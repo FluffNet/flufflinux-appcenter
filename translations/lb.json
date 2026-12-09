@@ -307,5 +307,9 @@
   "Working…": "Schafft…",
   "Deleting sandbox data and resetting permissions…": "Sandbox-Date gi geläscht a Berechtegungen zeréckgesat…",
   "The Flatpak worker stopped unexpectedly": "De Flatpak-Aarbechtsprozess gouf onerwaart gestoppt",
-  "User": "Benotzer"
+  "User": "Benotzer",
+  "Cancel installing %1?": "Installatioun vu %1 ofbriechen?",
+  "Cancel updating %1?": "Aktualiséierung vu %1 ofbriechen?",
+  "Cancel removing %1?": "Ewechhuele vu %1 ofbriechen?",
+  "Completed changes will be kept.": "Ofgeschloss Ännerunge bleiwe bestoen."
 }

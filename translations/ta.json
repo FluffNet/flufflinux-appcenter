@@ -307,5 +307,9 @@
   "Working…": "வேலை நடைபெறுகிறது…",
   "Deleting sandbox data and resetting permissions…": "தனிமைப்படுத்தப்பட்ட சூழல் தரவு நீக்கப்பட்டு அனுமதிகள் மீட்டமைக்கப்படுகின்றன…",
   "The Flatpak worker stopped unexpectedly": "Flatpak பணிச் செயல்முறை எதிர்பாராமல் நின்றது",
-  "User": "பயனர்"
+  "User": "பயனர்",
+  "Cancel installing %1?": "%1 நிறுவலை ரத்து செய்யவா?",
+  "Cancel updating %1?": "%1 புதுப்பிப்பை ரத்து செய்யவா?",
+  "Cancel removing %1?": "%1 அகற்றலை ரத்து செய்யவா?",
+  "Completed changes will be kept.": "முடிந்த மாற்றங்கள் தக்கவைக்கப்படும்."
 }

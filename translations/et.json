@@ -307,5 +307,9 @@
   "Working…": "Töötamine…",
   "Deleting sandbox data and resetting permissions…": "Liivakasti andmete kustutamine ja õiguste lähtestamine…",
   "The Flatpak worker stopped unexpectedly": "Flatpaki tööprotsess peatus ootamatult",
-  "User": "Kasutaja"
+  "User": "Kasutaja",
+  "Cancel installing %1?": "Kas tühistada %1 paigaldamine?",
+  "Cancel updating %1?": "Kas tühistada %1 uuendamine?",
+  "Cancel removing %1?": "Kas tühistada %1 eemaldamine?",
+  "Completed changes will be kept.": "Lõpetatud muudatused säilitatakse."
 }

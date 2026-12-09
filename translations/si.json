@@ -307,5 +307,9 @@
   "Working…": "ක්‍රියාත්මක වෙමින්…",
   "Deleting sandbox data and resetting permissions…": "හුදකලා පරිසර දත්ත මකා අවසර නැවත සකසමින්…",
   "The Flatpak worker stopped unexpectedly": "Flatpak සේවක ක්‍රියාවලිය අනපේක්ෂිතව නතර විය",
-  "User": "පරිශීලකයා"
+  "User": "පරිශීලකයා",
+  "Cancel installing %1?": "%1 ස්ථාපනය අවලංගු කරන්නද?",
+  "Cancel updating %1?": "%1 යාවත්කාලීන කිරීම අවලංගු කරන්නද?",
+  "Cancel removing %1?": "%1 ඉවත් කිරීම අවලංගු කරන්නද?",
+  "Completed changes will be kept.": "සම්පූර්ණ කළ වෙනස්කම් තබා ගනු ඇත."
 }

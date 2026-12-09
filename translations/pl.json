@@ -307,5 +307,9 @@
   "Working…": "Przetwarzanie…",
   "Deleting sandbox data and resetting permissions…": "Usuwanie danych piaskownicy i przywracanie uprawnień…",
   "The Flatpak worker stopped unexpectedly": "Proces roboczy Flatpak nieoczekiwanie się zatrzymał",
-  "User": "Użytkownik"
+  "User": "Użytkownik",
+  "Cancel installing %1?": "Anulować instalację %1?",
+  "Cancel updating %1?": "Anulować aktualizację %1?",
+  "Cancel removing %1?": "Anulować usuwanie %1?",
+  "Completed changes will be kept.": "Zakończone zmiany zostaną zachowane."
 }

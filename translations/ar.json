@@ -307,5 +307,9 @@
   "Working…": "جارٍ العمل…",
   "Deleting sandbox data and resetting permissions…": "جارٍ حذف بيانات بيئة العزل وإعادة ضبط الأذونات…",
   "The Flatpak worker stopped unexpectedly": "توقف عامل Flatpak بشكل غير متوقع",
-  "User": "المستخدم"
+  "User": "المستخدم",
+  "Cancel installing %1?": "إلغاء تثبيت %1؟",
+  "Cancel updating %1?": "إلغاء تحديث %1؟",
+  "Cancel removing %1?": "إلغاء إزالة %1؟",
+  "Completed changes will be kept.": "سيتم الاحتفاظ بالتغييرات المكتملة."
 }

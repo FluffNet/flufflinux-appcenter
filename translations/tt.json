@@ -307,5 +307,9 @@
   "Working…": "Эшли…",
   "Deleting sandbox data and resetting permissions…": "Аерымланган мохит мәгълүматы бетерелә һәм рөхсәтләр башлангыч хәленә кайтарыла…",
   "The Flatpak worker stopped unexpectedly": "Flatpak эш процессы көтмәгәндә туктады",
-  "User": "Кулланучы"
+  "User": "Кулланучы",
+  "Cancel installing %1?": "%1 урнаштыруны кире кагаргамы?",
+  "Cancel updating %1?": "%1 яңартуны кире кагаргамы?",
+  "Cancel removing %1?": "%1 бетерүне кире кагаргамы?",
+  "Completed changes will be kept.": "Тәмамланган үзгәрешләр сакланачак."
 }

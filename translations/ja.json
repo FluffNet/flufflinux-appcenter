@@ -307,5 +307,9 @@
   "Working…": "処理中…",
   "Deleting sandbox data and resetting permissions…": "サンドボックスのデータを削除し、権限をリセット中…",
   "The Flatpak worker stopped unexpectedly": "Flatpak のワーカープロセスが予期せず停止しました",
-  "User": "ユーザー"
+  "User": "ユーザー",
+  "Cancel installing %1?": "%1 のインストールをキャンセルしますか？",
+  "Cancel updating %1?": "%1 の更新をキャンセルしますか？",
+  "Cancel removing %1?": "%1 の削除をキャンセルしますか？",
+  "Completed changes will be kept.": "完了した変更は保持されます。"
 }

@@ -307,5 +307,9 @@
   "Working…": "Εργασία σε εξέλιξη…",
   "Deleting sandbox data and resetting permissions…": "Διαγραφή δεδομένων απομονωμένου περιβάλλοντος και επαναφορά δικαιωμάτων…",
   "The Flatpak worker stopped unexpectedly": "Η διεργασία εργασίας Flatpak σταμάτησε απροσδόκητα",
-  "User": "Χρήστης"
+  "User": "Χρήστης",
+  "Cancel installing %1?": "Ακύρωση εγκατάστασης του %1;",
+  "Cancel updating %1?": "Ακύρωση ενημέρωσης του %1;",
+  "Cancel removing %1?": "Ακύρωση αφαίρεσης του %1;",
+  "Completed changes will be kept.": "Οι ολοκληρωμένες αλλαγές θα διατηρηθούν."
 }

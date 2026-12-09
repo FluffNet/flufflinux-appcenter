@@ -307,5 +307,9 @@
   "Working…": "İşləyir…",
   "Deleting sandbox data and resetting permissions…": "İzolyasiya edilmiş mühitin məlumatları silinir və icazələr sıfırlanır…",
   "The Flatpak worker stopped unexpectedly": "Flatpak işçi prosesi gözlənilmədən dayandı",
-  "User": "İstifadəçi"
+  "User": "İstifadəçi",
+  "Cancel installing %1?": "%1 quraşdırılması ləğv edilsin?",
+  "Cancel updating %1?": "%1 yenilənməsi ləğv edilsin?",
+  "Cancel removing %1?": "%1 silinməsi ləğv edilsin?",
+  "Completed changes will be kept.": "Tamamlanmış dəyişikliklər saxlanılacaq."
 }

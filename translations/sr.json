@@ -307,5 +307,9 @@
   "Working…": "Обрада…",
   "Deleting sandbox data and resetting permissions…": "Брисање података изолованог окружења и враћање дозвола…",
   "The Flatpak worker stopped unexpectedly": "Радни процес Flatpak се неочекивано зауставио",
-  "User": "Корисник"
+  "User": "Корисник",
+  "Cancel installing %1?": "Отказати инсталацију за %1?",
+  "Cancel updating %1?": "Отказати ажурирање за %1?",
+  "Cancel removing %1?": "Отказати уклањање за %1?",
+  "Completed changes will be kept.": "Довршене измене ће бити сачуване."
 }

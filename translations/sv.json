@@ -307,5 +307,9 @@
   "Working…": "Arbetar…",
   "Deleting sandbox data and resetting permissions…": "Raderar sandlådedata och återställer behörigheter…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-arbetsprocessen stoppades oväntat",
-  "User": "Användare"
+  "User": "Användare",
+  "Cancel installing %1?": "Avbryt installationen av %1?",
+  "Cancel updating %1?": "Avbryt uppdateringen av %1?",
+  "Cancel removing %1?": "Avbryt borttagningen av %1?",
+  "Completed changes will be kept.": "Slutförda ändringar behålls."
 }

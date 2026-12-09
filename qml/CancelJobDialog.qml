@@ -30,7 +30,10 @@ Dialog {
     focus: true
     closePolicy: Popup.CloseOnEscape
     padding: 20
-    title: qsTr("Cancel this operation?")
+    title: Bidi.format(requestedJob && requestedJob.action === "install" ? qsTr("Cancel installing %1?")
+        : requestedJob && requestedJob.action === "uninstall" ? qsTr("Cancel removing %1?")
+        : qsTr("Cancel updating %1?"),
+        [requestedJob ? requestedJob.name || requestedJob.id : ""], mirrored)
     background: Rectangle { color:window.raisedSurfaceColor;radius:window.cornerRadius;border.color:window.borderColor }
     header: Label {
         text:dialog.title;textFormat:Text.PlainText;wrapMode:Text.Wrap
@@ -39,8 +42,7 @@ Dialog {
     }
     contentItem: Label {
         objectName:"cancelJobMessage"
-        text: Bidi.format(qsTr("Do you want to cancel the operation for %1?\nCompleted changes will be kept."),
-            [dialog.requestedJob ? dialog.requestedJob.name || dialog.requestedJob.id : ""],dialog.mirrored)
+        text: qsTr("Completed changes will be kept.")
         textFormat:Text.PlainText;wrapMode:Text.Wrap;color:window.textColor
     }
     footer: Item {

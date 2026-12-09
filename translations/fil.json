@@ -307,5 +307,9 @@
   "Working…": "Gumagawa…",
   "Deleting sandbox data and resetting permissions…": "Binubura ang data ng sandbox at nire-reset ang mga pahintulot…",
   "The Flatpak worker stopped unexpectedly": "Hindi inaasahang huminto ang Flatpak worker",
-  "User": "User"
+  "User": "User",
+  "Cancel installing %1?": "Kanselahin ang pag-install ng %1?",
+  "Cancel updating %1?": "Kanselahin ang pag-update ng %1?",
+  "Cancel removing %1?": "Kanselahin ang pag-alis ng %1?",
+  "Completed changes will be kept.": "Pananatilihin ang mga nakumpletong pagbabago."
 }

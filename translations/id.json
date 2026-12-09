@@ -307,5 +307,9 @@
   "Working…": "Memproses…",
   "Deleting sandbox data and resetting permissions…": "Menghapus data sandbox dan mengatur ulang izin…",
   "The Flatpak worker stopped unexpectedly": "Proses pekerja Flatpak berhenti secara tak terduga",
-  "User": "Pengguna"
+  "User": "Pengguna",
+  "Cancel installing %1?": "Batalkan pemasangan %1?",
+  "Cancel updating %1?": "Batalkan pembaruan %1?",
+  "Cancel removing %1?": "Batalkan penghapusan %1?",
+  "Completed changes will be kept.": "Perubahan yang sudah selesai akan dipertahankan."
 }

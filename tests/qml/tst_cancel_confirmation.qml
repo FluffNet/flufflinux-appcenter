@@ -42,9 +42,9 @@ TestCase {
         verify(findChild(dialog(),"rejectCancelJobButton").activeFocus)
         const message=findChild(dialog(),"cancelJobMessage")
         compare(message.textFormat,Text.PlainText)
-        verify(message.text.indexOf("<name>")>=0)
+        verify(dialog().title.indexOf("<name>")>=0)
         verify(message.text.indexOf("Completed changes will be kept.")>=0)
-        compare(dialog().title,"Cancel this operation?")
+        verify(dialog().title.indexOf("Cancel updating ")===0)
         compare(findChild(dialog(),"confirmCancelJobButton").icon.name,"dialog-ok")
         compare(findChild(dialog(),"rejectCancelJobButton").icon.name,"dialog-cancel")
         mouseClick(findChild(dialog(),"rejectCancelJobButton"));tryCompare(dialog(),"visible",false)
@@ -57,6 +57,18 @@ TestCase {
         main.requestCancelJob(7);tryCompare(dialog(),"opened",true)
         keyClick(Qt.Key_Escape);tryCompare(dialog(),"visible",false)
         compare(backend.calls,0)
+    }
+    function test_action_titles_data() {
+        return [{tag:"install",action:"install",title:"Cancel installing "},
+            {tag:"update",action:"update",title:"Cancel updating "},
+            {tag:"uninstall",action:"uninstall",title:"Cancel removing "}]
+    }
+    function test_action_titles(data) {
+        backend.jobs=[Object.assign({},backend.jobs[0],{action:data.action})]
+        main.requestCancelJob(7);tryCompare(dialog(),"opened",true)
+        verify(dialog().title.indexOf(data.title)===0)
+        verify(dialog().title.indexOf("<name>")>=0)
+        verify(dialog().title.endsWith("?"))
     }
     function test_completed_job_closes_confirmation() {
         main.requestCancelJob(7);tryCompare(dialog(),"opened",true)

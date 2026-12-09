@@ -307,5 +307,9 @@
   "Working…": "Ажиллаж байна…",
   "Deleting sandbox data and resetting permissions…": "Тусгаарлагдсан орчны өгөгдлийг устгаж, зөвшөөрлүүдийг дахин тохируулж байна…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-ийн ажлын процесс гэнэт зогссон",
-  "User": "Хэрэглэгч"
+  "User": "Хэрэглэгч",
+  "Cancel installing %1?": "%1 суулгахыг цуцлах уу?",
+  "Cancel updating %1?": "%1 шинэчлэхийг цуцлах уу?",
+  "Cancel removing %1?": "%1 устгахыг цуцлах уу?",
+  "Completed changes will be kept.": "Дууссан өөрчлөлтүүд хадгалагдана."
 }

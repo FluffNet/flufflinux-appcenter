@@ -307,5 +307,9 @@
   "Working…": "Hojjechaa jira…",
   "Deleting sandbox data and resetting permissions…": "Deetaa naannoo adda baafamee haqaa fi hayyamoota deebisee qindeessaa jira…",
   "The Flatpak worker stopped unexpectedly": "Adeemsi hojii Flatpak osoo hin eegamin dhaabbate",
-  "User": "Fayyadamaa"
+  "User": "Fayyadamaa",
+  "Cancel installing %1?": "%1 fe'uu haquu?",
+  "Cancel updating %1?": "%1 haaromsuu haquu?",
+  "Cancel removing %1?": "%1 balleessuu haquu?",
+  "Completed changes will be kept.": "Jijjiiramoonni xumuraman ni eegamu."
 }

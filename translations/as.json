@@ -307,5 +307,9 @@
   "Working…": "কাম চলি আছে…",
   "Deleting sandbox data and resetting permissions…": "ছেণ্ডবক্সৰ তথ্য মচি অনুমতি পুনৰ স্থাপন কৰা হৈছে…",
   "The Flatpak worker stopped unexpectedly": "Flatpak কৰ্মী অপ্ৰত্যাশিতভাৱে বন্ধ হ'ল",
-  "User": "ব্যৱহাৰকাৰী"
+  "User": "ব্যৱহাৰকাৰী",
+  "Cancel installing %1?": "%1ৰ স্থাপন বাতিল কৰিবনে?",
+  "Cancel updating %1?": "%1ৰ আপডেট বাতিল কৰিবনে?",
+  "Cancel removing %1?": "%1ৰ আঁতৰোৱা বাতিল কৰিবনে?",
+  "Completed changes will be kept.": "সম্পূৰ্ণ হোৱা পৰিৱৰ্তনসমূহ ৰখা হ’ব।"
 }

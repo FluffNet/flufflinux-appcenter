@@ -307,5 +307,9 @@
   "Working…": "正在处理…",
   "Deleting sandbox data and resetting permissions…": "正在删除沙箱数据并重置权限…",
   "The Flatpak worker stopped unexpectedly": "Flatpak 工作进程意外停止",
-  "User": "用户"
+  "User": "用户",
+  "Cancel installing %1?": "取消安装 %1？",
+  "Cancel updating %1?": "取消更新 %1？",
+  "Cancel removing %1?": "取消移除 %1？",
+  "Completed changes will be kept.": "已完成的更改将予以保留。"
 }

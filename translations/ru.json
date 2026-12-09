@@ -307,5 +307,9 @@
   "Working…": "Выполнение…",
   "Deleting sandbox data and resetting permissions…": "Удаление данных песочницы и сброс разрешений…",
   "The Flatpak worker stopped unexpectedly": "Рабочий процесс Flatpak неожиданно завершился",
-  "User": "Пользователь"
+  "User": "Пользователь",
+  "Cancel installing %1?": "Отменить установку %1?",
+  "Cancel updating %1?": "Отменить обновление %1?",
+  "Cancel removing %1?": "Отменить удаление %1?",
+  "Completed changes will be kept.": "Завершённые изменения будут сохранены."
 }

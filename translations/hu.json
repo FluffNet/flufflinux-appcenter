@@ -307,5 +307,9 @@
   "Working…": "Feldolgozás…",
   "Deleting sandbox data and resetting permissions…": "Az elkülönített környezet adatainak törlése és az engedélyek visszaállítása…",
   "The Flatpak worker stopped unexpectedly": "A Flatpak-munkafolyamat váratlanul leállt",
-  "User": "Felhasználó"
+  "User": "Felhasználó",
+  "Cancel installing %1?": "Megszakítja a(z) %1 telepítését?",
+  "Cancel updating %1?": "Megszakítja a(z) %1 frissítését?",
+  "Cancel removing %1?": "Megszakítja a(z) %1 eltávolítását?",
+  "Completed changes will be kept.": "A befejezett módosítások megmaradnak."
 }

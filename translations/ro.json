@@ -307,5 +307,9 @@
   "Working…": "Se lucrează…",
   "Deleting sandbox data and resetting permissions…": "Se șterg datele mediului izolat și se resetează permisiunile…",
   "The Flatpak worker stopped unexpectedly": "Procesul de lucru Flatpak s-a oprit neașteptat",
-  "User": "Utilizator"
+  "User": "Utilizator",
+  "Cancel installing %1?": "Anulați instalarea %1?",
+  "Cancel updating %1?": "Anulați actualizarea %1?",
+  "Cancel removing %1?": "Anulați eliminarea %1?",
+  "Completed changes will be kept.": "Modificările finalizate vor fi păstrate."
 }

@@ -307,5 +307,9 @@
   "Working…": "Na-arụ ọrụ…",
   "Deleting sandbox data and resetting permissions…": "Na-ehichapụ data gburugburu iche ma na-atọgharị ikike…",
   "The Flatpak worker stopped unexpectedly": "Usoro ọrụ Flatpak kwụsịrị na mberede",
-  "User": "Onye ọrụ"
+  "User": "Onye ọrụ",
+  "Cancel installing %1?": "Kagbuo ịwụnye %1?",
+  "Cancel updating %1?": "Kagbuo imelite %1?",
+  "Cancel removing %1?": "Kagbuo iwepụ %1?",
+  "Completed changes will be kept.": "A ga-edobe mgbanwe ndị emechara."
 }

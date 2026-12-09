@@ -307,5 +307,9 @@
   "Working…": "A trabalhar…",
   "Deleting sandbox data and resetting permissions…": "A eliminar dados do ambiente isolado e a repor permissões…",
   "The Flatpak worker stopped unexpectedly": "O processo Flatpak parou inesperadamente",
-  "User": "Utilizador"
+  "User": "Utilizador",
+  "Cancel installing %1?": "Cancelar a instalação de %1?",
+  "Cancel updating %1?": "Cancelar a atualização de %1?",
+  "Cancel removing %1?": "Cancelar a remoção de %1?",
+  "Completed changes will be kept.": "As alterações concluídas serão mantidas."
 }

@@ -307,5 +307,9 @@
   "Working…": "Ishlanmoqda…",
   "Deleting sandbox data and resetting permissions…": "Ajratilgan muhit ma’lumotlari o‘chirilmoqda va ruxsatlar tiklanmoqda…",
   "The Flatpak worker stopped unexpectedly": "Flatpak ishchi jarayoni kutilmaganda to‘xtadi",
-  "User": "Foydalanuvchi"
+  "User": "Foydalanuvchi",
+  "Cancel installing %1?": "%1 o‘rnatilishi bekor qilinsinmi?",
+  "Cancel updating %1?": "%1 yangilanishi bekor qilinsinmi?",
+  "Cancel removing %1?": "%1 olib tashlanishi bekor qilinsinmi?",
+  "Completed changes will be kept.": "Tugallangan o‘zgarishlar saqlanadi."
 }

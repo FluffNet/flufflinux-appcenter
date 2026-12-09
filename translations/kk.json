@@ -307,5 +307,9 @@
   "Working…": "Жұмыс істеуде…",
   "Deleting sandbox data and resetting permissions…": "Оқшауланған орта деректері жойылып, рұқсаттар қалпына келтірілуде…",
   "The Flatpak worker stopped unexpectedly": "Flatpak жұмыс процесі күтпеген жерден тоқтады",
-  "User": "Пайдаланушы"
+  "User": "Пайдаланушы",
+  "Cancel installing %1?": "%1 орнатудан бас тарту керек пе?",
+  "Cancel updating %1?": "%1 жаңартудан бас тарту керек пе?",
+  "Cancel removing %1?": "%1 жоюдан бас тарту керек пе?",
+  "Completed changes will be kept.": "Аяқталған өзгерістер сақталады."
 }

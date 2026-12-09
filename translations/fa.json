@@ -307,5 +307,9 @@
   "Working…": "در حال کار…",
   "Deleting sandbox data and resetting permissions…": "در حال حذف داده‌های محیط ایزوله و بازنشانی مجوزها…",
   "The Flatpak worker stopped unexpectedly": "فرایند Flatpak به‌طور غیرمنتظره متوقف شد",
-  "User": "کاربر"
+  "User": "کاربر",
+  "Cancel installing %1?": "نصب %1 لغو شود؟",
+  "Cancel updating %1?": "به‌روزرسانی %1 لغو شود؟",
+  "Cancel removing %1?": "حذف %1 لغو شود؟",
+  "Completed changes will be kept.": "تغییرات تکمیل‌شده حفظ خواهند شد."
 }

@@ -307,5 +307,9 @@
   "Working…": "작업 중…",
   "Deleting sandbox data and resetting permissions…": "샌드박스 데이터를 삭제하고 권한을 초기화하는 중…",
   "The Flatpak worker stopped unexpectedly": "Flatpak 작업 프로세스가 예기치 않게 중지됨",
-  "User": "사용자"
+  "User": "사용자",
+  "Cancel installing %1?": "%1 설치를 취소하시겠습니까?",
+  "Cancel updating %1?": "%1 업데이트를 취소하시겠습니까?",
+  "Cancel removing %1?": "%1 제거를 취소하시겠습니까?",
+  "Completed changes will be kept.": "완료된 변경 사항은 유지됩니다."
 }

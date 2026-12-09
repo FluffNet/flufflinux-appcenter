@@ -307,5 +307,9 @@
   "Working…": "Çalışıyor…",
   "Deleting sandbox data and resetting permissions…": "Korumalı alan verileri siliniyor ve izinler sıfırlanıyor…",
   "The Flatpak worker stopped unexpectedly": "Flatpak işçi süreci beklenmedik şekilde durdu",
-  "User": "Kullanıcı"
+  "User": "Kullanıcı",
+  "Cancel installing %1?": "%1 kurulumu iptal edilsin mi?",
+  "Cancel updating %1?": "%1 güncellemesi iptal edilsin mi?",
+  "Cancel removing %1?": "%1 kaldırılması iptal edilsin mi?",
+  "Completed changes will be kept.": "Tamamlanan değişiklikler korunacak."
 }
