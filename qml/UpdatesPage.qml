@@ -13,14 +13,9 @@ Page {
     readonly property var rows: visible ? window.updateItems : []
     FontMetrics { id: titleMetrics; font.family: window.font.family; font.pixelSize: 16; font.weight: Font.DemiBold }
     FontMetrics { id: authorMetrics; font.family: window.font.family; font.pixelSize: 14; font.weight: Font.Bold }
-    readonly property real preferredCardWidth: {
-        let width = 280
-        for (const row of rows) {
-            const author = window.publisherFor(row)
-            width = Math.max(width, Math.ceil(Math.max(titleMetrics.advanceWidth(row.name || ""),
-                authorMetrics.advanceWidth(author))) + 130)
-        }
-        return width
+    function cardWidth(row) {
+        return Math.max(250, Math.ceil(Math.max(titleMetrics.advanceWidth(row.name || ""),
+            authorMetrics.advanceWidth(window.publisherFor(row)))) + 120)
     }
     readonly property var rowsByKey: {
         const result = {}
@@ -267,7 +262,7 @@ Page {
         Item {
             objectName: "updatesContentArea"
             Layout.fillWidth: true; Layout.fillHeight: true
-            GridView {
+            Flickable {
                 id: list
                 objectName: "updatesList"
                 visible: !page.checking
@@ -275,28 +270,35 @@ Page {
                 clip: true
                 anchors.rightMargin: page.mirrored ? 0 : 12
                 anchors.leftMargin: page.mirrored ? 12 : 0
-                readonly property int columns: Math.max(1, Math.floor(width / page.preferredCardWidth))
-                cellWidth: width / columns
-                // Size rows to their actual contents, including translated
-                // labels and live progress, rather than reserving empty space.
-                property real cardHeight: 150
-                function measureCards() {
-                    let height = 150
-                    for (const child of contentItem.children)
-                        if (child.cardContentHeight !== undefined)
-                            height = Math.max(height, child.cardContentHeight)
-                    if (Math.abs(cardHeight - height) > 1) cardHeight = height
+                contentWidth: width
+                contentHeight: layoutHeight
+                readonly property int count: cards.count
+                property real layoutHeight: 0
+                function itemAtIndex(index) {
+                    const slot = cards.itemAt(index)
+                    return slot ? slot.loadedCard : null
+                }
+                function forceLayout() {
+                    let x = 0, y = 0, rowHeight = 0
+                    for (let index = 0; index < cards.count; ++index) {
+                        const slot = cards.itemAt(index)
+                        if (!slot) continue
+                        if (x > 0 && x + slot.width > width) {
+                            x = 0; y += rowHeight + 8; rowHeight = 0
+                        }
+                        slot.x = page.mirrored ? width - x - slot.width : x
+                        slot.y = y
+                        slot.positioned = true
+                        rowHeight = Math.max(rowHeight, slot.height)
+                        x += slot.width + 8
+                    }
+                    layoutHeight = cards.count ? y + rowHeight : 0
                 }
                 onWidthChanged: cardMeasure.restart()
                 onCountChanged: cardMeasure.restart()
-                Timer { id: cardMeasure; interval: 0; onTriggered: list.measureCards() }
-                cellHeight: cardHeight + 8
-                // A hidden Updates page must not rebuild native controls for
-                // each completion while the user is scrolling Queue/App view.
-                model: updateRows
+                Connections { target: page; function onMirroredChanged() { cardMeasure.restart() } }
+                Timer { id: cardMeasure; interval: 0; onTriggered: list.forceLayout() }
                 onContentYChanged: if (page.visible && !page.restoringScroll) page.savedScrollY = contentY
-                reuseItems: true
-                cacheBuffer: 200
                 boundsBehavior: Flickable.StopAtBounds
                 ScrollBar.vertical: PageScrollBar {
                     objectName: "updatesPageScrollBar"
@@ -305,9 +307,35 @@ Page {
                     visible: page.visible && size < 1
                 }
                 PageWheelScroll { scrollTarget: list }
-                delegate: Rectangle {
+                Repeater {
+                    id: cards
+                    model: updateRows
+                    delegate: Item {
+                        id: slot
+                        required property string updateKey
+                        readonly property var rowData: page.rowsByKey["$" + updateKey] || ({})
+                        readonly property var loadedCard: cardLoader.item
+                        property real measuredHeight: 170
+                        property bool positioned: false
+                        width: Math.min(list.width, page.cardWidth(rowData))
+                        height: measuredHeight
+                        onWidthChanged: cardMeasure.restart()
+                        onHeightChanged: cardMeasure.restart()
+                        Timer {
+                            id: slotMeasure
+                            interval: 0
+                            onTriggered: if (cardLoader.item) slot.measuredHeight = cardLoader.item.cardContentHeight
+                        }
+                        Loader {
+                            id: cardLoader
+                            anchors.fill: parent
+                            // Keep only visible cards and a short scroll buffer
+                            // instantiated, even for hundreds of queued updates.
+                            active: page.visible && slot.positioned && slot.y + slot.height >= list.contentY - 200
+                                && slot.y <= list.contentY + list.height + 200
+                            sourceComponent: Rectangle {
                     id: updateRow
-                    required property string updateKey
+                    readonly property string updateKey: slot.updateKey
                     readonly property var modelData: page.rowsByKey["$" + updateKey]
                         || ({key: updateKey, name: "", selected: false, remote: "", permissions: {state: "unchanged"}})
                     objectName: "updateRow-" + modelData.key
@@ -317,11 +345,11 @@ Page {
                         && (page.updating || modelData.runtime || permissionChanges.state === "unchanged")
                     readonly property int detailFontSize: spaciousDetails ? 16 : 13
                     readonly property real cardContentHeight: contents.implicitHeight + 24
-                    width: list.cellWidth - 8; height: list.cellHeight - 8
+                    onCardContentHeightChanged: slotMeasure.restart()
+                    Component.onCompleted: slotMeasure.restart()
                     color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
                     ColumnLayout {
                         id: contents
-                        onImplicitHeightChanged: cardMeasure.restart()
                         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12
                         spacing: 8
                         RowLayout {
@@ -396,6 +424,9 @@ Page {
                                 Layout.fillWidth: true
                                 job: updateRow.job
                             }
+                        }
+                    }
+                }
                         }
                     }
                 }

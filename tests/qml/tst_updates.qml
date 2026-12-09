@@ -447,6 +447,49 @@ TestCase {
     function test_long_headers_choose_wider_cards_data() {
         return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
     }
+    function test_cards_size_independently() {
+        main.width = 1180
+        open()
+        const shortApp = Object.assign(row("Firefox", "user"), {developer:"Mozilla"})
+        const longApp = row("org.mozilla.firefox.Locale", "user")
+        backend.updates = {state:"ready",items:[shortApp,longApp]}
+        const view = findChild(page(), "updatesList")
+        tryVerify(() => view.itemAtIndex(0) && view.itemAtIndex(1))
+        waitForPolish(view);wait(50)
+        const shortCard = view.itemAtIndex(0), longCard = view.itemAtIndex(1)
+        compare(shortCard.width, page().cardWidth(shortApp))
+        compare(longCard.width, page().cardWidth(longApp))
+        verify(longCard.width > shortCard.width)
+        const shortWidth = shortCard.width
+        backend.updates = {state:"ready",items:[shortApp]}
+        waitForPolish(view);wait(30)
+        compare(view.itemAtIndex(0).width, shortWidth)
+    }
+    function test_independent_cards_virtualize_and_scroll_data() {
+        return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
+    }
+    function test_independent_cards_virtualize_and_scroll(data) {
+        main.width=1180; main.height=760
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        try {
+            open()
+            backend.updates={state:"ready",items:Array.from({length:200},(_,i)=>row(i%2 ? "org.mozilla.firefox.Locale "+i : "Firefox "+i,"user"))}
+            const view=findChild(page(),"updatesList")
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+            wait(100)
+            let loaded=0
+            for(let i=0;i<200;i++) if(view.itemAtIndex(i)) loaded++
+            verify(loaded<30,"Only nearby cards should instantiate controls")
+            const a=view.itemAtIndex(0),b=view.itemAtIndex(1)
+            const ap=a.mapToItem(view.contentItem,0,0),bp=b.mapToItem(view.contentItem,0,0)
+            verify(ap.x+a.width<=bp.x || bp.x+b.width<=ap.x || ap.y+a.height<=bp.y || bp.y+b.height<=ap.y)
+            view.contentY=view.contentHeight-view.height
+            tryVerify(()=>view.itemAtIndex(199)!==null)
+            tryVerify(()=>view.itemAtIndex(0)===null)
+            view.contentY=0
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+        } finally { main.contentItem.LayoutMirroring.enabled=false }
+    }
     function test_long_headers_choose_wider_cards(data) {
         main.width = 980
         main.contentItem.LayoutMirroring.enabled = data.rtl
@@ -463,7 +506,7 @@ TestCase {
             const author = findChild(card, "updateAppPublisher")
             compare(title.lineCount, 1); verify(!title.truncated)
             compare(author.lineCount, 1); verify(!author.truncated)
-            verify(card.width >= page().preferredCardWidth - 8)
+            verify(card.width >= page().cardWidth(app))
             verify(card.height >= card.cardContentHeight)
             const version = findChild(card, "updateVersion")
             verify(version.text.indexOf("&lt;old&amp;&gt;") >= 0)
@@ -791,7 +834,7 @@ TestCase {
         const selectedPoint = selectedButton.mapToItem(page(), 0, 0)
         verify(selectedPoint.x >= 0 && selectedPoint.x + selectedButton.width <= page().width,
                "Partial-selection label fits beside the sidebar")
-        fuzzyCompare(list.cellWidth * list.columns, list.width, 0.1)
+        compare(list.contentWidth, list.width)
         const bar = findChild(page(), "updatesPageScrollBar")
         compare(bar.parent, page().contentItem)
         compare(bar.height, page().height)
