@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "מחיקת נתוני ארגז החול ואיפוס הרשאות…",
   "The Flatpak worker stopped unexpectedly": "תהליך Flatpak הופסק באופן בלתי צפוי",
   "User": "משתמש",
-  "Cancel installing %1?": "לבטל את התקנת %1?",
-  "Cancel updating %1?": "לבטל את עדכון %1?",
-  "Cancel removing %1?": "לבטל את הסרת %1?"
+  "Cancel installing %1": "ביטול ההתקנה של %1",
+  "Cancel updating %1": "ביטול העדכון של %1",
+  "Cancel removing %1": "ביטול ההסרה של %1",
+  "Do you want to cancel the installation of %1?": "האם ברצונך לבטל את ההתקנה של %1?",
+  "Do you want to cancel the update of %1?": "האם ברצונך לבטל את העדכון של %1?",
+  "Do you want to cancel the removal of %1?": "האם ברצונך לבטל את ההסרה של %1?"
 }

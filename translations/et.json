@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Liivakasti andmete kustutamine ja õiguste lähtestamine…",
   "The Flatpak worker stopped unexpectedly": "Flatpaki tööprotsess peatus ootamatult",
   "User": "Kasutaja",
-  "Cancel installing %1?": "Kas tühistada %1 paigaldamine?",
-  "Cancel updating %1?": "Kas tühistada %1 uuendamine?",
-  "Cancel removing %1?": "Kas tühistada %1 eemaldamine?"
+  "Cancel installing %1": "Tühista %1 paigaldamine",
+  "Cancel updating %1": "Tühista %1 uuendamine",
+  "Cancel removing %1": "Tühista %1 eemaldamine",
+  "Do you want to cancel the installation of %1?": "Kas soovid tühistada %1 paigaldamise?",
+  "Do you want to cancel the update of %1?": "Kas soovid tühistada %1 uuendamise?",
+  "Do you want to cancel the removal of %1?": "Kas soovid tühistada %1 eemaldamise?"
 }

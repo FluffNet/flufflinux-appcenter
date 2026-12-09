@@ -115,7 +115,10 @@
   "Size: Smallest first": "Tamanho: Menores primeiro",
   "Which USB devices can be listed through the portal. Device access still requires portal authorization.": "Quais dispositivos USB podem ser listados pelo portal. O acesso aos dispositivos ainda requer autorização do portal.",
   "Total size with dependencies:": "Tamanho total com dependências:",
-  "Cancel installing %1?": "Cancelar a instalação de %1?",
-  "Cancel updating %1?": "Cancelar a atualização de %1?",
-  "Cancel removing %1?": "Cancelar a remoção de %1?"
+  "Cancel installing %1": "Cancelar a instalação de %1",
+  "Cancel updating %1": "Cancelar a atualização de %1",
+  "Cancel removing %1": "Cancelar a remoção de %1",
+  "Do you want to cancel the installation of %1?": "Deseja cancelar a instalação de %1?",
+  "Do you want to cancel the update of %1?": "Deseja cancelar a atualização de %1?",
+  "Do you want to cancel the removal of %1?": "Deseja cancelar a remoção de %1?"
 }

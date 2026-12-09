@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Ջնջվում են մեկուսացված միջավայրի տվյալները և վերակայվում թույլտվությունները…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-ի աշխատանքային գործընթացն անսպասելիորեն դադարեց",
   "User": "Օգտատեր",
-  "Cancel installing %1?": "Չեղարկե՞լ %1-ի տեղադրումը։",
-  "Cancel updating %1?": "Չեղարկե՞լ %1-ի թարմացումը։",
-  "Cancel removing %1?": "Չեղարկե՞լ %1-ի հեռացումը։"
+  "Cancel installing %1": "Չեղարկել %1-ի տեղադրումը",
+  "Cancel updating %1": "Չեղարկել %1-ի թարմացումը",
+  "Cancel removing %1": "Չեղարկել %1-ի հեռացումը",
+  "Do you want to cancel the installation of %1?": "Ցանկանո՞ւմ եք չեղարկել %1-ի տեղադրումը։",
+  "Do you want to cancel the update of %1?": "Ցանկանո՞ւմ եք չեղարկել %1-ի թարմացումը։",
+  "Do you want to cancel the removal of %1?": "Ցանկանո՞ւմ եք չեղարկել %1-ի հեռացումը։"
 }

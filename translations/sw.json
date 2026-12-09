@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Inafuta data ya mazingira yaliyotengwa na kuweka upya ruhusa…",
   "The Flatpak worker stopped unexpectedly": "Mchakato wa kazi wa Flatpak umesimama bila kutarajiwa",
   "User": "Mtumiaji",
-  "Cancel installing %1?": "Ughairi usakinishaji wa %1?",
-  "Cancel updating %1?": "Ughairi usasishaji wa %1?",
-  "Cancel removing %1?": "Ughairi uondoaji wa %1?"
+  "Cancel installing %1": "Ughairi usakinishaji wa %1",
+  "Cancel updating %1": "Ughairi usasishaji wa %1",
+  "Cancel removing %1": "Ughairi uondoaji wa %1",
+  "Do you want to cancel the installation of %1?": "Je, ungependa kughairi usakinishaji wa %1?",
+  "Do you want to cancel the update of %1?": "Je, ungependa kughairi usasishaji wa %1?",
+  "Do you want to cancel the removal of %1?": "Je, ungependa kughairi uondoaji wa %1?"
 }

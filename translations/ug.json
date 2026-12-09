@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "قۇم ساندۇقى سانلىق مەلۇماتى ئۆچۈرۈلۈپ ئىجازەتلەر ئەسلىگە قايتۇرۇلۇۋاتىدۇ…",
   "The Flatpak worker stopped unexpectedly": "Flatpak ئىشچى جەريانى ئويلىمىغان يەردىن توختىدى",
   "User": "ئىشلەتكۈچى",
-  "Cancel installing %1?": "%1 نى ئورنىتىش بىكار قىلىنسۇنمۇ؟",
-  "Cancel updating %1?": "%1 نى يېڭىلاش بىكار قىلىنسۇنمۇ؟",
-  "Cancel removing %1?": "%1 نى ئۆچۈرۈش بىكار قىلىنسۇنمۇ؟"
+  "Cancel installing %1": "%1 نى ئورنىتىشنى بىكار قىلىش",
+  "Cancel updating %1": "%1 نى يېڭىلاشنى بىكار قىلىش",
+  "Cancel removing %1": "%1 نى ئۆچۈرۈشنى بىكار قىلىش",
+  "Do you want to cancel the installation of %1?": "%1 نى ئورنىتىشنى بىكار قىلامسىز؟",
+  "Do you want to cancel the update of %1?": "%1 نى يېڭىلاشنى بىكار قىلامسىز؟",
+  "Do you want to cancel the removal of %1?": "%1 نى ئۆچۈرۈشنى بىكار قىلامسىز؟"
 }

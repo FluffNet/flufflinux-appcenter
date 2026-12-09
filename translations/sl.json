@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Brisanje podatkov peskovnika in ponastavljanje dovoljenj…",
   "The Flatpak worker stopped unexpectedly": "Delovni proces Flatpak se je nepričakovano ustavil",
   "User": "Uporabnik",
-  "Cancel installing %1?": "Prekličem namestitev %1?",
-  "Cancel updating %1?": "Prekličem posodobitev %1?",
-  "Cancel removing %1?": "Prekličem odstranitev %1?"
+  "Cancel installing %1": "Prekliči namestitev %1",
+  "Cancel updating %1": "Prekliči posodobitev %1",
+  "Cancel removing %1": "Prekliči odstranitev %1",
+  "Do you want to cancel the installation of %1?": "Ali želite preklicati namestitev %1?",
+  "Do you want to cancel the update of %1?": "Ali želite preklicati posodobitev %1?",
+  "Do you want to cancel the removal of %1?": "Ali želite preklicati odstranitev %1?"
 }

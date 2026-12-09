@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "កំពុងលុបទិន្នន័យប្រអប់ខ្សាច់ និងកំណត់សិទ្ធិឡើងវិញ…",
   "The Flatpak worker stopped unexpectedly": "កម្មករ Flatpak បានឈប់ដោយមិនបានរំពឹងទុក",
   "User": "អ្នកប្រើ",
-  "Cancel installing %1?": "បោះបង់ការដំឡើង %1?",
-  "Cancel updating %1?": "បោះបង់ការធ្វើបច្ចុប្បន្នភាព %1?",
-  "Cancel removing %1?": "បោះបង់ការលុប %1?"
+  "Cancel installing %1": "បោះបង់ការដំឡើង %1",
+  "Cancel updating %1": "បោះបង់ការធ្វើបច្ចុប្បន្នភាព %1",
+  "Cancel removing %1": "បោះបង់ការលុប %1",
+  "Do you want to cancel the installation of %1?": "តើអ្នកចង់បោះបង់ការដំឡើង %1 ឬ?",
+  "Do you want to cancel the update of %1?": "តើអ្នកចង់បោះបង់ការធ្វើបច្ចុប្បន្នភាព %1 ឬ?",
+  "Do you want to cancel the removal of %1?": "តើអ្នកចង់បោះបង់ការលុប %1 ឬ?"
 }

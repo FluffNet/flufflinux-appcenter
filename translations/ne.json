@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "पृथक वातावरणका डेटा मेटिँदै र अनुमतिहरू पुनःस्थापित गरिँदै…",
   "The Flatpak worker stopped unexpectedly": "Flatpak कार्य प्रक्रिया अप्रत्याशित रूपमा रोकियो",
   "User": "प्रयोगकर्ता",
-  "Cancel installing %1?": "%1 को स्थापना रद्द गर्ने?",
-  "Cancel updating %1?": "%1 को अद्यावधिक रद्द गर्ने?",
-  "Cancel removing %1?": "%1 हटाउने कार्य रद्द गर्ने?"
+  "Cancel installing %1": "%1 को स्थापना रद्द गर्नुहोस्",
+  "Cancel updating %1": "%1 को अद्यावधिक रद्द गर्नुहोस्",
+  "Cancel removing %1": "%1 हटाउने कार्य रद्द गर्नुहोस्",
+  "Do you want to cancel the installation of %1?": "के तपाईं %1 को स्थापना रद्द गर्न चाहनुहुन्छ?",
+  "Do you want to cancel the update of %1?": "के तपाईं %1 को अद्यावधिक रद्द गर्न चाहनुहुन्छ?",
+  "Do you want to cancel the removal of %1?": "के तपाईं %1 हटाउने कार्य रद्द गर्न चाहनुहुन्छ?"
 }

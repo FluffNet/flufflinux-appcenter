@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Mazání dat izolovaného prostředí a obnovení oprávnění…",
   "The Flatpak worker stopped unexpectedly": "Pracovní proces Flatpak se neočekávaně zastavil",
   "User": "Uživatel",
-  "Cancel installing %1?": "Zrušit instalaci %1?",
-  "Cancel updating %1?": "Zrušit aktualizaci %1?",
-  "Cancel removing %1?": "Zrušit odstranění %1?"
+  "Cancel installing %1": "Zrušit instalaci %1",
+  "Cancel updating %1": "Zrušit aktualizaci %1",
+  "Cancel removing %1": "Zrušit odstranění %1",
+  "Do you want to cancel the installation of %1?": "Chcete zrušit instalaci %1?",
+  "Do you want to cancel the update of %1?": "Chcete zrušit aktualizaci %1?",
+  "Do you want to cancel the removal of %1?": "Chcete zrušit odstranění %1?"
 }

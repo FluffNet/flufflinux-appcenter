@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "A' sguabadh às dàta na h-àrainneachd iomallaich is ag ath-shuidheachadh nan ceadan…",
   "The Flatpak worker stopped unexpectedly": "Stad pròiseas-obrach Flatpak gun dùil",
   "User": "Cleachdaiche",
-  "Cancel installing %1?": "An sguir thu de stàladh %1?",
-  "Cancel updating %1?": "An sguir thu de dh’ùrachadh %1?",
-  "Cancel removing %1?": "An sguir thu de thoirt air falbh %1?"
+  "Cancel installing %1": "Sguir de stàladh %1",
+  "Cancel updating %1": "Sguir de dh’ùrachadh %1",
+  "Cancel removing %1": "Sguir de thoirt air falbh %1",
+  "Do you want to cancel the installation of %1?": "A bheil thu airson sgur de stàladh %1?",
+  "Do you want to cancel the update of %1?": "A bheil thu airson sgur de dh’ùrachadh %1?",
+  "Do you want to cancel the removal of %1?": "A bheil thu airson sgur de thoirt air falbh %1?"
 }

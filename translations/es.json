@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Eliminando datos del entorno aislado y restableciendo permisos…",
   "The Flatpak worker stopped unexpectedly": "El proceso de Flatpak se detuvo inesperadamente",
   "User": "Usuario",
-  "Cancel installing %1?": "¿Cancelar la instalación de %1?",
-  "Cancel updating %1?": "¿Cancelar la actualización de %1?",
-  "Cancel removing %1?": "¿Cancelar la desinstalación de %1?"
+  "Cancel installing %1": "Cancelar la instalación de %1",
+  "Cancel updating %1": "Cancelar la actualización de %1",
+  "Cancel removing %1": "Cancelar la desinstalación de %1",
+  "Do you want to cancel the installation of %1?": "¿Quieres cancelar la instalación de %1?",
+  "Do you want to cancel the update of %1?": "¿Quieres cancelar la actualización de %1?",
+  "Do you want to cancel the removal of %1?": "¿Quieres cancelar la desinstalación de %1?"
 }

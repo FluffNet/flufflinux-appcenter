@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "正在删除沙箱数据并重置权限…",
   "The Flatpak worker stopped unexpectedly": "Flatpak 工作进程意外停止",
   "User": "用户",
-  "Cancel installing %1?": "取消安装 %1？",
-  "Cancel updating %1?": "取消更新 %1？",
-  "Cancel removing %1?": "取消移除 %1？"
+  "Cancel installing %1": "取消安装 %1",
+  "Cancel updating %1": "取消更新 %1",
+  "Cancel removing %1": "取消移除 %1",
+  "Do you want to cancel the installation of %1?": "您要取消安装 %1 吗？",
+  "Do you want to cancel the update of %1?": "您要取消更新 %1 吗？",
+  "Do you want to cancel the removal of %1?": "您要取消移除 %1 吗？"
 }

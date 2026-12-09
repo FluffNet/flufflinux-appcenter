@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "د خوندي چاپېریال معلومات ړنګېږي او اجازې بیا ټاکل کېږي…",
   "The Flatpak worker stopped unexpectedly": "د Flatpak کاري بهیر ناڅاپه ودرېد",
   "User": "کارن",
-  "Cancel installing %1?": "د %1 لګول لغوه شي؟",
-  "Cancel updating %1?": "د %1 اوسمهالول لغوه شي؟",
-  "Cancel removing %1?": "د %1 لرې کول لغوه شي؟"
+  "Cancel installing %1": "د %1 لګول لغوه کول",
+  "Cancel updating %1": "د %1 اوسمهالول لغوه کول",
+  "Cancel removing %1": "د %1 لرې کول لغوه کول",
+  "Do you want to cancel the installation of %1?": "ایا غواړئ د %1 لګول لغوه کړئ؟",
+  "Do you want to cancel the update of %1?": "ایا غواړئ د %1 اوسمهالول لغوه کړئ؟",
+  "Do you want to cancel the removal of %1?": "ایا غواړئ د %1 لرې کول لغوه کړئ؟"
 }

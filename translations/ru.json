@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Удаление данных песочницы и сброс разрешений…",
   "The Flatpak worker stopped unexpectedly": "Рабочий процесс Flatpak неожиданно завершился",
   "User": "Пользователь",
-  "Cancel installing %1?": "Отменить установку %1?",
-  "Cancel updating %1?": "Отменить обновление %1?",
-  "Cancel removing %1?": "Отменить удаление %1?"
+  "Cancel installing %1": "Отменить установку %1",
+  "Cancel updating %1": "Отменить обновление %1",
+  "Cancel removing %1": "Отменить удаление %1",
+  "Do you want to cancel the installation of %1?": "Вы хотите отменить установку %1?",
+  "Do you want to cancel the update of %1?": "Вы хотите отменить обновление %1?",
+  "Do you want to cancel the removal of %1?": "Вы хотите отменить удаление %1?"
 }

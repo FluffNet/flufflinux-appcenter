@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ದತ್ತಾಂಶ ಅಳಿಸಿ ಅನುಮತಿಗಳನ್ನು ಮರುಹೊಂದಿಸಲಾಗುತ್ತಿದೆ…",
   "The Flatpak worker stopped unexpectedly": "Flatpak ಕಾರ್ಯಪ್ರಕ್ರಿಯೆ ಅನಿರೀಕ್ಷಿತವಾಗಿ ನಿಂತಿದೆ",
   "User": "ಬಳಕೆದಾರ",
-  "Cancel installing %1?": "%1 ಸ್ಥಾಪನೆಯನ್ನು ರದ್ದುಗೊಳಿಸಬೇಕೇ?",
-  "Cancel updating %1?": "%1 ನವೀಕರಣವನ್ನು ರದ್ದುಗೊಳಿಸಬೇಕೇ?",
-  "Cancel removing %1?": "%1 ತೆಗೆದುಹಾಕುವುದನ್ನು ರದ್ದುಗೊಳಿಸಬೇಕೇ?"
+  "Cancel installing %1": "%1 ಸ್ಥಾಪನೆಯನ್ನು ರದ್ದುಗೊಳಿಸಿ",
+  "Cancel updating %1": "%1 ನವೀಕರಣವನ್ನು ರದ್ದುಗೊಳಿಸಿ",
+  "Cancel removing %1": "%1 ತೆಗೆದುಹಾಕುವುದನ್ನು ರದ್ದುಗೊಳಿಸಿ",
+  "Do you want to cancel the installation of %1?": "ನೀವು %1 ಸ್ಥಾಪನೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲು ಬಯಸುವಿರಾ?",
+  "Do you want to cancel the update of %1?": "ನೀವು %1 ನವೀಕರಣವನ್ನು ರದ್ದುಗೊಳಿಸಲು ಬಯಸುವಿರಾ?",
+  "Do you want to cancel the removal of %1?": "ನೀವು %1 ತೆಗೆದುಹಾಕುವುದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಬಯಸುವಿರಾ?"
 }

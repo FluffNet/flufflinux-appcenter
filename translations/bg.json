@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Изтриване на данните на изолираната среда и нулиране на разрешенията…",
   "The Flatpak worker stopped unexpectedly": "Работният процес на Flatpak спря неочаквано",
   "User": "Потребител",
-  "Cancel installing %1?": "Отмяна на инсталирането на %1?",
-  "Cancel updating %1?": "Отмяна на обновяването на %1?",
-  "Cancel removing %1?": "Отмяна на премахването на %1?"
+  "Cancel installing %1": "Отмяна на инсталирането на %1",
+  "Cancel updating %1": "Отмяна на обновяването на %1",
+  "Cancel removing %1": "Отмяна на премахването на %1",
+  "Do you want to cancel the installation of %1?": "Искате ли да отмените инсталирането на %1?",
+  "Do you want to cancel the update of %1?": "Искате ли да отмените обновяването на %1?",
+  "Do you want to cancel the removal of %1?": "Искате ли да отмените премахването на %1?"
 }

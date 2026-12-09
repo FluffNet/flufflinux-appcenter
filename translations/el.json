@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Διαγραφή δεδομένων απομονωμένου περιβάλλοντος και επαναφορά δικαιωμάτων…",
   "The Flatpak worker stopped unexpectedly": "Η διεργασία εργασίας Flatpak σταμάτησε απροσδόκητα",
   "User": "Χρήστης",
-  "Cancel installing %1?": "Ακύρωση εγκατάστασης του %1;",
-  "Cancel updating %1?": "Ακύρωση ενημέρωσης του %1;",
-  "Cancel removing %1?": "Ακύρωση αφαίρεσης του %1;"
+  "Cancel installing %1": "Ακύρωση εγκατάστασης του %1",
+  "Cancel updating %1": "Ακύρωση ενημέρωσης του %1",
+  "Cancel removing %1": "Ακύρωση αφαίρεσης του %1",
+  "Do you want to cancel the installation of %1?": "Θέλετε να ακυρώσετε την εγκατάσταση του %1;",
+  "Do you want to cancel the update of %1?": "Θέλετε να ακυρώσετε την ενημέρωση του %1;",
+  "Do you want to cancel the removal of %1?": "Θέλετε να ακυρώσετε την αφαίρεση του %1;"
 }

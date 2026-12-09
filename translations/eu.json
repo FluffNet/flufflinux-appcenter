@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Ingurune isolatuaren datuak ezabatzen eta baimenak berrezartzen…",
   "The Flatpak worker stopped unexpectedly": "Flatpak lan-prozesua ustekabean gelditu da",
   "User": "Erabiltzailea",
-  "Cancel installing %1?": "%1 instalatzea bertan behera utzi?",
-  "Cancel updating %1?": "%1 eguneratzea bertan behera utzi?",
-  "Cancel removing %1?": "%1 kentzea bertan behera utzi?"
+  "Cancel installing %1": "%1 instalatzea bertan behera utzi",
+  "Cancel updating %1": "%1 eguneratzea bertan behera utzi",
+  "Cancel removing %1": "%1 kentzea bertan behera utzi",
+  "Do you want to cancel the installation of %1?": "%1 instalatzea bertan behera utzi nahi duzu?",
+  "Do you want to cancel the update of %1?": "%1 eguneratzea bertan behera utzi nahi duzu?",
+  "Do you want to cancel the removal of %1?": "%1 kentzea bertan behera utzi nahi duzu?"
 }

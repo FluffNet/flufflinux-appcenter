@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Xogta deegaanka go'doonsan waa la tirtirayaa, oggolaanshahana dib ayaa loo dejinayaa…",
   "The Flatpak worker stopped unexpectedly": "Habsocodka shaqaalaha Flatpak si lama filaan ah ayuu u joogsaday",
   "User": "Isticmaale",
-  "Cancel installing %1?": "Ma la joojiyaa rakibidda %1?",
-  "Cancel updating %1?": "Ma la joojiyaa cusboonaysiinta %1?",
-  "Cancel removing %1?": "Ma la joojiyaa ka saarista %1?"
+  "Cancel installing %1": "Jooji rakibidda %1",
+  "Cancel updating %1": "Jooji cusboonaysiinta %1",
+  "Cancel removing %1": "Jooji ka saarista %1",
+  "Do you want to cancel the installation of %1?": "Ma rabtaa inaad joojiso rakibidda %1?",
+  "Do you want to cancel the update of %1?": "Ma rabtaa inaad joojiso cusboonaysiinta %1?",
+  "Do you want to cancel the removal of %1?": "Ma rabtaa inaad joojiso ka saarista %1?"
 }

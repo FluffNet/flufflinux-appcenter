@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "سینڈ باکس دا ڈیٹا مٹایا تے اجازتاں بحال کیتیاں جا رہیاں نیں…",
   "The Flatpak worker stopped unexpectedly": "Flatpak دا کم اچانک رُک گیا",
   "User": "ورتن والا",
-  "Cancel installing %1?": "%1 دی تنصیب منسوخ کرنی اے؟",
-  "Cancel updating %1?": "%1 دی اپ ڈیٹ منسوخ کرنی اے؟",
-  "Cancel removing %1?": "%1 نوں ہٹانا منسوخ کرنا اے؟"
+  "Cancel installing %1": "%1 دی تنصیب منسوخ کرو",
+  "Cancel updating %1": "%1 دی اپ ڈیٹ منسوخ کرو",
+  "Cancel removing %1": "%1 نوں ہٹانا منسوخ کرو",
+  "Do you want to cancel the installation of %1?": "کی تُسی %1 دی تنصیب منسوخ کرنا چاہندے او؟",
+  "Do you want to cancel the update of %1?": "کی تُسی %1 دی اپ ڈیٹ منسوخ کرنا چاہندے او؟",
+  "Do you want to cancel the removal of %1?": "کی تُسی %1 نوں ہٹانا منسوخ کرنا چاہندے او؟"
 }

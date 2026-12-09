@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Ana share bayanan keɓantaccen muhalli da sake saita izini…",
   "The Flatpak worker stopped unexpectedly": "Matakin ma'aikacin Flatpak ya tsaya ba zato ba tsammani",
   "User": "Mai amfani",
-  "Cancel installing %1?": "A soke girka %1?",
-  "Cancel updating %1?": "A soke sabunta %1?",
-  "Cancel removing %1?": "A soke cire %1?"
+  "Cancel installing %1": "Soke girka %1",
+  "Cancel updating %1": "Soke sabunta %1",
+  "Cancel removing %1": "Soke cire %1",
+  "Do you want to cancel the installation of %1?": "Kana son soke girka %1?",
+  "Do you want to cancel the update of %1?": "Kana son soke sabunta %1?",
+  "Do you want to cancel the removal of %1?": "Kana son soke cire %1?"
 }

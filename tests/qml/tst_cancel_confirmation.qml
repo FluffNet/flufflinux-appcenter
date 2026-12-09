@@ -41,7 +41,9 @@ TestCase {
         compare(backend.calls,0)
         verify(findChild(dialog(),"rejectCancelJobButton").activeFocus)
         verify(dialog().title.indexOf("<name>")>=0)
-        compare(dialog().contentItem.implicitHeight,0)
+        const message=findChild(dialog(),"cancelJobMessage")
+        compare(message.textFormat,Text.PlainText)
+        verify(message.text.indexOf("<name>")>=0)
         verify(dialog().title.indexOf("Cancel updating ")===0)
         compare(findChild(dialog(),"confirmCancelJobButton").icon.name,"dialog-ok")
         compare(findChild(dialog(),"rejectCancelJobButton").icon.name,"dialog-cancel")
@@ -57,16 +59,33 @@ TestCase {
         compare(backend.calls,0)
     }
     function test_action_titles_data() {
-        return [{tag:"install",action:"install",title:"Cancel installing "},
-            {tag:"update",action:"update",title:"Cancel updating "},
-            {tag:"uninstall",action:"uninstall",title:"Cancel removing "}]
+        return [{tag:"install",action:"install",title:"Cancel installing ",operation:"installation"},
+            {tag:"update",action:"update",title:"Cancel updating ",operation:"update"},
+            {tag:"uninstall",action:"uninstall",title:"Cancel removing ",operation:"removal"}]
     }
     function test_action_titles(data) {
         backend.jobs=[Object.assign({},backend.jobs[0],{action:data.action})]
         main.requestCancelJob(7);tryCompare(dialog(),"opened",true)
         verify(dialog().title.indexOf(data.title)===0)
         verify(dialog().title.indexOf("<name>")>=0)
-        verify(dialog().title.endsWith("?"))
+        verify(!dialog().title.endsWith("?"))
+        compare(findChild(dialog(),"cancelJobMessage").text,
+            "Do you want to cancel the "+data.operation+" of "+backend.jobs[0].name+"?")
+    }
+    function test_long_app_name_wraps_data() {
+        return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
+    }
+    function test_long_app_name_wraps(data) {
+        main.width=420
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        backend.jobs=[Object.assign({},backend.jobs[0],{name:"Telegram <Desktop> "+"Long application name ".repeat(6)})]
+        main.requestCancelJob(7);tryCompare(dialog(),"opened",true)
+        const message=findChild(dialog(),"cancelJobMessage")
+        verify(message.text.indexOf("<Desktop>")>=0)
+        verify(message.contentWidth<=message.width+1)
+        verify(dialog().header.contentWidth<=dialog().header.width-dialog().header.leftPadding-dialog().header.rightPadding+1)
+        verify(findChild(dialog(),"confirmCancelJobButton").visible)
+        verify(findChild(dialog(),"rejectCancelJobButton").visible)
     }
     function test_completed_job_closes_confirmation() {
         main.requestCancelJob(7);tryCompare(dialog(),"opened",true)

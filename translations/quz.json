@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Sapanchasqa muyup willakuyninta pichaspa saqillikuykunata musuqmanta wakichichkan…",
   "The Flatpak worker stopped unexpectedly": "Flatpak llamk'aq mana suyasqapi sayarqan",
   "User": "Llamk'achiq",
-  "Cancel installing %1?": "%1 churayta sayachiychu?",
-  "Cancel updating %1?": "%1 musuqyachiyta sayachiychu?",
-  "Cancel removing %1?": "%1 qichuyta sayachiychu?"
+  "Cancel installing %1": "%1 churayta sayachiy",
+  "Cancel updating %1": "%1 musuqyachiyta sayachiy",
+  "Cancel removing %1": "%1 qichuyta sayachiy",
+  "Do you want to cancel the installation of %1?": "%1 churayta sayachiyta munankichu?",
+  "Do you want to cancel the update of %1?": "%1 musuqyachiyta sayachiyta munankichu?",
+  "Do you want to cancel the removal of %1?": "%1 qichuyta sayachiyta munankichu?"
 }

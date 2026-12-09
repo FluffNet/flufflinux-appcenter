@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Slettar sandkassedata og nullstiller løyve…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-arbeidsprosessen stoppa uventa",
   "User": "Brukar",
-  "Cancel installing %1?": "Avbryte installasjonen av %1?",
-  "Cancel updating %1?": "Avbryte oppdateringa av %1?",
-  "Cancel removing %1?": "Avbryte fjerninga av %1?"
+  "Cancel installing %1": "Avbryte installasjonen av %1",
+  "Cancel updating %1": "Avbryte oppdateringa av %1",
+  "Cancel removing %1": "Avbryte fjerninga av %1",
+  "Do you want to cancel the installation of %1?": "Vil du avbryte installasjonen av %1?",
+  "Do you want to cancel the update of %1?": "Vil du avbryte oppdateringa av %1?",
+  "Do you want to cancel the removal of %1?": "Vil du avbryte fjerninga av %1?"
 }

@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Qed iħassar id-data tal-ambjent iżolat u jirrisettja l-permessi…",
   "The Flatpak worker stopped unexpectedly": "Il-proċess tal-ħaddiem Flatpak waqaf bla mistenni",
   "User": "Utent",
-  "Cancel installing %1?": "Tikkanċella l-installazzjoni ta’ %1?",
-  "Cancel updating %1?": "Tikkanċella l-aġġornament ta’ %1?",
-  "Cancel removing %1?": "Tikkanċella t-tneħħija ta’ %1?"
+  "Cancel installing %1": "Tikkanċella l-installazzjoni ta’ %1",
+  "Cancel updating %1": "Tikkanċella l-aġġornament ta’ %1",
+  "Cancel removing %1": "Tikkanċella t-tneħħija ta’ %1",
+  "Do you want to cancel the installation of %1?": "Trid tikkanċella l-installazzjoni ta’ %1?",
+  "Do you want to cancel the update of %1?": "Trid tikkanċella l-aġġornament ta’ %1?",
+  "Do you want to cancel the removal of %1?": "Trid tikkanċella t-tneħħija ta’ %1?"
 }

@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "กำลังลบข้อมูลแซนด์บ็อกซ์และรีเซ็ตสิทธิ์…",
   "The Flatpak worker stopped unexpectedly": "โพรเซสทำงานของ Flatpak หยุดโดยไม่คาดคิด",
   "User": "ผู้ใช้",
-  "Cancel installing %1?": "ยกเลิกการติดตั้ง %1 หรือไม่?",
-  "Cancel updating %1?": "ยกเลิกการอัปเดต %1 หรือไม่?",
-  "Cancel removing %1?": "ยกเลิกการลบ %1 หรือไม่?"
+  "Cancel installing %1": "ยกเลิกการติดตั้ง %1",
+  "Cancel updating %1": "ยกเลิกการอัปเดต %1",
+  "Cancel removing %1": "ยกเลิกการลบ %1",
+  "Do you want to cancel the installation of %1?": "คุณต้องการยกเลิกการติดตั้ง %1 หรือไม่?",
+  "Do you want to cancel the update of %1?": "คุณต้องการยกเลิกการอัปเดต %1 หรือไม่?",
+  "Do you want to cancel the removal of %1?": "คุณต้องการยกเลิกการลบ %1 หรือไม่?"
 }

@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Az elkülönített környezet adatainak törlése és az engedélyek visszaállítása…",
   "The Flatpak worker stopped unexpectedly": "A Flatpak-munkafolyamat váratlanul leállt",
   "User": "Felhasználó",
-  "Cancel installing %1?": "Megszakítja a(z) %1 telepítését?",
-  "Cancel updating %1?": "Megszakítja a(z) %1 frissítését?",
-  "Cancel removing %1?": "Megszakítja a(z) %1 eltávolítását?"
+  "Cancel installing %1": "A(z) %1 telepítésének megszakítása",
+  "Cancel updating %1": "A(z) %1 frissítésének megszakítása",
+  "Cancel removing %1": "A(z) %1 eltávolításának megszakítása",
+  "Do you want to cancel the installation of %1?": "Szeretné megszakítani a(z) %1 telepítését?",
+  "Do you want to cancel the update of %1?": "Szeretné megszakítani a(z) %1 frissítését?",
+  "Do you want to cancel the removal of %1?": "Szeretné megszakítani a(z) %1 eltávolítását?"
 }

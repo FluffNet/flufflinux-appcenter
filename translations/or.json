@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "ସ୍ୟାଣ୍ଡବକ୍ସ ତଥ୍ୟ ମଚାଇ ଅନୁମତି ପୁନଃସ୍ଥାପନ ହେଉଛି…",
   "The Flatpak worker stopped unexpectedly": "Flatpak କାର୍ଯ୍ୟପ୍ରକ୍ରିୟା ଅପ୍ରତ୍ୟାଶିତ ଭାବେ ବନ୍ଦ ହୋଇଗଲା",
   "User": "ବ୍ୟବହାରକାରୀ",
-  "Cancel installing %1?": "%1 ସ୍ଥାପନ ବାତିଲ କରିବେ କି?",
-  "Cancel updating %1?": "%1 ଅଦ୍ୟତନ ବାତିଲ କରିବେ କି?",
-  "Cancel removing %1?": "%1 ଅପସାରଣ ବାତିଲ କରିବେ କି?"
+  "Cancel installing %1": "%1 ସ୍ଥାପନ ବାତିଲ କରନ୍ତୁ",
+  "Cancel updating %1": "%1 ଅଦ୍ୟତନ ବାତିଲ କରନ୍ତୁ",
+  "Cancel removing %1": "%1 ଅପସାରଣ ବାତିଲ କରନ୍ତୁ",
+  "Do you want to cancel the installation of %1?": "ଆପଣ %1 ସ୍ଥାପନ ବାତିଲ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+  "Do you want to cancel the update of %1?": "ଆପଣ %1 ଅଦ୍ୟତନ ବାତିଲ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+  "Do you want to cancel the removal of %1?": "ଆପଣ %1 ଅପସାରଣ ବାତିଲ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?"
 }

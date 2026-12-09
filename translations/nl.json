@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Sandboxgegevens wissen en machtigingen herstellen…",
   "The Flatpak worker stopped unexpectedly": "Het Flatpak-werkproces is onverwacht gestopt",
   "User": "Gebruiker",
-  "Cancel installing %1?": "Installatie van %1 annuleren?",
-  "Cancel updating %1?": "Bijwerken van %1 annuleren?",
-  "Cancel removing %1?": "Verwijderen van %1 annuleren?"
+  "Cancel installing %1": "Installatie van %1 annuleren",
+  "Cancel updating %1": "Bijwerken van %1 annuleren",
+  "Cancel removing %1": "Verwijderen van %1 annuleren",
+  "Do you want to cancel the installation of %1?": "Wil je de installatie van %1 annuleren?",
+  "Do you want to cancel the update of %1?": "Wil je het bijwerken van %1 annuleren?",
+  "Do you want to cancel the removal of %1?": "Wil je het verwijderen van %1 annuleren?"
 }

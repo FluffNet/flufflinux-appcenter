@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "স্যান্ডবক্সের ডেটা মুছে অনুমতি পুনঃস্থাপন করা হচ্ছে…",
   "The Flatpak worker stopped unexpectedly": "Flatpak কর্মী অপ্রত্যাশিতভাবে বন্ধ হয়েছে",
   "User": "ব্যবহারকারী",
-  "Cancel installing %1?": "%1 ইনস্টল করা বাতিল করবেন?",
-  "Cancel updating %1?": "%1 আপডেট করা বাতিল করবেন?",
-  "Cancel removing %1?": "%1 অপসারণ করা বাতিল করবেন?"
+  "Cancel installing %1": "%1 ইনস্টল করা বাতিল করবেন",
+  "Cancel updating %1": "%1 আপডেট করা বাতিল করবেন",
+  "Cancel removing %1": "%1 অপসারণ করা বাতিল করবেন",
+  "Do you want to cancel the installation of %1?": "আপনি কি %1 ইনস্টল করা বাতিল করতে চান?",
+  "Do you want to cancel the update of %1?": "আপনি কি %1 আপডেট করা বাতিল করতে চান?",
+  "Do you want to cancel the removal of %1?": "আপনি কি %1 অপসারণ করা বাতিল করতে চান?"
 }

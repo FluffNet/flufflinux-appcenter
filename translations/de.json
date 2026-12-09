@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Sandbox-Daten werden gelöscht und Berechtigungen zurückgesetzt…",
   "The Flatpak worker stopped unexpectedly": "Der Flatpak-Prozess wurde unerwartet beendet",
   "User": "Benutzer",
-  "Cancel installing %1?": "Installation von %1 abbrechen?",
-  "Cancel updating %1?": "Aktualisierung von %1 abbrechen?",
-  "Cancel removing %1?": "Entfernen von %1 abbrechen?"
+  "Cancel installing %1": "Installation von %1 abbrechen",
+  "Cancel updating %1": "Aktualisierung von %1 abbrechen",
+  "Cancel removing %1": "Entfernen von %1 abbrechen",
+  "Do you want to cancel the installation of %1?": "Möchten Sie die Installation von %1 abbrechen?",
+  "Do you want to cancel the update of %1?": "Möchten Sie die Aktualisierung von %1 abbrechen?",
+  "Do you want to cancel the removal of %1?": "Möchten Sie das Entfernen von %1 abbrechen?"
 }

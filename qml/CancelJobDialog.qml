@@ -30,9 +30,9 @@ Dialog {
     focus: true
     closePolicy: Popup.CloseOnEscape
     padding: 20
-    title: Bidi.format(requestedJob && requestedJob.action === "install" ? qsTr("Cancel installing %1?")
-        : requestedJob && requestedJob.action === "uninstall" ? qsTr("Cancel removing %1?")
-        : qsTr("Cancel updating %1?"),
+    title: Bidi.format(requestedJob && requestedJob.action === "install" ? qsTr("Cancel installing %1")
+        : requestedJob && requestedJob.action === "uninstall" ? qsTr("Cancel removing %1")
+        : qsTr("Cancel updating %1"),
         [requestedJob ? requestedJob.name || requestedJob.id : ""], mirrored)
     background: Rectangle { color:window.raisedSurfaceColor;radius:window.cornerRadius;border.color:window.borderColor }
     header: Label {
@@ -40,7 +40,18 @@ Dialog {
         font.pixelSize:22;color:window.textColor
         leftPadding:20;rightPadding:20;topPadding:20;bottomPadding:12
     }
-    contentItem: Item { implicitHeight: 0 }
+    contentItem: Label {
+        objectName: "cancelJobMessage"
+        text: Bidi.format(dialog.requestedJob && dialog.requestedJob.action === "install"
+            ? qsTr("Do you want to cancel the installation of %1?")
+            : dialog.requestedJob && dialog.requestedJob.action === "uninstall"
+            ? qsTr("Do you want to cancel the removal of %1?")
+            : qsTr("Do you want to cancel the update of %1?"),
+            [dialog.requestedJob ? dialog.requestedJob.name || dialog.requestedJob.id : ""], dialog.mirrored)
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
+        color: window.textColor
+    }
     footer: Item {
         implicitHeight:buttons.implicitHeight+24
         RowLayout {

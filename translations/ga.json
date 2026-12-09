@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Sonraí na timpeallachta leithlisithe á scriosadh agus ceadanna á n-athshocrú…",
   "The Flatpak worker stopped unexpectedly": "Stop próiseas oibre Flatpak gan choinne",
   "User": "Úsáideoir",
-  "Cancel installing %1?": "An bhfuil fonn ort suiteáil %1 a chealú?",
-  "Cancel updating %1?": "An bhfuil fonn ort nuashonrú %1 a chealú?",
-  "Cancel removing %1?": "An bhfuil fonn ort baint %1 a chealú?"
+  "Cancel installing %1": "Cealaigh suiteáil %1",
+  "Cancel updating %1": "Cealaigh nuashonrú %1",
+  "Cancel removing %1": "Cealaigh baint %1",
+  "Do you want to cancel the installation of %1?": "Ar mhaith leat suiteáil %1 a chealú?",
+  "Do you want to cancel the update of %1?": "Ar mhaith leat nuashonrú %1 a chealú?",
+  "Do you want to cancel the removal of %1?": "Ar mhaith leat baint %1 a chealú?"
 }

@@ -308,7 +308,10 @@
   "Deleting sandbox data and resetting permissions…": "Đang xóa dữ liệu môi trường cách ly và đặt lại quyền…",
   "The Flatpak worker stopped unexpectedly": "Tiến trình Flatpak đã dừng bất ngờ",
   "User": "Người dùng",
-  "Cancel installing %1?": "Hủy cài đặt %1?",
-  "Cancel updating %1?": "Hủy cập nhật %1?",
-  "Cancel removing %1?": "Hủy gỡ bỏ %1?"
+  "Cancel installing %1": "Hủy cài đặt %1",
+  "Cancel updating %1": "Hủy cập nhật %1",
+  "Cancel removing %1": "Hủy gỡ bỏ %1",
+  "Do you want to cancel the installation of %1?": "Bạn có muốn hủy cài đặt %1 không?",
+  "Do you want to cancel the update of %1?": "Bạn có muốn hủy cập nhật %1 không?",
+  "Do you want to cancel the removal of %1?": "Bạn có muốn hủy gỡ bỏ %1 không?"
 }
