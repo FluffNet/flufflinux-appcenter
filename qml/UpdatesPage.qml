@@ -145,7 +145,7 @@ Page {
         const oldVersion = String(row.oldVersion || "").trim()
         const newVersion = String(row.newVersion || "").trim()
         return oldVersion && oldVersion === newVersion
-            ? qsTr("%1 → %2 (Refresh)").arg(oldVersion).arg(newVersion)
+            ? newVersion + " (" + qsTr("Refresh") + ")"
             : qsTr("%1 → %2").arg(oldVersion).arg(newVersion)
     }
     function versionMarkup(row) {
@@ -153,13 +153,13 @@ Page {
             return String(value || "").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
         }
-        const red = ThemeColors.readableText(Qt.color("#820101"), [window.surfaceColor], window.textColor)
-        const green = ThemeColors.readableText(Qt.color("#18763a"), [window.surfaceColor], window.textColor)
+        const red = ThemeColors.readableText(Qt.color(window.darkMode ? "#ff4d57" : "#b80010"), [window.surfaceColor], window.textColor)
+        const green = ThemeColors.readableText(Qt.color(window.darkMode ? "#36d66b" : "#087b30"), [window.surfaceColor], window.textColor)
         const oldVersion = escape(row.oldVersion), newVersion = escape(row.newVersion)
         const oldText = '<font color="' + red + '">' + oldVersion + '</font>'
         const newText = '<font color="' + green + '">' + newVersion + '</font>'
         return oldVersion && oldVersion === newVersion
-            ? qsTr("%1 → %2 (Refresh)").arg(oldText).arg(newText)
+            ? newText + " (" + qsTr("Refresh") + ")"
             : qsTr("%1 → %2").arg(oldText).arg(newText)
     }
     function sourceLabel(row) {
@@ -277,6 +277,7 @@ Page {
                 readonly property int count: cards.count
                 property real layoutHeight: 0
                 property real uniformCardHeight: 170
+                property real progressCenterY: 154
                 function itemAtIndex(index) {
                     const slot = cards.itemAt(index)
                     return slot ? slot.loadedCard : null
@@ -288,6 +289,12 @@ Page {
                         if (slot) height = Math.max(height, slot.measuredHeight)
                     }
                     uniformCardHeight = height
+                    let progressY = height - 16
+                    for (let index = 0; index < cards.count; ++index) {
+                        const card = itemAtIndex(index)
+                        if (card && card.progressCenter >= 0) { progressY = card.progressCenter; break }
+                    }
+                    progressCenterY = progressY
                     let x = 0, y = 0, rowHeight = 0
                     for (let index = 0; index < cards.count; ++index) {
                         const slot = cards.itemAt(index)
@@ -356,6 +363,9 @@ Page {
                         && (page.updating || modelData.runtime || permissionChanges.state === "unchanged")
                     readonly property int detailFontSize: spaciousDetails ? 16 : 13
                     readonly property real cardContentHeight: contents.implicitHeight + 24
+                    readonly property real progressCenter: updateProgress.visible
+                        ? contents.y + updateProgress.parent.y + updateProgress.y + updateProgress.height - 4 : -1
+                    onProgressCenterChanged: cardMeasure.restart()
                     onCardContentHeightChanged: slotMeasure.restart()
                     Component.onCompleted: slotMeasure.restart()
                     color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
@@ -435,7 +445,7 @@ Page {
                                 Layout.fillWidth: true
                                 job: updateRow.job
                             }
-                            Item { visible: updateRow.queuedStatus; Layout.preferredHeight: queuedFooter.implicitHeight + 4 }
+                            Item { visible: updateRow.queuedStatus; Layout.preferredHeight: queuedFooter.implicitHeight + queuedPosition.implicitHeight + 12 }
                         }
                     }
                     Label {
@@ -443,12 +453,23 @@ Page {
                         objectName: updateRow.queuedStatus ? "updateJobStatus" : "queuedProgressPlaceholder"
                         visible: updateRow.queuedStatus
                         anchors.left: parent.left; anchors.right: parent.right
-                        anchors.bottom: parent.bottom; anchors.margins: 12
-                        anchors.bottomMargin: Math.max(0, 16 - implicitHeight / 2)
+                        anchors.margins: 12
+                        y: list.progressCenterY - implicitHeight / 2
                         horizontalAlignment: Text.AlignHCenter
                         text: qsTr("Queued…"); textFormat: Text.PlainText
                         font.bold: true; color: window.textColor
                         wrapMode: Text.Wrap
+                    }
+                    Label {
+                        id: queuedPosition
+                        objectName: "queuedPositionLabel"
+                        visible: updateRow.queuedStatus && Number(updateRow.job.queueTotal || 0) > 1
+                        anchors.left: queuedFooter.left; anchors.right: queuedFooter.right
+                        anchors.bottom: queuedFooter.top; anchors.bottomMargin: 8
+                        horizontalAlignment: Text.AlignHCenter
+                        text: visible ? qsTranslate("InstallationProgress", "App %1/%2")
+                            .arg(updateRow.job.queuePosition).arg(updateRow.job.queueTotal) : ""
+                        color: window.textColor; font.bold: true
                     }
                 }
                         }

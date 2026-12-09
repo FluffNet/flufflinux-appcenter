@@ -428,8 +428,8 @@ TestCase {
         compare(button.text, "Update All Apps"); verify(button.enabled)
     }
     function test_version_labels_data() {
-        return [{tag:"refresh804", oldVersion:"8.0.4", newVersion:"8.0.4", text:"8.0.4 → 8.0.4 (Refresh)"},
-            {tag:"refresh171", oldVersion:"1.7.1", newVersion:"1.7.1", text:"1.7.1 → 1.7.1 (Refresh)"},
+        return [{tag:"refresh804", oldVersion:"8.0.4", newVersion:"8.0.4", text:"8.0.4 (Refresh)"},
+            {tag:"refresh171", oldVersion:"1.7.1", newVersion:"1.7.1", text:"1.7.1 (Refresh)"},
             {tag:"new", oldVersion:"1.7.1", newVersion:"1.7.2", text:"1.7.1 → 1.7.2"},
             {tag:"revisions", oldVersion:"Revision abc123", newVersion:"Revision def456", text:"Revision abc123 → Revision def456"},
             {tag:"missing", oldVersion:"", newVersion:"", text:" → "}]
@@ -443,6 +443,10 @@ TestCase {
         compare(label.Accessible.name, data.text)
         compare(label.textFormat, Text.RichText)
         verify(label.text.indexOf('<font color=') >= 0)
+        if (data.oldVersion && data.oldVersion === data.newVersion) {
+            compare(label.text.split('<font color=').length - 1, 1)
+            verify(label.text.indexOf("→") < 0)
+        }
     }
     function test_long_headers_choose_wider_cards_data() {
         return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
@@ -572,7 +576,7 @@ TestCase {
             backend.jobs = [
                 {index:0, key:alpha.key, action:"update", active:true, queued:false, progress:0.4,
                     status:"Downloading…", phase:"download", operations:[{ref:"Alpha", commit:"a"}]},
-                {index:1, key:beta.key, action:"update", active:true, queued:true, status:"Queued"}]
+                {index:1, key:beta.key, action:"update", active:true, queued:true, status:"Queued", queuePosition:2, queueTotal:2}]
             verify(page().updating)
             compare(findChild(second, "updateVersion").font.pixelSize, 13)
             tryCompare(dialog, "visible", false)
@@ -589,6 +593,8 @@ TestCase {
             verify(findChild(first, "updateJobProgress").visible)
             compare(findChild(second, "updateJobStatus").text, "Queued…")
             verify(findChild(second, "updateJobStatus").visible)
+            compare(findChild(second, "queuedPositionLabel").text, "App 2/2")
+            verify(findChild(second, "queuedPositionLabel").visible)
             wait(60)
             const queued = findChild(second, "updateJobStatus")
             const bar = findChild(first, "overallInstallProgress")
