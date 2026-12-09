@@ -31,6 +31,12 @@ TestCase {
         function retryJob(index) { requested = "retry:" + index }
     }
     AppCenter.Main { id: main; backend: backend; visible: true }
+    function confirmCancellation() {
+        const dialog=findChild(main,"cancelJobDialog")
+        tryCompare(dialog,"opened",true)
+        mouseClick(findChild(dialog,"confirmCancelJobButton"))
+        tryCompare(dialog,"visible",false)
+    }
     function initTestCase() {
         main.requestActivate()
         waitForRendering(main.contentItem)
@@ -194,6 +200,7 @@ TestCase {
         verify(cancel.width >= 176 && cancel.height >= 56, "Cancel must be touch-friendly")
         if (data.width === 720) captureTouchLayout(page, "narrow-progress")
         mouseClick(cancel)
+        confirmCancellation()
         compare(backend.requested, "cancel:0")
         backend.jobs = []
         main.showCatalog(); tryCompare(stack, "busy", false)
@@ -598,6 +605,7 @@ TestCase {
         tryCompare(stack, "busy", false)
         const page = stack.currentItem
         mouseClick(findChild(page, "cancelAppButton"))
+        confirmCancellation()
         compare(backend.requested, "cancel:5")
         // The backend removes a completed cancellation from its public list.
         backend.jobs = []
@@ -698,6 +706,7 @@ TestCase {
         verify(findChild(page, "downloadJobStatus").visible)
         compare(findChild(page, "downloadJobStatus").text, "Pending…")
         mouseClick(findChild(page, "cancelDownloadButton"))
+        confirmCancellation()
         compare(backend.requested, "cancel:3")
         backend.jobs = [started]
         verify(findChild(page, "overallInstallProgress").visible)

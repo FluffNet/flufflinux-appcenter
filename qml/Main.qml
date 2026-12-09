@@ -255,6 +255,7 @@ ApplicationWindow {
         return clean
     }
     function uninstallApp(app) { if (backend) backend.uninstallApp(app) }
+    function requestCancelJob(index) { cancelJobDialog.request(index) }
     Connections {
         target: window.backend
         ignoreUnknownSignals: true
@@ -419,6 +420,7 @@ ApplicationWindow {
         }
     }
     TransactionReview { backend: window.backend }
+    CancelJobDialog { id: cancelJobDialog }
     Dialog {
         id: errorDialog
         objectName: "flatpakErrorDialog"

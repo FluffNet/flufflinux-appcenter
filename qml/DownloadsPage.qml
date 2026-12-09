@@ -212,7 +212,7 @@ Page {
                         visible: modelData.active
                         text: qsTr("Cancel")
                         icon.name: "dialog-cancel"
-                        onClicked: if (window.backend) window.backend.cancelJob(modelData.index)
+                        onClicked: window.requestCancelJob(modelData.index)
                     }
                     ColumnLayout {
                         visible: modelData.failed === true && !modelData.active

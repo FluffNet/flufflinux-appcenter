@@ -59,7 +59,15 @@ AppCenter.Main {
         function clearFailedJob(index) { jobs=jobs.filter(j=>j.index!==index) }
         function retryJob(index) { jobs=jobs.map(j=>j.index===index ? Object.assign({},j,{active:true,failed:false,queued:true}) : j);transfer.start() }
         function launchApp(app) { console.log("PREVIEW_OPEN",app.name) }
-        function uninstallApp(app) { installedApps=installedApps.filter(a=>a.id!==app.id);console.log("PREVIEW_REMOVED",app.name) }
+        function uninstallApp(app) {
+            review={token:1,jobIndex:-1,removing:true,kind:"transaction",titleKey:"Uninstall %1?",
+                messageKey:"If you proceed, %1 and its app data will be removed.",textArguments:[app.name],appId:app.id,operations:[]}
+        }
+        function answerReview(token,accept) {
+            if(token!==review.token) return
+            if(accept) installedApps=installedApps.filter(a=>a.id!==review.appId)
+            review={}
+        }
     }
     Timer {
         id: scan; interval:100; repeat:true

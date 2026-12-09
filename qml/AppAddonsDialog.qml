@@ -132,7 +132,7 @@ Dialog {
                                         icon.source: card.modelData.installed && !(card.job && card.job.active) ? Qt.resolvedUrl("trash-red.svg") : ""
                                         icon.color: "transparent"
                                         onClicked: {
-                                            if (card.job && card.job.active) dialog.backend.cancelJob(card.job.index)
+                                            if (card.job && card.job.active) window.requestCancelJob(card.job.index)
                                             else dialog.backend.changeAddon(card.modelData.flatpakRef, !card.modelData.installed)
                                         }
                                     }
