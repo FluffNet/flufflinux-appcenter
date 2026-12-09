@@ -14,7 +14,7 @@ AppCenter.Main {
     backend: mock
     TestCase { id: capture; when: false }
     Timer {
-        interval: 1800; running: true
+        interval: 5000; running: true
         onTriggered: capture.grabImage(main.contentItem).save("/tmp/appcenter-update-cards-preview.png")
     }
     function sampleRows() {
@@ -49,7 +49,9 @@ AppCenter.Main {
         function selectAllUpdates(selected) { updates=Object.assign({},updates,{items:updates.items.map(r=>Object.assign({},r,{selected}))}) }
         function installSelectedUpdates() {
             jobs=updates.items.filter(r=>r.selected).map((r,i)=>({key:r.key,name:r.name,id:r.id,icon:r.icon,
-                action:"update",active:true,queued:i>0,status:"Queued…",progress:0,operations:r.plan,scanPlan:r.plan}))
+                action:"update",active:true,queued:i>0,status:"Queued…",progress:0,operations:r.plan,scanPlan:r.plan,
+                hasDownload:true,downloadedSize:"0 MiB",downloadTotalSize:"125 MiB",downloadSpeed:"8 MiB/s",
+                queuePosition:i+1,queueTotal:updates.items.filter(r=>r.selected).length}))
             busy=true; transfer.start()
         }
     }
@@ -62,15 +64,18 @@ AppCenter.Main {
         }
     }
     Timer {
-        id: transfer; interval:150; repeat:true
+        id: transfer; interval:500; repeat:true
         onTriggered: {
             const next=mock.jobs.map(j=>Object.assign({},j))
             const i=next.findIndex(j=>j.active)
             if(i<0) { stop();mock.busy=false;return }
-            const j=next[i];j.queued=false;j.status="Installing…";j.progress=Math.min(1,j.progress+0.02)
+            const j=next[i];j.queued=false;j.status="Installing…";j.progress=Math.min(1,j.progress+0.01)
+            j.downloadedSize=Math.floor(j.progress/0.8*125)+" MiB"
+            j.downloadComplete=j.progress>=0.8;j.phase=j.downloadComplete ? "install" : "download"
             if(j.progress>=1) { j.active=false;j.status="Done";mock.updates=Object.assign({},mock.updates,{items:mock.updates.items.filter(r=>r.key!==j.key)}) }
             mock.jobs=next
         }
     }
+    Timer { interval: 2500; running: true; onTriggered: mock.installSelectedUpdates() }
     Component.onCompleted: Qt.callLater(function() { main.showUpdates();mock.updates={state:"ready",items:main.sampleRows()} })
 }

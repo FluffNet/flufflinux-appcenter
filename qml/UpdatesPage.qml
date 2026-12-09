@@ -308,22 +308,24 @@ Page {
                         AppIcon { icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 2
-                            Label { text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
-                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; Layout.fillWidth: true }
+                            Label { horizontalAlignment: Text.AlignHCenter; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignHCenter; Layout.fillWidth: true }
                         }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 4
-                            Label { objectName: "updateVersion"; text: page.versionLabel(modelData); textFormat: Text.PlainText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
+                            Label { horizontalAlignment: Text.AlignHCenter; objectName: "updateVersion"; text: page.versionLabel(modelData); textFormat: Text.PlainText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
                             Label {
                                 objectName: "updateDownloadSize"
+                                horizontalAlignment: Text.AlignHCenter
                                 text: Bidi.format(qsTr("Size: %1"), [job && job.downloadTotalSize
                                     ? job.downloadTotalSize : page.sizeText(modelData.downloadBytes || 0)], page.mirrored)
                                 color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap
                             }
-                            Label { text: page.sourceLabel(modelData); textFormat: Text.PlainText; color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                            Label { horizontalAlignment: Text.AlignHCenter; text: page.sourceLabel(modelData); textFormat: Text.PlainText; color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
                             Label {
                                 objectName: "updatePermissionsStatus"
+                                horizontalAlignment: Text.AlignHCenter
                                 visible: !page.updating && !modelData.runtime && updateRow.permissionChanges.state !== "unchanged"
                                 text: updateRow.permissionChanges.state === "changed" ? qsTr("Permissions changed")
                                     : updateRow.permissionChanges.state === "unchanged" ? "" : qsTr("Permission comparison unavailable")
@@ -341,6 +343,7 @@ Page {
                             }
                             Label {
                                 objectName: "updateJobStatus"
+                                horizontalAlignment: Text.AlignHCenter
                                 readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
                                 // The shared installation display supplies normal
                                 // transfer/deployment details. Keep actionable states.
