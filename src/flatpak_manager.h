@@ -72,6 +72,7 @@ public:
     Q_INVOKABLE void changeAddon(QString reference, bool install) { dispatch("changeAddon", {reference, install}); }
     Q_INVOKABLE void checkForUpdates() { dispatch("checkForUpdates", {}); }
     Q_INVOKABLE void cancelUpdateCheck() { dispatch("cancelUpdateCheck", {}); }
+    Q_INVOKABLE void discardUpdateCheck() { dispatch("discardUpdateCheck", {}); }
     Q_INVOKABLE void selectUpdate(QString key, bool selected) { dispatch("selectUpdate", {key, selected}); }
     Q_INVOKABLE void selectAllUpdates(bool selected) { dispatch("selectAllUpdates", {selected}); }
     Q_INVOKABLE void installSelectedUpdates() { dispatch("installSelectedUpdates", {}); }

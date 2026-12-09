@@ -48,7 +48,7 @@ AppCenter.Main {
             main.check(indicator.visible && spinner.running, "Animated checking indicator")
             main.check(Math.abs(indicator.x + indicator.width / 2 - area.width / 2) < 1
                 && Math.abs(indicator.y + indicator.height / 2 - area.height / 2) < 1, "Centered as a group")
-            main.check(probe.findChild(page, "cancelUpdateCheckButton").enabled, "Cancellation available")
+            main.check(probe.findChild(page, "updateActionButton").enabled, "Cancellation available")
             main.capturing = true
             const name = main.stage === 1 ? "normal" : "compact"
             main.check(stack.grabToImage(function(result) {

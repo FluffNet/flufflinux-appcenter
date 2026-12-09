@@ -23,6 +23,10 @@ TestCase {
         property var submitted: []
         function checkForUpdates() { checks++; updates = {state:"checking", items:[], status:"Checking fixture…"}; busy = true }
         function cancelUpdateCheck() { busy = false; updates = {state:"cancelled", items:[]} }
+        function discardUpdateCheck() {
+            if (jobs.some(job => job.action === "update" && job.active)) return
+            busy = false; updates = {state:"idle", items:[]}
+        }
         function selectUpdate(key, selected) { updates = Object.assign({}, updates, {items:updates.items.map(row => row.key === key ? Object.assign({}, row, {selected:selected}) : row)}) }
         function selectAllUpdates(selected) { updates = Object.assign({}, updates, {items:updates.items.map(row => Object.assign({}, row, {selected:selected}))}) }
         function installSelectedUpdates() { submitted = updates.items.filter(row => row.selected).map(row => row.key) }
@@ -69,7 +73,7 @@ TestCase {
         tryVerify(() => root().updatesView)
         compare(backend.checks, 0, "Enabling navigation must not start an update check")
     }
-    function test_hidden_updates_release_rows_and_restore_scroll() {
+    function test_leaving_unused_scan_requires_a_fresh_check() {
         open()
         const items = []
         for (let i = 0; i < 30; ++i) items.push(row("App " + i, "user"))
@@ -82,8 +86,9 @@ TestCase {
         main.showDownloads(); tryCompare(stack(), "busy", false)
         compare(list.count, 0)
         main.showCatalog(); tryCompare(stack(), "busy", false)
-        tryCompare(list, "count", 30)
-        tryVerify(() => Math.abs(list.contentY - 400) < 1)
+        tryCompare(list, "count", 0)
+        compare(backend.updates.state, "idle")
+        compare(findChild(page(), "updateActionButton").text, "Check for App Updates")
     }
     function test_status_selection_and_completion_preserve_surviving_delegates() {
         open(); ready()
@@ -137,7 +142,7 @@ TestCase {
         verify(label.visible)
         compare(label.textFormat, Text.PlainText)
         compare(label.ToolTip.text, message)
-        verify(findChild(page(), "installUpdatesButton").enabled,
+        verify(findChild(page(), "updateActionButton").enabled,
                "One unsupported plan must not prevent other selected updates")
     }
     SignalSpy { id: updateCountSpy; signalName: "countChanged" }
@@ -176,17 +181,17 @@ TestCase {
             const navigation = findChild(root(), "updatesNavigationIcon")
             compare(navigation.source.toString(), "system-upgrade")
             for (const icon of [navigation,
-                    findChild(findChild(page(), "checkForUpdatesButton"), "fluffButtonMonochromeIcon"),
-                    findChild(findChild(page(), "installUpdatesButton"), "fluffButtonMonochromeIcon")]) {
+                    findChild(findChild(page(), "updateActionButton"), "fluffButtonMonochromeIcon"),
+                    findChild(findChild(page(), "updateActionButton"), "fluffButtonMonochromeIcon")]) {
                 verify(icon.visible && icon.isMask); compare(icon.color, main.textColor)
                 tryCompare(icon, "status", 1) // Kirigami.Icon.Ready; native KDE captures verify rendered colors.
             }
             backend.checkForUpdates(); waitForPolish(page())
-            const cancel = findChild(findChild(page(), "cancelUpdateCheckButton"), "fluffButtonMonochromeIcon")
+            const cancel = findChild(findChild(page(), "updateActionButton"), "fluffButtonMonochromeIcon")
             verify(cancel.visible && cancel.isMask); compare(cancel.color, main.textColor)
             tryCompare(cancel, "status", 1)
             ready(); backend.busy = true
-            const install = findChild(page(), "installUpdatesButton")
+            const install = findChild(page(), "updateActionButton")
             verify(!install.enabled); compare(install.contentItem.opacity, 0.45)
             compare(findChild(install, "fluffButtonMonochromeIcon").color, main.textColor)
             main.networkStatus = {state:"offline", ready:true}
@@ -204,7 +209,7 @@ TestCase {
         open()
         compare(findChild(root(), "updatesButton").text, "App Updates")
         compare(findChild(page(), "appUpdatesTitle").text, "App Updates")
-        compare(findChild(page(), "checkForUpdatesButton").text, "Check for App Updates")
+        compare(findChild(page(), "updateActionButton").text, "Check for App Updates")
         compare(findChild(page(), "updateDates").text, "Apps were last updated: Not recorded")
         verify(!findChild(page(), "updatesEmpty").visible)
         backend.updates = {state:"idle", items:[], lastUpdated:"24/09/2026 12:39", lastChecked:"24/09/2026 13:00"}
@@ -232,9 +237,8 @@ TestCase {
         open(); ready()
         const replacements = [
             ["appUpdatesTitle", "செயலி புதுப்பிப்புகள்"],
-            ["checkForUpdatesButton", "செயலி புதுப்பிப்புகளைச் சரிபார்"],
             ["selectAllUpdates", "அனைத்தையும் தேர்ந்தெடு"],
-            ["installUpdatesButton", "அனைத்துச் செயலிகளையும் புதுப்பி"],
+            ["updateActionButton", "அனைத்துச் செயலிகளையும் புதுப்பி"],
             ["updatesDownloadSummary", "2 தேர்ந்தெடுக்கப்பட்டது - மொத்த அளவு: 256.00 MiB"]
         ]
         const overrides = []
@@ -257,17 +261,17 @@ TestCase {
         verify(page().visible); compare(stack().depth, 1); compare(backend.checks, 0)
         mouseClick(findChild(root(), "installedButton")); verify(!page().visible)
         open(); compare(backend.checks, 0)
-        mouseClick(findChild(page(), "checkForUpdatesButton")); compare(backend.checks, 1)
-        verify(page().checking); verify(!findChild(page(), "checkForUpdatesButton").enabled)
+        mouseClick(findChild(page(), "updateActionButton")); compare(backend.checks, 1)
+        verify(page().checking); verify(findChild(page(), "updateActionButton").enabled)
         waitForPolish(page()); waitForRendering(page()) // Click the rendered Cancel button, not its pre-layout position.
-        mouseClick(findChild(page(), "cancelUpdateCheckButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         verify(findChild(page(), "updatesEmpty").text.indexOf("cancelled") >= 0)
     }
     function test_single_checking_message_for_all_sources() {
         open()
         const label = findChild(page(), "updateCheckStatus")
         verify(!label.visible)
-        mouseClick(findChild(page(), "checkForUpdatesButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         for (const status of ["", "Checking user updates…", "Checking system updates…",
                 "Checking extra updates…", "Checking flathub-beta system updates…",
                 "Adding flathub for existing system apps… Authorization may be required."]) {
@@ -276,7 +280,7 @@ TestCase {
             compare(label.text, "Checking for app updates…")
         }
         waitForPolish(page()); waitForRendering(page())
-        mouseClick(findChild(page(), "cancelUpdateCheckButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         verify(!label.visible)
         ready()
         verify(!label.visible)
@@ -329,7 +333,7 @@ TestCase {
         compare(stack().currentItem, root()); compare(stack().depth, 1)
         verify(sidebar.visible); verify(brand.visible); verify(search.visible)
         compare(findChild(root(), "updatesButton").icon.name, "system-upgrade")
-        compare(findChild(page(), "installUpdatesButton").icon.name, "system-upgrade")
+        compare(findChild(page(), "updateActionButton").icon.name, "view-refresh")
         compare(sidebar.width, sidebarWidth)
         compare(search.mapToItem(main.contentItem, 0, 0), searchPosition)
         verify(!search.enabled); verify(search.opacity < 0.6); verify(!search.activeFocus)
@@ -349,12 +353,12 @@ TestCase {
         backend.selectUpdate("user:Alpha", false)
         mouseClick(findChild(root(), "categoryButton-Internet"))
         compare(main.selectedCategory, "Internet"); verify(search.enabled); verify(!page().visible)
-        open(); compare(page().selected.length, 1); compare(backend.checks, 0)
+        open(); compare(page().selected.length, 0); compare(backend.updates.state, "idle")
     }
     function test_check_indicator_centered_data() { return test_layout_data() }
     function test_check_indicator_centered(data) {
         main.width = data.width; main.height = data.height; open()
-        mouseClick(findChild(page(), "checkForUpdatesButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         waitForPolish(page()); wait(30)
         const area = findChild(page(), "updatesContentArea")
         const indicator = findChild(page(), "updateCheckIndicator")
@@ -367,16 +371,19 @@ TestCase {
         verify(label.x >= spinner.x + spinner.width)
         verify(!label.truncated && label.contentWidth <= label.width + 1)
         verify(!findChild(page(), "updatesList").visible)
-        verify(findChild(page(), "cancelUpdateCheckButton").enabled)
+        verify(findChild(page(), "updateActionButton").enabled)
         root().openCategory("Installed"); verify(!spinner.running)
-        open(); verify(spinner.running); compare(backend.checks, 1)
-        mouseClick(findChild(page(), "cancelUpdateCheckButton"))
+        open(); verify(!spinner.running); compare(backend.checks, 1)
+        mouseClick(findChild(page(), "updateActionButton"))
+        verify(spinner.running); compare(backend.checks, 2)
+        mouseClick(findChild(page(), "updateActionButton"))
         verify(!indicator.visible && !spinner.running)
         ready(); verify(!indicator.visible && findChild(page(), "updatesList").visible)
     }
     function test_return_from_queue_and_settings() {
         open(); ready()
         for (const destination of ["showDownloads", "showSettings"]) {
+            ready()
             main[destination](); tryCompare(stack(), "busy", false)
             compare(stack().depth, 2)
             main.goBack(); tryCompare(stack(), "busy", false)
@@ -384,12 +391,12 @@ TestCase {
             compare(main.selectedCategory, "Updates")
             const search = findChild(root(), "searchField")
             verify(!search.enabled); verify(!search.activeFocus)
-            compare(page().selected.length, 2); compare(backend.checks, 0)
+            compare(page().selected.length, 0); compare(backend.updates.state, "idle")
         }
     }
     function test_defaults_selection_and_shared_downloads() {
         open(); ready()
-        const button = findChild(page(), "installUpdatesButton")
+        const button = findChild(page(), "updateActionButton")
         compare(button.text, "Update All Apps")
         compare(page().selected.length, 2); compare(page().selectedBytes, 400)
         compare(findChild(page(), "updatesDownloadSummary").text, "2 selected - Total size: 400 B")
@@ -405,16 +412,16 @@ TestCase {
         compare(button.text, "Update All Apps")
         mouseClick(all); compare(page().selected.length, 0)
         compare(button.text, "Update selected apps")
-        verify(!findChild(page(), "installUpdatesButton").enabled)
-        mouseClick(all); mouseClick(findChild(page(), "installUpdatesButton"))
+        verify(!findChild(page(), "updateActionButton").enabled)
+        mouseClick(all); mouseClick(findChild(page(), "updateActionButton"))
         compare(backend.submitted, ["user:Alpha", "user:Beta"])
-        verify(!findChild(page(), "installUpdatesButton").activeFocus)
+        verify(!findChild(page(), "updateActionButton").activeFocus)
     }
     function test_single_update_all_label() {
         open()
         backend.updates = {state:"ready", items:[row("Alpha", "user")]}
-        const button = findChild(page(), "installUpdatesButton")
-        compare(button.text, "Update All Apps")
+        const button = findChild(page(), "updateActionButton")
+        tryCompare(button, "text", "Update All Apps")
         backend.selectAllUpdates(false)
         compare(button.text, "Update selected apps"); verify(!button.enabled)
         backend.selectAllUpdates(true)
@@ -487,7 +494,7 @@ TestCase {
                 {index:1, key:beta.key, action:"update", active:true, queued:true, status:"Queued"}]
             verify(page().updating)
             tryCompare(dialog, "visible", false)
-            for (const control of ["selectAllUpdates", "updatesDownloadSummary", "installUpdatesButton"])
+            for (const control of ["selectAllUpdates", "updatesDownloadSummary"])
                 verify(!findChild(page(), control).visible, control + " hidden")
             for (const card of [first, second]) {
                 verify(!findChild(card, "selectUpdate-" + card.modelData.key).visible)
@@ -708,7 +715,7 @@ TestCase {
         backend.updates = {state:"ready", items:[]}
         compare(findChild(page(), "updatesEmpty").text, "Your apps are up to date.")
         ready(); backend.busy = true
-        verify(!findChild(page(), "installUpdatesButton").enabled)
+        verify(!findChild(page(), "updateActionButton").enabled)
         verify(!findChild(page(), "selectAllUpdates").enabled)
     }
     function test_unavailable_sources_are_not_offered() {
@@ -718,10 +725,9 @@ TestCase {
         verify(findChild(page(), "updatesSkipped").text.indexOf("Firefox") >= 0)
         verify(!findChild(page(), "updatesError").visible)
         verify(findChild(page(), "updatesEmpty").text.indexOf("Your apps are up to date") < 0)
-        verify(!findChild(page(), "installUpdatesButton").enabled)
         backend.updates = Object.assign({}, backend.updates, {items:[row("Available app", "user")]})
         compare(page().selected.length, 1)
-        verify(findChild(page(), "installUpdatesButton").enabled)
+        verify(findChild(page(), "updateActionButton").enabled)
     }
     function test_layout_data() { return [{tag:"small", width:720, height:520}, {tag:"normal", width:1180, height:760}, {tag:"large", width:1920, height:1080}] }
     function test_layout(data) {
@@ -729,24 +735,24 @@ TestCase {
         const list = findChild(page(), "updatesList")
         verify(list.width > 0 && list.height >= 100, "Leave room for update cards")
         verify(page().width < main.width)
-        const title = findChild(page(), "appUpdatesTitle"), check = findChild(page(), "checkForUpdatesButton")
+        const title = findChild(page(), "appUpdatesTitle"), check = findChild(page(), "updateActionButton")
         verify(title.contentWidth <= title.width + 1, "App Updates title fits")
         const titlePoint = title.mapToItem(page(), 0, 0), checkPoint = check.mapToItem(page(), 0, 0)
         verify(checkPoint.x >= titlePoint.x + title.width || checkPoint.y >= titlePoint.y + title.height,
             "Longer title and check button must not overlap")
-        for (const name of ["checkForUpdatesButton", "selectAllUpdates", "installUpdatesButton"]) {
+        for (const name of ["updateActionButton", "selectAllUpdates", "updateActionButton"]) {
             const button = findChild(page(), name)
             const point = button.mapToItem(page(), 0, 0)
             verify(point.x >= 0 && point.x + button.width <= page().width, name + " must fit beside the sidebar")
         }
         backend.selectUpdate("user:Alpha", false)
         waitForPolish(page())
-        const selectedButton = findChild(page(), "installUpdatesButton")
+        const selectedButton = findChild(page(), "updateActionButton")
         compare(selectedButton.text, "Update selected apps")
         const selectedPoint = selectedButton.mapToItem(page(), 0, 0)
         verify(selectedPoint.x >= 0 && selectedPoint.x + selectedButton.width <= page().width,
                "Partial-selection label fits beside the sidebar")
-        compare(list.contentWidth, list.width)
+        fuzzyCompare(list.cellWidth * list.columns, list.width, 0.1)
         const bar = findChild(page(), "updatesPageScrollBar")
         compare(bar.parent, page().contentItem)
         compare(bar.height, page().height)

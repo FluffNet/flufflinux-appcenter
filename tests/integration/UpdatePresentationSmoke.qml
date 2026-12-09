@@ -59,7 +59,7 @@ AppCenter.Main {
             if (stack.busy) return
             main.check(fluffBackend.updates.state === "idle", "Real update backend stays idle")
             const updatesPage = probe.findChild(stack.get(0), "updatesPage")
-            const button = probe.findChild(updatesPage, "installUpdatesButton")
+            const button = probe.findChild(updatesPage, "updateActionButton")
             if (main.stage === 0) {
                 stack.background = main.snapshotBackground.createObject(stack)
                 const refresh = main.sample("org.example.Refresh", "Refresh example", "1.7.1", "1.7.1", "")
@@ -73,7 +73,7 @@ AppCenter.Main {
                 main.check(button.text === "Update All Apps", "All-selection label")
                 for (const icon of [probe.findChild(stack.get(0), "updatesNavigationIcon"),
                         probe.findChild(button, "fluffButtonMonochromeIcon"),
-                        probe.findChild(probe.findChild(updatesPage, "checkForUpdatesButton"), "fluffButtonMonochromeIcon")])
+                        probe.findChild(probe.findChild(updatesPage, "updateActionButton"), "fluffButtonMonochromeIcon")])
                     main.check(icon.visible && icon.isMask && icon.color === main.textColor, "Theme-aware update icons")
                 const row = probe.findChild(updatesPage, "updateRow-user:org.example.Refresh")
                 main.check(probe.findChild(row, "updateVersion").text === "1.7.1 → 1.7.1 (Refresh)", "Refresh suffix")

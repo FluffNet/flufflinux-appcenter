@@ -20,7 +20,7 @@ AppCenter.Main {
             } else if (main.stage === 1 && !main.backend.sourcesBusy) {
                 main.showUpdates(); main.stage = 2
             } else if (main.stage === 2) {
-                probe.mouseClick(probe.findChild(main, "checkForUpdatesButton")); main.stage = 3
+                probe.mouseClick(probe.findChild(main, "updateActionButton")); main.stage = 3
             } else if (main.stage === 3 && main.backend.updates.state !== "checking") {
                 const result = main.backend.updates
                 const sources = main.backend.repositories.map(source => ({

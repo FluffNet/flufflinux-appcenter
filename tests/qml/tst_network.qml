@@ -218,12 +218,12 @@ TestCase {
         root().openCategory("Internet"); settle(); verify(control("catalogGrid").visible)
         mouseClick(control("updatesButton")); settle()
         compare(main.selectedCategory, "Updates"); compare(backend.checks, 0)
-        verify(control("checkForUpdatesButton").enabled)
-        mouseClick(control("checkForUpdatesButton")); compare(backend.checks, 1)
+        verify(control("updateActionButton").enabled)
+        mouseClick(control("updateActionButton")); compare(backend.checks, 1)
         backend.updates = {state:"ready", items:[{key:"user:One", name:"One", id:"org.example.One", oldVersion:"1", newVersion:"2",
             selected:true, installation:"user", remote:"fixture", permissions:{state:"unchanged"}, plan:[]}]}
-        settle(); verify(control("installUpdatesButton").enabled)
-        mouseClick(control("installUpdatesButton")); compare(backend.installs, 1)
+        settle(); verify(control("updateActionButton").enabled)
+        mouseClick(control("updateActionButton")); compare(backend.installs, 1)
     }
     function test_drop_while_updates_open() {
         main.showUpdates(); settle()
@@ -231,17 +231,17 @@ TestCase {
             selected:true, installation:"user", remote:"fixture", permissions:{state:"unchanged"}, plan:[]}]}
         network.state = "offline"; settle()
         verify(control("updatesPage").visible); verify(control("updatesOfflineNote").visible)
-        verify(!control("checkForUpdatesButton").enabled); verify(!control("installUpdatesButton").enabled)
-        mouseClick(control("checkForUpdatesButton")); mouseClick(control("installUpdatesButton"))
+        verify(!control("updateActionButton").enabled); verify(!control("updateActionButton").enabled)
+        mouseClick(control("updateActionButton")); mouseClick(control("updateActionButton"))
         compare(backend.checks, 0); compare(backend.installs, 0)
         mouseClick(control("selectAllUpdates")); compare(backend.updates.items[0].selected, false)
         network.state = "local"; settle()
-        verify(control("checkForUpdatesButton").enabled); verify(!control("installUpdatesButton").enabled)
+        verify(control("updateActionButton").enabled); verify(!control("updateActionButton").enabled)
         compare(backend.updates.items[0].selected, false); compare(backend.checks, 0)
         backend.updates = {state:"checking", items:[]}; backend.busy = true
         network.state = "offline"; settle()
-        verify(control("cancelUpdateCheckButton").enabled)
-        mouseClick(control("cancelUpdateCheckButton")); compare(backend.cancelled, 1)
+        verify(control("updateActionButton").enabled)
+        mouseClick(control("updateActionButton")); compare(backend.cancelled, 1)
     }
     function test_reconnect_does_not_check_updates() {
         network.state = "offline"; settle()
@@ -298,7 +298,7 @@ TestCase {
         root().openCategory("Internet"); settle(); verify(notice.visible)
         mouseClick(control("installedButton")); settle(); verify(!notice.visible)
         verify(control("installedList").visible)
-        main.showUpdates(); settle(); verify(control("checkForUpdatesButton").enabled)
+        main.showUpdates(); settle(); verify(control("updateActionButton").enabled)
         compare(backend.checks, 0)
         root().openCategory("All Apps"); settle()
         mouseClick(findChild(notice, "retryCatalogSourcesButton")); settle()

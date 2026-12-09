@@ -75,7 +75,7 @@ App.Main {
                 console.log("PROFILE_CHECK", main.catalog.length)
                 main.showUpdates(); main.backend.checkForUpdates(); main.phase = 1
             } else if (main.phase === 1 && main.backend.updateStatus.state === "ready" && !main.backend.busy) {
-                const button = probe.findChild(stack().currentItem, "installUpdatesButton")
+                const button = probe.findChild(stack().currentItem, "updateActionButton")
                 if (!button || !button.enabled || main.updateItems.length !== main.expectedJobs) { console.error("PROFILE_SETUP_FAILED"); Qt.exit(1); return }
                 probe.waitForPolish(stack().currentItem)
                 const start = Date.now()

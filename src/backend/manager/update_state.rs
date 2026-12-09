@@ -1,5 +1,13 @@
 use super::*;
 impl Manager {
+    pub(super) fn discard_updates(&mut self) {
+        if self.jobs.iter().any(|job| job["action"] == "update" && flag(job, "active")) {
+            return;
+        }
+        self.cancel_updates();
+        self.merge("updates", json!({"state":"idle","items":[],"status":"","error":"",
+            "skipped":[],"progress":0,"target":"","phase":""}));
+    }
     pub(super) fn check_updates(&mut self) {
         if self.busy() || self.stopping {
             return;
@@ -110,6 +118,19 @@ impl Manager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn leaving_unused_scan_discards_results_but_keeps_a_started_batch() {
+        let mut manager = Manager::new(vec![]);
+        manager.merge("updates", json!({"state":"ready","items":[{"key":"one"}]}));
+        manager.discard_updates();
+        assert_eq!(manager.properties["updates"]["state"], "idle");
+        assert!(rows(&manager.properties["updateItems"]).is_empty());
+        manager.merge("updates", json!({"state":"ready","items":[{"key":"one"}]}));
+        manager.jobs = vec![json!({"action":"update","active":true,"queued":true})];
+        manager.discard_updates();
+        assert_eq!(manager.properties["updates"]["state"], "ready");
+        assert_eq!(rows(&manager.properties["updateItems"]).len(), 1);
+    }
 
     #[test]
     fn scan_progress_is_monotonic_and_only_a_finished_result_reaches_one_hundred() {

@@ -34,7 +34,7 @@ AppCenter.Main {
                 main.oldVersion = installed.installedVersion
                 main.showUpdates(); main.stage = 1
             } else if (main.stage === 1) {
-                probe.mouseClick(probe.findChild(main, "checkForUpdatesButton")); main.stage = 2
+                probe.mouseClick(probe.findChild(main, "updateActionButton")); main.stage = 2
             } else if (main.stage === 2 && main.backend.updates.state !== "checking") {
                 const result = main.backend.updates
                 const row = result.items.find(app => app.id === "org.mozilla.firefox"
@@ -52,7 +52,7 @@ AppCenter.Main {
                 main.backend.selectUpdate(row.key, true)
                 console.log("SYSTEM_UPDATE_START", JSON.stringify({key:row.key, from:row.oldVersion,
                     to:row.newVersion, commit:row.commit, plan:row.plan}))
-                probe.mouseClick(probe.findChild(main, "installUpdatesButton")); main.stage = 3
+                probe.mouseClick(probe.findChild(main, "updateActionButton")); main.stage = 3
             } else if (main.stage === 3 && !main.backend.busy) {
                 const jobs = main.backend.jobs.filter(job => job.action === "update")
                 if (jobs.length !== 1 || jobs[0].key !== main.selectedUpdate.key || jobs[0].failed

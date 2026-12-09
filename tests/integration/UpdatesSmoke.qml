@@ -34,7 +34,7 @@ AppCenter.Main {
                         || probe.findChild(page, "searchField").enabled) { Qt.exit(5); return }
                 main.capture(stack, "idle", 2)
             } else if (main.stage === 2) {
-                probe.mouseClick(probe.findChild(page, "checkForUpdatesButton")); main.stage = 3
+                probe.mouseClick(probe.findChild(page, "updateActionButton")); main.stage = 3
             } else if (main.stage === 3) {
                 if (main.backend.updates.state === "checking") return
                 console.log("UPDATES_SCAN", JSON.stringify(main.backend.updates))

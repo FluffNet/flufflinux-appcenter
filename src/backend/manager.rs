@@ -445,6 +445,7 @@ impl Manager {
             "changeAddon" => self.change_addon(arg(0).as_str().unwrap_or(""), arg(1) == true),
             "checkForUpdates" => self.check_updates(),
             "cancelUpdateCheck" => self.cancel_updates(),
+            "discardUpdateCheck" => self.discard_updates(),
             "selectUpdate" => {
                 self.select_update(Some(arg(0).as_str().unwrap_or("")), arg(1) == true)
             }

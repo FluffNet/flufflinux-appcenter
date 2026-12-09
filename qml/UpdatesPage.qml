@@ -41,6 +41,7 @@ Page {
     onMembershipChanged: syncRows()
     Component.onCompleted: syncRows()
     readonly property bool checking: updateData.state === "checking"
+    readonly property bool hasUpdates: updateData.state === "ready" && rows.length > 0
     readonly property var skipped: updateData.skipped || []
     readonly property bool busy: !!window.backend && window.backend.busy
     readonly property bool updating: window.backendJobs.some(job => job.action === "update" && job.active && !job.cancelled)
@@ -49,7 +50,12 @@ Page {
     property real savedScrollY: 0
     property bool restoringScroll: true
     onVisibleChanged: {
-        if (!visible) { restoringScroll = true; changesDialog.close() }
+        if (!visible) {
+            restoringScroll = true; changesDialog.close()
+            if (!updating) savedScrollY = 0
+            if (window.backend && typeof window.backend.discardUpdateCheck === "function")
+                window.backend.discardUpdateCheck()
+        }
         else Qt.callLater(function() {
             if (!page.visible) return
             list.forceLayout()
@@ -158,22 +164,22 @@ Page {
                 wrapMode: Text.Wrap
             }
             FluffButton {
-                objectName: "checkForUpdatesButton"
-                visible: !page.checking
-                text: qsTr("Check for App Updates"); icon.name: "view-refresh"
+                objectName: "updateActionButton"
+                text: page.checking ? qsTr("Cancel") : page.hasUpdates
+                    ? (page.allSelected ? qsTr("Update All Apps") : qsTr("Update selected apps"))
+                    : qsTr("Check for App Updates")
+                icon.name: page.checking ? "dialog-cancel" : page.hasUpdates ? "system-upgrade" : "view-refresh"
                 contentItem: FluffButtonContent { monochromeIcon: true }
                 Layout.alignment: Qt.AlignRight
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: page.width - 56
-                enabled: !window.networkOffline && !page.busy && !page.checking
-                onClicked: if (!window.networkOffline) window.backend.checkForUpdates()
-            }
-            FluffButton {
-                objectName: "cancelUpdateCheckButton"
-                visible: page.checking; text: qsTr("Cancel"); icon.name: "dialog-cancel"
-                contentItem: FluffButtonContent { monochromeIcon: true }
-                Layout.alignment: Qt.AlignRight
-                onClicked: window.backend.cancelUpdateCheck()
+                enabled: page.checking || (!window.networkOffline && !page.busy
+                    && (!page.hasUpdates || page.selected.length > 0))
+                onClicked: {
+                    if (page.checking) window.backend.cancelUpdateCheck()
+                    else if (page.hasUpdates) window.backend.installSelectedUpdates()
+                    else window.backend.checkForUpdates()
+                }
             }
         }
         Label {
@@ -209,7 +215,7 @@ Page {
             objectName: "updateSelectionControls"
             visible: page.rows.length > 0 && !page.updating; Layout.fillWidth: true
             Layout.minimumWidth: 0
-            columns: page.compact ? 1 : 3
+            columns: page.compact ? 1 : 2
             UpdateCheckBox {
                 Layout.row: 0; Layout.column: 0
                 objectName: "selectAllUpdates"
@@ -231,28 +237,21 @@ Page {
                 ToolTip.visible: downloadSummaryHover.hovered
                 ToolTip.text: qsTr("Required components update with selected apps. Shared components are counted once; cached data may reduce the download.")
             }
-            FluffButton {
-                Layout.row: page.compact ? 2 : 0; Layout.column: page.compact ? 0 : 2
-                Layout.alignment: Qt.AlignRight
-                Layout.minimumWidth: 0
-                Layout.maximumWidth: page.width - 56
-                objectName: "installUpdatesButton"
-                text: page.allSelected ? qsTr("Update All Apps") : qsTr("Update selected apps")
-                icon.name: "system-upgrade"
-                contentItem: FluffButtonContent { monochromeIcon: true }
-                enabled: !window.networkOffline && page.selected.length > 0 && !page.busy && page.updateData.state === "ready"
-                onClicked: if (!window.networkOffline) window.backend.installSelectedUpdates()
-            }
         }
         Item {
             objectName: "updatesContentArea"
             Layout.fillWidth: true; Layout.fillHeight: true
-            ListView {
+            GridView {
                 id: list
                 objectName: "updatesList"
                 visible: !page.checking
                 anchors.fill: parent
-                clip: true; spacing: 12; contentWidth: width
+                clip: true
+                anchors.rightMargin: page.mirrored ? 0 : 12
+                anchors.leftMargin: page.mirrored ? 12 : 0
+                readonly property int columns: Math.max(1, Math.floor(width / 320))
+                cellWidth: width / columns
+                cellHeight: page.updating ? 420 : (cellWidth >= 380 ? 270 : 330)
                 // A hidden Updates page must not rebuild native controls for
                 // each completion while the user is scrolling Queue/App view.
                 model: updateRows
@@ -275,12 +274,15 @@ Page {
                     objectName: "updateRow-" + modelData.key
                     readonly property var job: page.jobFor(modelData)
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
-                    width: list.width; implicitHeight: contents.implicitHeight + 32
+                    width: list.cellWidth - 12; height: list.cellHeight - 12
                     color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
-                    RowLayout {
+                    ColumnLayout {
                         id: contents
                         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 16
-                        spacing: 16
+                        spacing: 12
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
                         UpdateCheckBox {
                             objectName: "selectUpdate-" + modelData.key
                             visible: !page.updating
@@ -293,6 +295,10 @@ Page {
                             Layout.fillWidth: true; spacing: 5
                             Label { text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 18; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
                             AppPublisher { objectName: "updateAppPublisher"; app: modelData; Layout.fillWidth: true }
+                        }
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true; spacing: 6
                             Label { objectName: "updateVersion"; text: page.versionLabel(modelData); textFormat: Text.PlainText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
                             Label {
                                 objectName: "updateDownloadSize"
@@ -311,6 +317,8 @@ Page {
                             }
                             FluffButton {
                                 objectName: "viewUpdatePermissionChanges"
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
                                 visible: !page.updating && !modelData.runtime && updateRow.permissionChanges.state === "changed"
                                 text: qsTr("View Permission Changes"); icon.name: "object-locked"
                                 contentItem: FluffButtonContent { monochromeIcon: true }
