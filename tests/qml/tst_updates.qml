@@ -484,6 +484,10 @@ TestCase {
             verify(!findChild(second, "updatePermissionsStatus").visible)
             verify(!findChild(second, "viewUpdatePermissionChanges").visible)
             waitForPolish(page()); waitForRendering(permissionButton)
+            const icon = findChild(first, "updateAppIcon")
+            const title = findChild(first, "updateAppName")
+            const iconPosition = icon.mapToItem(first, 0, 0)
+            const titlePosition = title.mapToItem(first, 0, 0)
             mouseClick(permissionButton)
             const dialog = findChild(page(), "appPermissionsDialog")
             tryCompare(dialog, "opened", true)
@@ -494,6 +498,9 @@ TestCase {
                 {index:1, key:beta.key, action:"update", active:true, queued:true, status:"Queued"}]
             verify(page().updating)
             tryCompare(dialog, "visible", false)
+            waitForPolish(page())
+            compare(icon.mapToItem(first, 0, 0), iconPosition)
+            compare(title.mapToItem(first, 0, 0), titlePosition)
             for (const control of ["selectAllUpdates", "updatesDownloadSummary"])
                 verify(!findChild(page(), control).visible, control + " hidden")
             for (const card of [first, second]) {

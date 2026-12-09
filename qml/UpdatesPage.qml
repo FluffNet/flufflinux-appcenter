@@ -298,18 +298,23 @@ Page {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
+                        Item {
+                            Layout.preferredWidth: selectionBox.implicitWidth
+                            Layout.preferredHeight: selectionBox.implicitHeight
                         UpdateCheckBox {
+                            id: selectionBox
                             objectName: "selectUpdate-" + modelData.key
                             visible: !page.updating
                             checked: modelData.selected; enabled: !page.busy && page.updateData.state === "ready"
                             Accessible.name: qsTr("Update %1").arg(modelData.name)
                             onClicked: window.backend.selectUpdate(modelData.key, checked)
                         }
-                        AppIcon { icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+                        }
+                        AppIcon { objectName: "updateAppIcon"; icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 2
-                            Label { horizontalAlignment: Text.AlignHCenter; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
-                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignHCenter; Layout.fillWidth: true }
+                            Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true }
                         }
                         }
                         ColumnLayout {
