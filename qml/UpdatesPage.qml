@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "Bidi.js" as Bidi
+import "ThemeColors.js" as ThemeColors
 
 Page {
     id: page
@@ -10,6 +11,17 @@ Page {
     readonly property var updateData: !visible || !window.backend ? ({state: "idle"})
         : typeof window.backend.updateStatus !== "undefined" ? window.backend.updateStatus : window.backend.updates
     readonly property var rows: visible ? window.updateItems : []
+    FontMetrics { id: titleMetrics; font.family: window.font.family; font.pixelSize: 16; font.weight: Font.DemiBold }
+    FontMetrics { id: authorMetrics; font.family: window.font.family; font.pixelSize: 14; font.weight: Font.Bold }
+    readonly property real preferredCardWidth: {
+        let width = 280
+        for (const row of rows) {
+            const author = window.publisherFor(row)
+            width = Math.max(width, Math.ceil(Math.max(titleMetrics.advanceWidth(row.name || ""),
+                authorMetrics.advanceWidth(author))) + 130)
+        }
+        return width
+    }
     readonly property var rowsByKey: {
         const result = {}
         for (const row of rows) result["$" + row.key] = row
@@ -139,6 +151,20 @@ Page {
             ? qsTr("%1 → %2 (Refresh)").arg(oldVersion).arg(newVersion)
             : qsTr("%1 → %2").arg(oldVersion).arg(newVersion)
     }
+    function versionMarkup(row) {
+        function escape(value) {
+            return String(value || "").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+        }
+        const red = ThemeColors.readableText(Qt.color("#820101"), [window.surfaceColor], window.textColor)
+        const green = ThemeColors.readableText(Qt.color("#18763a"), [window.surfaceColor], window.textColor)
+        const oldVersion = escape(row.oldVersion), newVersion = escape(row.newVersion)
+        const oldText = '<font color="' + red + '">' + oldVersion + '</font>'
+        const newText = '<font color="' + green + '">' + newVersion + '</font>'
+        return oldVersion && oldVersion === newVersion
+            ? qsTr("%1 → %2 (Refresh)").arg(oldText).arg(newText)
+            : qsTr("%1 → %2").arg(oldText).arg(newText)
+    }
     function sourceLabel(row) {
         const parts = String(row.flatpakRef || "").split("/")
         return row.remote + (row.installation !== "user" ? " (" + qsTr("System") + ")" : "")
@@ -249,7 +275,7 @@ Page {
                 clip: true
                 anchors.rightMargin: page.mirrored ? 0 : 12
                 anchors.leftMargin: page.mirrored ? 12 : 0
-                readonly property int columns: Math.max(1, Math.floor(width / 280))
+                readonly property int columns: Math.max(1, Math.floor(width / page.preferredCardWidth))
                 cellWidth: width / columns
                 // Size rows to their actual contents, including translated
                 // labels and live progress, rather than reserving empty space.
@@ -316,13 +342,13 @@ Page {
                         AppIcon { objectName: "updateAppIcon"; icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 2
-                            Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
-                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true }
+                            Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.NoWrap; elide: Text.ElideRight; ToolTip.visible: truncated && nameHover.hovered; ToolTip.text: text; HoverHandler { id: nameHover } }
+                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true; maximumLineCount: 1; wrapMode: Text.NoWrap }
                         }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: updateRow.spaciousDetails ? 8 : 4
-                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; objectName: "updateVersion"; text: page.versionLabel(modelData); textFormat: Text.PlainText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
+                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; objectName: "updateVersion"; text: page.versionMarkup(modelData); Accessible.name: page.versionLabel(modelData); textFormat: Text.RichText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
                             Label {
                                 objectName: "updateDownloadSize"
                                 font.pixelSize: updateRow.detailFontSize

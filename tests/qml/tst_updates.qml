@@ -439,7 +439,36 @@ TestCase {
         backend.updates = {state:"ready", items:[Object.assign(row("Alpha", "user"), data)]}
         const list = findChild(page(), "updatesList")
         tryVerify(function() { return list.itemAtIndex(0) !== null })
-        compare(findChild(list.itemAtIndex(0), "updateVersion").text, data.text)
+        const label = findChild(list.itemAtIndex(0), "updateVersion")
+        compare(label.Accessible.name, data.text)
+        compare(label.textFormat, Text.RichText)
+        verify(label.text.indexOf('<font color=') >= 0)
+    }
+    function test_long_headers_choose_wider_cards_data() {
+        return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
+    }
+    function test_long_headers_choose_wider_cards(data) {
+        main.width = 980
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        try {
+            open()
+            const app = Object.assign(row("org.mozilla.firefox.Locale", "user"),
+                {developer:"A publisher with a longer name", oldVersion:"<old&>", newVersion:"<new&>"})
+            backend.updates = {state:"ready",items:[app]}
+            const grid = findChild(page(), "updatesList")
+            tryVerify(() => grid.itemAtIndex(0) !== null)
+            waitForPolish(grid); wait(50)
+            const card = grid.itemAtIndex(0)
+            const title = findChild(card, "updateAppName")
+            const author = findChild(card, "updateAppPublisher")
+            compare(title.lineCount, 1); verify(!title.truncated)
+            compare(author.lineCount, 1); verify(!author.truncated)
+            verify(card.width >= page().preferredCardWidth - 8)
+            verify(card.height >= card.cardContentHeight)
+            const version = findChild(card, "updateVersion")
+            verify(version.text.indexOf("&lt;old&amp;&gt;") >= 0)
+            verify(version.text.indexOf("&lt;new&amp;&gt;") >= 0)
+        } finally { main.contentItem.LayoutMirroring.enabled = false }
     }
     function test_permission_status_data() {
         return [{tag:"unchanged", state:"unchanged", runtime:false, visible:false, text:""},
