@@ -206,6 +206,7 @@ Page {
                     }
                     AppActionButton {
                         objectName: "cancelDownloadButton"
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
                         visible: modelData.active
                         text: qsTr("Cancel")
@@ -214,6 +215,7 @@ Page {
                     }
                     ColumnLayout {
                         visible: modelData.failed === true && !modelData.active
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
                         Layout.preferredWidth: 176
                         Layout.maximumWidth: 176
@@ -238,6 +240,7 @@ Page {
                     }
                     AppActionButton {
                         objectName: "openDownloadButton"
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
                         visible: downloadCard.canOpen
                         text: qsTr("Open")
