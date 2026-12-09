@@ -129,6 +129,7 @@ Page {
         model: jobRows
         delegate: Pane {
             focusPolicy: Qt.ClickFocus
+            hoverEnabled: true
             id: downloadCard
             readonly property int jobIndex: parent && parent.cardModel ? parent.cardModel.jobIndex : -1
             readonly property real cardContentHeight: implicitHeight
@@ -153,7 +154,7 @@ Page {
             readonly property bool canOpen: !modelData.active && !modelData.failed
                 && !modelData.cancelled && !!installedApp && (!appJob || !appJob.active)
             padding: 12
-            background: Rectangle { radius: window.cornerRadius; color: window.surfaceColor; border.color: window.borderColor }
+            background: Rectangle { radius: window.cornerRadius; color: downloadCard.hovered ? window.hoverColor : window.surfaceColor; border.color: window.borderColor }
             contentItem: ColumnLayout {
                 spacing: 10
                 ColumnLayout {
@@ -171,7 +172,11 @@ Page {
                         enabled: !!downloadCard.detailsApp
                         Accessible.name: (modelData.addon ? qsTr("View parent app details for %1") : qsTr("View details for %1")).arg(modelData.name)
                         onClicked: window.openApp(downloadCard.detailsApp)
-                        background: FluffButtonBackground { idleColor: "transparent"; idleBorderColor: "transparent" }
+                        background: Rectangle {
+                            color: "transparent"; radius: window.cornerRadius
+                            border.color: detailsButton.visualFocus ? window.accentColor : "transparent"
+                            border.width: detailsButton.visualFocus ? 2 : 0
+                        }
                         contentItem: RowLayout {
                             spacing: 14
                             AppIcon {

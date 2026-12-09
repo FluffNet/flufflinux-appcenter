@@ -67,6 +67,20 @@ TestCase {
         backend.clearCount = 0; main.catalog = []
         backend.clearedIndex = -1
     }
+    function test_whole_card_hover() {
+        tryVerify(()=>card()!==null)
+        const item=card(), title=findChild(item,"downloadAppDetailsButton")
+        mouseMove(item,item.width-4,item.height-4)
+        tryCompare(item.background,"color",main.hoverColor)
+        mouseMove(title,title.width/2,title.height/2)
+        tryCompare(item.background,"color",main.hoverColor)
+        compare(title.background.color,Qt.rgba(0,0,0,0))
+        const cancel=findChild(item,"cancelDownloadButton")
+        mouseMove(cancel,cancel.width/2,cancel.height/2)
+        tryCompare(item.background,"color",main.hoverColor)
+        mouseMove(stack().currentItem,2,2)
+        tryCompare(item.background,"color",main.surfaceColor)
+    }
     function test_scrollbar_has_separate_gutter_data() {
         const cases = []
         for (const rtl of [false, true]) for (const width of [720, 1180])

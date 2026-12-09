@@ -38,6 +38,22 @@ TestCase {
             main.contentItem.LayoutMirroring.enabled=false
         }
     }
+    function test_missing_dates_keep_matching_card_heights() {
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.width=1180;main.selectedCategory="Installed"
+        const base={name:"App",developer:"Author",icon:"",installation:"user",installedVersion:"1.0",installedSize:"125 MiB",installedOrigin:"flathub"}
+        main.installedApps=[Object.assign({},base,{id:"org.example.WithDates",name:"A",installedDate:"28/11/2026 19:07",updatedDate:"09/12/2026 11:20"}),Object.assign({},base,{id:"org.example.NoDates",name:"B"})]
+        const view=findChild(stack.currentItem,"installedList")
+        tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(1))
+        const a=view.itemAtIndex(0),b=view.itemAtIndex(1)
+        tryVerify(()=>a.height>=a.cardContentHeight)
+        compare(a.height,b.height)
+        verify(!findChild(b,"installedDateValue").visible)
+        verify(!findChild(b,"installedUpdatedDateValue").visible)
+        main.installedApps=[];main.selectedCategory="All Apps"
+    }
     function test_detailed_list_error_is_plain_and_fits_narrow_page() {
         const previousWidth = main.width, previousHeight = main.height
         try {

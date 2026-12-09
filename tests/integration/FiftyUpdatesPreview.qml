@@ -137,7 +137,10 @@ AppCenter.Main {
         main.palette.placeholderText="#adb8c2";main.palette.highlight="#820101"
         main.palette.link="#e87880"
         const apps=main.sampleRows().map(r=>Object.assign({},r,{installedRef:r.flatpakRef,installedBranch:"stable",
-            installedVersion:r.oldVersion,installedSize:"125 MiB",installedOrigin:"flathub",installedDate:"28/11/2026 19:07",updatedDate:"09/12/2026 11:20",summary:"Preview application",description:"Simulated application for layout testing",screenshots:[],sources:[]}))
+            installedVersion:r.oldVersion,installedSize:"125 MiB",installedOrigin:"flathub",
+            installedDate:Number(r.key.split(":")[1])%3===0 ? "" : "28/11/2026 19:07",
+            updatedDate:Number(r.key.split(":")[1])%4===0 ? "" : "09/12/2026 11:20",
+            summary:"Preview application",description:"Simulated application for layout testing",screenshots:[],sources:[]}))
         main.catalog=apps;mock.installedApps=apps
         main.showUpdates();mock.updates={state:"ready",items:main.sampleRows()}
     })
