@@ -287,6 +287,9 @@ Page {
                     objectName: "updateRow-" + modelData.key
                     readonly property var job: page.jobFor(modelData)
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
+                    readonly property bool spaciousDetails: !job
+                        && (page.updating || modelData.runtime || permissionChanges.state === "unchanged")
+                    readonly property int detailFontSize: spaciousDetails ? 16 : 13
                     readonly property real cardContentHeight: contents.implicitHeight + 24
                     width: list.cellWidth - 8; height: list.cellHeight - 8
                     color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
@@ -318,16 +321,17 @@ Page {
                         }
                         }
                         ColumnLayout {
-                            Layout.fillWidth: true; spacing: 4
-                            Label { horizontalAlignment: Text.AlignHCenter; objectName: "updateVersion"; text: page.versionLabel(modelData); textFormat: Text.PlainText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
+                            Layout.fillWidth: true; spacing: updateRow.spaciousDetails ? 8 : 4
+                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; objectName: "updateVersion"; text: page.versionLabel(modelData); textFormat: Text.PlainText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
                             Label {
                                 objectName: "updateDownloadSize"
+                                font.pixelSize: updateRow.detailFontSize
                                 horizontalAlignment: Text.AlignHCenter
                                 text: Bidi.format(qsTr("Size: %1"), [job && job.downloadTotalSize
                                     ? job.downloadTotalSize : page.sizeText(modelData.downloadBytes || 0)], page.mirrored)
                                 color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap
                             }
-                            Label { horizontalAlignment: Text.AlignHCenter; text: page.sourceLabel(modelData); textFormat: Text.PlainText; color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; text: page.sourceLabel(modelData); textFormat: Text.PlainText; color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
                             Label {
                                 objectName: "updatePermissionsStatus"
                                 horizontalAlignment: Text.AlignHCenter

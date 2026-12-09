@@ -479,6 +479,8 @@ TestCase {
             const list = findChild(page(), "updatesList")
             tryVerify(() => list.itemAtIndex(0) && list.itemAtIndex(1))
             const first = list.itemAtIndex(0), second = list.itemAtIndex(1)
+            compare(findChild(first, "updateVersion").font.pixelSize, 13)
+            compare(findChild(second, "updateVersion").font.pixelSize, 16)
             const permissionButton = findChild(first, "viewUpdatePermissionChanges")
             verify(permissionButton.visible)
             verify(!findChild(second, "updatePermissionsStatus").visible)
@@ -497,6 +499,7 @@ TestCase {
                     status:"Downloading…", phase:"download", operations:[{ref:"Alpha", commit:"a"}]},
                 {index:1, key:beta.key, action:"update", active:true, queued:true, status:"Queued"}]
             verify(page().updating)
+            compare(findChild(second, "updateVersion").font.pixelSize, 13)
             tryCompare(dialog, "visible", false)
             waitForPolish(page())
             compare(icon.mapToItem(first, 0, 0), iconPosition)
