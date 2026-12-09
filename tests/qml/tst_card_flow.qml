@@ -20,6 +20,31 @@ TestCase {
         }
     }
     function test_virtualized_independent_widths_data() { return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}] }
+    Component {
+        id: paneCard
+        Pane {
+            readonly property real cardContentHeight: 190
+            hoverEnabled: true
+            Button { objectName:"nestedButton"; anchors.centerIn:parent; text:"Cancel" }
+        }
+    }
+    function test_wheel_over_card_controls() {
+        window.requestActivate();tryCompare(window,"active",true)
+        const original=view.delegate
+        view.delegate=paneCard
+        try {
+            view.model=Array.from({length:50},()=>({w:280,h:190}))
+            view.contentY=0
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+            const card=view.itemAtIndex(0)
+            mouseWheel(card,card.width-15,card.height-15,0,-120,Qt.NoButton)
+            tryVerify(()=>view.contentY>0,1000,"Wheel over card body must scroll")
+            wait(400);view.contentY=0
+            const button=findChild(view.itemAtIndex(0),"nestedButton")
+            mouseWheel(button,button.width/2,button.height/2,0,-120,Qt.NoButton)
+            tryVerify(()=>view.contentY>0,1000,"Wheel over nested button must scroll")
+        } finally { view.model=[];view.delegate=original }
+    }
     function test_virtualized_independent_widths(data) {
         failOnWarning(/(ReferenceError|TypeError|Binding loop|Cannot assign)/)
         view.LayoutMirroring.enabled=data.rtl

@@ -84,10 +84,11 @@ AppCenter.Main {
     }
 
     property int auditDirection: 1
+    property bool autoAudit: false
     property int auditSteps: 0
     Timer {
         id: scrollAudit
-        interval: 80; repeat: true; running: true
+        interval: 80; repeat: true; running: main.autoAudit
         onTriggered: {
             const view=capture.findChild(main,"updatesList")
             if(!view || view.count!==50 || view.height<=0) return
@@ -143,6 +144,7 @@ AppCenter.Main {
             summary:"Preview application",description:"Simulated application for layout testing",screenshots:[],sources:[]}))
         main.catalog=apps;mock.installedApps=apps
         main.showUpdates();mock.updates={state:"ready",items:main.sampleRows()}
+        if (!main.autoAudit) { mock.installSelectedUpdates();main.showDownloads() }
     })
 }
 

@@ -81,6 +81,22 @@ TestCase {
         mouseMove(stack().currentItem,2,2)
         tryCompare(item.background,"color",main.surfaceColor)
     }
+    function test_wheel_over_populated_queue_cards() {
+        main.requestActivate();tryCompare(main,"active",true)
+        backend.jobs=Array.from({length:50},(_,i)=>Object.assign({},job,{index:i,queued:i>0,queuePosition:i+1,queueTotal:50}))
+        const view=findChild(stack().currentItem,"downloadJobs")
+        tryCompare(view,"count",50)
+        tryVerify(()=>view.itemAtIndex(0)!==null)
+        for(const targetName of ["body","downloadAppDetailsButton","cancelDownloadButton"]) {
+            view.positionViewAtBeginning();wait(100)
+            const card=view.itemAtIndex(0)
+            const target=targetName==="body" ? card : findChild(card,targetName)
+            mouseWheel(target,targetName==="body" ? target.width-6 : target.width/2,
+                       targetName==="body" ? target.height-6 : target.height/2,0,-120,Qt.NoButton)
+            tryVerify(()=>view.contentY>0,2000,"Wheel over "+targetName+" scrolls the populated Queue")
+            wait(400)
+        }
+    }
     function test_scrollbar_has_separate_gutter_data() {
         const cases = []
         for (const rtl of [false, true]) for (const width of [720, 1180])
