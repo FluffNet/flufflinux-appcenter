@@ -502,7 +502,7 @@ Page {
                     text: "×"
                     font.pixelSize: 20
                     focusPolicy: Qt.NoFocus
-                    palette.buttonText: window.mutedTextColor
+                    palette.buttonText: "#e53935"
                     Accessible.name: qsTr("Clear search and return home")
                     onClicked: {
                         page.openCategory("All Apps")
