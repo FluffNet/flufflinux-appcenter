@@ -19,7 +19,7 @@ AbstractButton {
     bottomPadding: 12
     hoverEnabled: true
     // Use the same scalable glyph rendering as text inputs and other labels.
-    component MetadataLabel: Label { renderType: Text.QtRendering }
+    component MetadataLabel: Label { renderType: Text.QtRendering; Layout.minimumWidth: 0; wrapMode: Text.WrapAnywhere }
     Accessible.name: app.name + ", " + app.installedSize
     background: Rectangle {
         radius: window.cornerRadius
@@ -50,11 +50,12 @@ AbstractButton {
         }
         }
             GridLayout {
+                id: metadataGrid
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 8
                 rowSpacing: 3
-                MetadataLabel { text: qsTr("Version:"); color: window.mutedTextColor }
+                MetadataLabel { text: qsTr("Version:"); color: window.mutedTextColor; Layout.maximumWidth: metadataGrid.width * 0.45 }
                 MetadataLabel {
                     objectName: "installedVersionValue"
                     Layout.fillWidth: true
@@ -63,7 +64,7 @@ AbstractButton {
                     font.weight: Font.Bold
                     wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel { text: qsTr("Size:"); color: window.mutedTextColor }
+                MetadataLabel { text: qsTr("Size:"); color: window.mutedTextColor; Layout.maximumWidth: metadataGrid.width * 0.45 }
                 MetadataLabel {
                     Layout.fillWidth: true
                     text: app.installedSize || qsTr("Unavailable")
@@ -71,7 +72,7 @@ AbstractButton {
                     font.weight: Font.Bold
                     wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel { text: qsTr("Source:"); color: window.mutedTextColor }
+                MetadataLabel { text: qsTr("Source:"); color: window.mutedTextColor; Layout.maximumWidth: metadataGrid.width * 0.45 }
                 MetadataLabel {
                     objectName: "installedSourceValue"
                     Layout.fillWidth: true
@@ -82,6 +83,7 @@ AbstractButton {
                 }
                 MetadataLabel {
                     objectName: "installedDateCaption"
+                    Layout.maximumWidth: metadataGrid.width * 0.45
                     visible: !!app.installedDate
                     text: qsTr("Installed on:"); color: window.mutedTextColor
                 }
@@ -91,10 +93,11 @@ AbstractButton {
                     Layout.fillWidth: true
                     text: app.installedDate || ""
                     color: window.textColor; font.weight: Font.Bold
-                    wrapMode: Text.Wrap
+                    wrapMode: Text.WrapAnywhere
                 }
                 MetadataLabel {
                     objectName: "installedUpdatedDateCaption"
+                    Layout.maximumWidth: metadataGrid.width * 0.45
                     visible: !!app.updatedDate
                     text: qsTr("Last updated:"); color: window.mutedTextColor
                 }
@@ -102,7 +105,7 @@ AbstractButton {
                     objectName: "installedUpdatedDateValue"
                     visible: !!app.updatedDate
                     Layout.fillWidth: true; text: app.updatedDate || ""
-                    color: window.textColor; font.weight: Font.Bold; wrapMode: Text.Wrap
+                    color: window.textColor; font.weight: Font.Bold; wrapMode: Text.WrapAnywhere
                 }
             }
             Label {

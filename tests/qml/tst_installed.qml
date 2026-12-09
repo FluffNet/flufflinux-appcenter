@@ -6,6 +6,38 @@ TestCase {
     name: "Installed"
     when: main.visible
     AppCenter.Main { id: main; visible: true }
+    function test_all_metadata_fits_data() {
+        return [{tag:"narrow-ltr",width:720,rtl:false},{tag:"narrow-rtl",width:720,rtl:true},
+                {tag:"wide-ltr",width:1180,rtl:false},{tag:"wide-rtl",width:1180,rtl:true}]
+    }
+    function test_all_metadata_fits(data) {
+        main.width=data.width
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        try {
+            main.showCatalog()
+            const stack=findChild(main,"navigationStack")
+            tryCompare(stack,"busy",false)
+            main.selectedCategory="Installed"
+            main.installedApps=[{id:"org.mozilla.firefox",name:"Firefox",developer:"Mozilla",icon:"",installation:"system",
+                installedVersion:"162.0.123456789012345678901234567890",installedSize:"335.76 MiB",
+                installedOrigin:"flathub-source-with-a-long-repository-name",installedDate:"28 November 2026 19:07",updatedDate:"09 December 2026 11:20"}]
+            const view=findChild(stack.currentItem,"installedList")
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+            const card=view.itemAtIndex(0)
+            tryVerify(()=>card.height>=card.cardContentHeight)
+            waitForPolish(card);wait(30)
+            for(const name of ["installedVersionValue","installedSourceValue","installedDateCaption","installedDateValue","installedUpdatedDateCaption","installedUpdatedDateValue","uninstallButton"]) {
+                const field=findChild(card,name),point=field.mapToItem(card,0,0)
+                verify(field.visible,name+" is visible")
+                verify(point.x>=0 && point.x+field.width<=card.width+1,name+" fits horizontally")
+                verify(point.y>=0 && point.y+field.height<=card.height+1,name+" fits vertically")
+                if(field.contentWidth!==undefined) verify(field.contentWidth<=field.width+1,name+" wraps within its width")
+            }
+        } finally {
+            main.installedApps=[];main.selectedCategory="All Apps"
+            main.contentItem.LayoutMirroring.enabled=false
+        }
+    }
     function test_detailed_list_error_is_plain_and_fits_narrow_page() {
         const previousWidth = main.width, previousHeight = main.height
         try {
