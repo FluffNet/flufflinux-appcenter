@@ -49,7 +49,7 @@ TestCase {
         compare(label.text, publisher)
         compare(label.visible, !!publisher)
         compare(label.color, main.textColor)
-        compare(label.font.weight, Font.Normal)
+        compare(label.font.weight, Font.Bold)
         compare(label.textFormat, Text.PlainText)
     }
     function test_surfaces_data() {

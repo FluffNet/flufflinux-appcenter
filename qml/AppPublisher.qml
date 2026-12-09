@@ -10,7 +10,7 @@ Label {
     visible: text.length > 0
     textFormat: Text.PlainText
     color: window.textColor
-    font.weight: Font.Normal
+    font.weight: Font.Bold
     font.pixelSize: 14
     fontSizeMode: Text.HorizontalFit
     minimumPixelSize: Math.max(10, font.pixelSize - 2)
