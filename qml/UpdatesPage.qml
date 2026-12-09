@@ -274,11 +274,18 @@ Page {
                 contentHeight: layoutHeight
                 readonly property int count: cards.count
                 property real layoutHeight: 0
+                property real uniformCardHeight: 170
                 function itemAtIndex(index) {
                     const slot = cards.itemAt(index)
                     return slot ? slot.loadedCard : null
                 }
                 function forceLayout() {
+                    let height = 150
+                    for (let index = 0; index < cards.count; ++index) {
+                        const slot = cards.itemAt(index)
+                        if (slot) height = Math.max(height, slot.measuredHeight)
+                    }
+                    uniformCardHeight = height
                     let x = 0, y = 0, rowHeight = 0
                     for (let index = 0; index < cards.count; ++index) {
                         const slot = cards.itemAt(index)
@@ -318,7 +325,8 @@ Page {
                         property real measuredHeight: 170
                         property bool positioned: false
                         width: Math.min(list.width, page.cardWidth(rowData))
-                        height: measuredHeight
+                        height: list.uniformCardHeight
+                        onMeasuredHeightChanged: cardMeasure.restart()
                         onWidthChanged: cardMeasure.restart()
                         onHeightChanged: cardMeasure.restart()
                         Timer {

@@ -460,6 +460,7 @@ TestCase {
         compare(shortCard.width, page().cardWidth(shortApp))
         compare(longCard.width, page().cardWidth(longApp))
         verify(longCard.width > shortCard.width)
+        compare(shortCard.height, longCard.height)
         const shortWidth = shortCard.width
         backend.updates = {state:"ready",items:[shortApp]}
         waitForPolish(view);wait(30)
