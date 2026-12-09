@@ -22,11 +22,11 @@ ApplicationWindow {
     color: backgroundColor
 
     readonly property bool darkMode: palette.window.hslLightness < 0.5
-    // KDE supplies separate selection and colored-text roles so bright
-    // accents remain readable in both light and dark color schemes.
-    readonly property color accentColor: palette.highlight
+    // Keep the brand accent fixed for controls. Colored explanatory text
+    // still follows a readable KDE text role in either color scheme.
+    readonly property color accentColor: "#820101"
     readonly property color accentTextColor: ThemeColors.readableText(palette.link, [backgroundColor, surfaceColor], textColor)
-    readonly property color accentForegroundColor: palette.highlightedText
+    readonly property color accentForegroundColor: "#ffffff"
     readonly property color textColor: palette.windowText
     readonly property color mutedTextColor: palette.placeholderText
     // Two opaque, theme-derived levels. No independent blue-gray/translucent
