@@ -313,5 +313,7 @@
   "Cancel removing %1": "Atšaukti %1 šalinimą",
   "Do you want to cancel the installation of %1?": "Ar norite atšaukti %1 diegimą?",
   "Do you want to cancel the update of %1?": "Ar norite atšaukti %1 atnaujinimą?",
-  "Do you want to cancel the removal of %1?": "Ar norite atšaukti %1 šalinimą?"
+  "Do you want to cancel the removal of %1?": "Ar norite atšaukti %1 šalinimą?",
+  "Closing %1…": "Užveriama %1…",
+  "Downloading… %1 received": "Atsiunčiama… gauta %1"
 }

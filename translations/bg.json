@@ -313,5 +313,7 @@
   "Cancel removing %1": "Отмяна на премахването на %1",
   "Do you want to cancel the installation of %1?": "Искате ли да отмените инсталирането на %1?",
   "Do you want to cancel the update of %1?": "Искате ли да отмените обновяването на %1?",
-  "Do you want to cancel the removal of %1?": "Искате ли да отмените премахването на %1?"
+  "Do you want to cancel the removal of %1?": "Искате ли да отмените премахването на %1?",
+  "Closing %1…": "Затваряне на %1…",
+  "Downloading… %1 received": "Изтегляне… получени %1"
 }

@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1 काडून उडोवप रद्द करात",
   "Do you want to cancel the installation of %1?": "तुमकां %1 ची स्थापना रद्द करपाची आसा?",
   "Do you want to cancel the update of %1?": "तुमकां %1 चे अद्ययावतीकरण रद्द करपाचे आसा?",
-  "Do you want to cancel the removal of %1?": "तुमकां %1 काडून उडोवप रद्द करपाचे आसा?"
+  "Do you want to cancel the removal of %1?": "तुमकां %1 काडून उडोवप रद्द करपाचे आसा?",
+  "Closing %1…": "%1 बंद करता…",
+  "Downloading… %1 received": "डावनलोड जाता… %1 मेळ्ळें"
 }

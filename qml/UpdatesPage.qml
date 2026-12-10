@@ -450,7 +450,7 @@ Page {
                                 // transfer/deployment details. Keep actionable states.
                                 visible: !!job && !queuedStatus && (!job.active || job.failed || job.error || job.cancelling
                                     || !updateProgress.planned || (job.index !== undefined && window.backend.review && window.backend.review.jobIndex === job.index))
-                                text: job ? (queuedStatus ? qsTr("Queued…") : qsTranslate("AppCenter", job.status || ""))
+                                text: job ? (queuedStatus ? qsTr("Queued…") : window.jobStatus(job))
                                     + (job.error ? "\n" + window.jobError(job) : "") : ""
                                 textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap
                                 font.bold: queuedStatus

@@ -313,5 +313,7 @@
   "Cancel removing %1": "Batalkan pembuangan %1",
   "Do you want to cancel the installation of %1?": "Adakah anda mahu membatalkan pemasangan %1?",
   "Do you want to cancel the update of %1?": "Adakah anda mahu membatalkan kemas kini %1?",
-  "Do you want to cancel the removal of %1?": "Adakah anda mahu membatalkan pembuangan %1?"
+  "Do you want to cancel the removal of %1?": "Adakah anda mahu membatalkan pembuangan %1?",
+  "Closing %1…": "Menutup %1…",
+  "Downloading… %1 received": "Memuat turun… %1 diterima"
 }

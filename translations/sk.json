@@ -313,5 +313,7 @@
   "Cancel removing %1": "Zrušiť odstránenie %1",
   "Do you want to cancel the installation of %1?": "Chcete zrušiť inštaláciu %1?",
   "Do you want to cancel the update of %1?": "Chcete zrušiť aktualizáciu %1?",
-  "Do you want to cancel the removal of %1?": "Chcete zrušiť odstránenie %1?"
+  "Do you want to cancel the removal of %1?": "Chcete zrušiť odstránenie %1?",
+  "Closing %1…": "Zatvára sa %1…",
+  "Downloading… %1 received": "Sťahuje sa… prijaté %1"
 }

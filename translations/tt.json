@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1 бетерүне кире кагу",
   "Do you want to cancel the installation of %1?": "%1 урнаштыруны кире кагарга телисезме?",
   "Do you want to cancel the update of %1?": "%1 яңартуны кире кагарга телисезме?",
-  "Do you want to cancel the removal of %1?": "%1 бетерүне кире кагарга телисезме?"
+  "Do you want to cancel the removal of %1?": "%1 бетерүне кире кагарга телисезме?",
+  "Closing %1…": "%1 ябыла…",
+  "Downloading… %1 received": "Йөкләп алына… %1 алынды"
 }

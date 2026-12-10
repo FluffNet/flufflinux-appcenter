@@ -118,7 +118,7 @@ AbstractButton {
                 text: row.awaitingRemovalConfirmation ? qsTr("Waiting for confirmation")
                       : row.removalPending ? qsTr("Pending…")
                       : row.removing && !row.removalFailed ? qsTr("Uninstalling…")
-                      : row.job ? qsTranslate("AppCenter", row.job.status || "") + (row.job.error ? "\n" + row.job.error : "") : ""
+                      : row.job ? window.jobStatus(row.job) + (row.job.error ? "\n" + row.job.error : "") : ""
                 textFormat: Text.PlainText; wrapMode: Text.Wrap
                 color: row.removalFailed ? window.accentTextColor : window.mutedTextColor
             }

@@ -17,7 +17,7 @@ pub fn operation_info(op: &libflatpak::TransactionOperation) -> Value {
     json!({"ref":reference.as_str(),"name":reference.split('/').nth(1).unwrap_or(""),"dependency":reference.starts_with("runtime/"),
         "remote":op.remote().unwrap_or_default().as_str(),"commit":op.commit().unwrap_or_default().as_str(),
         "action":op.operation_type().to_str().unwrap_or_default().as_str(),"downloadBytes":op.download_size(),"downloadSize":bytes(op.download_size()),
-        "installedSize":bytes(op.installed_size()),"progress":0,"phase":"waiting","downloadProgress":0,"status":"Waiting"})
+        "installedSize":bytes(op.installed_size()),"progress":0,"phase":"waiting","downloadProgress":0,"status":"Pending…"})
 }
 #[derive(Default)]
 struct Plan {

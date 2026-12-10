@@ -85,6 +85,10 @@ ApplicationWindow {
         return job.error + (job.errorKind === "network"
             ? "\n" + qsTr("Please check your internet connection and try again.") : "")
     }
+    function jobStatus(job) {
+        return !job ? "" : job.localizedStatus !== undefined ? job.localizedStatus
+            : qsTranslate("AppCenter",job.status || "")
+    }
     property var selectedApp: null
     property var backend: typeof fluffBackend !== "undefined" ? fluffBackend : null
     property var catalogStats: typeof fluffCatalogStats !== "undefined" ? fluffCatalogStats : null

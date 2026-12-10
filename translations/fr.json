@@ -313,5 +313,7 @@
   "Cancel removing %1": "Annuler la désinstallation de %1",
   "Do you want to cancel the installation of %1?": "Voulez-vous annuler l’installation de %1 ?",
   "Do you want to cancel the update of %1?": "Voulez-vous annuler la mise à jour de %1 ?",
-  "Do you want to cancel the removal of %1?": "Voulez-vous annuler la désinstallation de %1 ?"
+  "Do you want to cancel the removal of %1?": "Voulez-vous annuler la désinstallation de %1 ?",
+  "Closing %1…": "Fermeture de %1…",
+  "Downloading… %1 received": "Téléchargement… %1 reçus"
 }

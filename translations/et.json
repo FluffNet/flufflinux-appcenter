@@ -313,5 +313,7 @@
   "Cancel removing %1": "Tühista %1 eemaldamine",
   "Do you want to cancel the installation of %1?": "Kas soovid tühistada %1 paigaldamise?",
   "Do you want to cancel the update of %1?": "Kas soovid tühistada %1 uuendamise?",
-  "Do you want to cancel the removal of %1?": "Kas soovid tühistada %1 eemaldamise?"
+  "Do you want to cancel the removal of %1?": "Kas soovid tühistada %1 eemaldamise?",
+  "Closing %1…": "%1 sulgemine…",
+  "Downloading… %1 received": "Allalaadimine… vastu võetud %1"
 }

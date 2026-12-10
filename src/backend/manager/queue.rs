@@ -1,5 +1,7 @@
 use super::*;
 
+use crate::i18n::job_status as localized_job_status;
+
 // Keep full requests/operation state in Rust. QML needs only plan identities
 // for matching updates and resolved transfer fields for shared download sizes.
 // Never copy permission trees and arbitrary worker metadata on every tick.
@@ -11,6 +13,7 @@ fn display_job(job: &Value) -> Value {
         .filter(|(key, _)| !matches!(key.as_str(), "permissions" | "plan" | "operations"))
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
+    shown.insert("localizedStatus".into(), localized_job_status(text(job,"status")).into());
     for (key, fields) in [
         ("plan", &["ref", "commit"][..]),
         (
@@ -1263,6 +1266,20 @@ mod tests {
         assert_eq!(manager.properties["jobs"].as_array().unwrap().len(), 1);
         assert_eq!(manager.properties["jobs"][0]["queueTotal"], 3);
         assert!(manager.requests[1].is_null());
+    }
+    #[test]
+    fn dynamic_status_is_localized_without_mutating_worker_state_or_app_names() {
+        let job=json!({"id":"org.telegram.desktop","name":"Telegram %2 <Desktop>",
+            "status":"Closing Telegram %2 <Desktop>…","phase":"preparing"});
+        let shown=display_job(&job);
+        assert_eq!(shown["localizedStatus"],"Closing Telegram %2 <Desktop>…");
+        assert_eq!(shown["status"],job["status"]);
+        assert_eq!(shown["id"],job["id"]);
+        assert_eq!(shown["phase"],job["phase"]);
+        assert!(job.get("localizedStatus").is_none());
+        assert_eq!(localized_job_status("Dependency: org.gnome.Platform\nDownloading… 128 MiB received"),
+            "Dependency: org.gnome.Platform\nDownloading… 128 MiB received");
+        assert_eq!(localized_job_status("Native diagnostic: xyz"),"Native diagnostic: xyz");
     }
     #[test]
     fn clearing_completed_dependency_only_removes_its_history() {

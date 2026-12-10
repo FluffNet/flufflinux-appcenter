@@ -313,5 +313,7 @@
   "Cancel removing %1": "Ewechhuele vu %1 ofbriechen",
   "Do you want to cancel the installation of %1?": "Wëllt Dir d’Installatioun vu %1 ofbriechen?",
   "Do you want to cancel the update of %1?": "Wëllt Dir d’Aktualiséierung vu %1 ofbriechen?",
-  "Do you want to cancel the removal of %1?": "Wëllt Dir d’Ewechhuele vu %1 ofbriechen?"
+  "Do you want to cancel the removal of %1?": "Wëllt Dir d’Ewechhuele vu %1 ofbriechen?",
+  "Closing %1…": "%1 gëtt zougemaach…",
+  "Downloading… %1 received": "Gëtt erofgelueden… %1 empfaangen"
 }

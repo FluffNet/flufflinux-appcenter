@@ -313,5 +313,7 @@
   "Cancel removing %1": "Cancel·la la desinstal·lació de %1",
   "Do you want to cancel the installation of %1?": "Voleu cancel·lar la instal·lació de %1?",
   "Do you want to cancel the update of %1?": "Voleu cancel·lar l’actualització de %1?",
-  "Do you want to cancel the removal of %1?": "Voleu cancel·lar la desinstal·lació de %1?"
+  "Do you want to cancel the removal of %1?": "Voleu cancel·lar la desinstal·lació de %1?",
+  "Closing %1…": "S’està tancant %1…",
+  "Downloading… %1 received": "S’està baixant… s’han rebut %1"
 }

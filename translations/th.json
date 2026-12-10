@@ -313,5 +313,7 @@
   "Cancel removing %1": "ยกเลิกการลบ %1",
   "Do you want to cancel the installation of %1?": "คุณต้องการยกเลิกการติดตั้ง %1 หรือไม่?",
   "Do you want to cancel the update of %1?": "คุณต้องการยกเลิกการอัปเดต %1 หรือไม่?",
-  "Do you want to cancel the removal of %1?": "คุณต้องการยกเลิกการลบ %1 หรือไม่?"
+  "Do you want to cancel the removal of %1?": "คุณต้องการยกเลิกการลบ %1 หรือไม่?",
+  "Closing %1…": "กำลังปิด %1…",
+  "Downloading… %1 received": "กำลังดาวน์โหลด… ได้รับแล้ว %1"
 }

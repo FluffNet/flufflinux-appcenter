@@ -22,14 +22,21 @@ fn qml_translation_literals_are_in_the_shared_catalog() {
     ).unwrap();
     for entry in fs::read_dir(root.join("qml")).unwrap() {
         let path = entry.unwrap().path();
+        if path.file_name().is_some_and(|name| name.to_string_lossy().starts_with("._")) { continue; }
         if path.extension().is_none_or(|extension| extension != "qml") { continue; }
         let source = fs::read_to_string(&path).unwrap();
-        for call in ["qsTr(", "qsTranslate(\"AppCenter\","] {
+        for call in ["qsTr(", "qsTranslate("] {
             for tail in source.split(call).skip(1) {
                 let literal = tail.trim_start();
                 if !literal.starts_with('"') { continue; }
-                let key = serde_json::Deserializer::from_str(literal)
-                    .into_iter::<String>().next().unwrap().unwrap();
+                let mut parsed=serde_json::Deserializer::from_str(literal).into_iter::<String>();
+                let mut key=parsed.next().unwrap().unwrap();
+                if call=="qsTranslate(" {
+                    let Some(rest)=literal[parsed.byte_offset()..].trim_start().strip_prefix(',') else { continue };
+                    let literal=rest.trim_start();
+                    if !literal.starts_with('"') { continue; }
+                    key=serde_json::Deserializer::from_str(literal).into_iter::<String>().next().unwrap().unwrap();
+                }
                 assert!(english.contains_key(&key), "{}: missing translation key {key}", path.display());
             }
         }

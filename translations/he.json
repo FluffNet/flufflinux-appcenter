@@ -313,5 +313,7 @@
   "Cancel removing %1": "ביטול ההסרה של %1",
   "Do you want to cancel the installation of %1?": "האם ברצונך לבטל את ההתקנה של %1?",
   "Do you want to cancel the update of %1?": "האם ברצונך לבטל את העדכון של %1?",
-  "Do you want to cancel the removal of %1?": "האם ברצונך לבטל את ההסרה של %1?"
+  "Do you want to cancel the removal of %1?": "האם ברצונך לבטל את ההסרה של %1?",
+  "Closing %1…": "סגירת %1…",
+  "Downloading… %1 received": "מתבצעת הורדה… התקבלו %1"
 }

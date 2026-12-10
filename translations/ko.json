@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1 제거 취소",
   "Do you want to cancel the installation of %1?": "%1 설치를 취소하시겠습니까?",
   "Do you want to cancel the update of %1?": "%1 업데이트를 취소하시겠습니까?",
-  "Do you want to cancel the removal of %1?": "%1 제거를 취소하시겠습니까?"
+  "Do you want to cancel the removal of %1?": "%1 제거를 취소하시겠습니까?",
+  "Closing %1…": "%1 닫는 중…",
+  "Downloading… %1 received": "다운로드 중… %1 수신됨"
 }

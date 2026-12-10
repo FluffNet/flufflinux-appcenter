@@ -313,5 +313,7 @@
   "Cancel removing %1": "د %1 لرې کول لغوه کول",
   "Do you want to cancel the installation of %1?": "ایا غواړئ د %1 لګول لغوه کړئ؟",
   "Do you want to cancel the update of %1?": "ایا غواړئ د %1 اوسمهالول لغوه کړئ؟",
-  "Do you want to cancel the removal of %1?": "ایا غواړئ د %1 لرې کول لغوه کړئ؟"
+  "Do you want to cancel the removal of %1?": "ایا غواړئ د %1 لرې کول لغوه کړئ؟",
+  "Closing %1…": "%1 تړل کېږي…",
+  "Downloading… %1 received": "ښکته کېږي… %1 ترلاسه شول"
 }

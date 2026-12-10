@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1 の削除をキャンセル",
   "Do you want to cancel the installation of %1?": "%1 のインストールをキャンセルしますか？",
   "Do you want to cancel the update of %1?": "%1 の更新をキャンセルしますか？",
-  "Do you want to cancel the removal of %1?": "%1 の削除をキャンセルしますか？"
+  "Do you want to cancel the removal of %1?": "%1 の削除をキャンセルしますか？",
+  "Closing %1…": "%1 を終了しています…",
+  "Downloading… %1 received": "ダウンロード中… %1 受信済み"
 }

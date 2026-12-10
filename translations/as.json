@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1ৰ আঁতৰোৱা বাতিল কৰিবনে",
   "Do you want to cancel the installation of %1?": "আপুনি %1ৰ স্থাপন বাতিল কৰিব বিচাৰেনে?",
   "Do you want to cancel the update of %1?": "আপুনি %1ৰ আপডেট বাতিল কৰিব বিচাৰেনে?",
-  "Do you want to cancel the removal of %1?": "আপুনি %1ৰ আঁতৰোৱা বাতিল কৰিব বিচাৰেনে?"
+  "Do you want to cancel the removal of %1?": "আপুনি %1ৰ আঁতৰোৱা বাতিল কৰিব বিচাৰেনে?",
+  "Closing %1…": "%1 বন্ধ কৰি থকা হৈছে…",
+  "Downloading… %1 received": "ডাউনলোড কৰি থকা হৈছে… %1 প্ৰাপ্ত হৈছে"
 }

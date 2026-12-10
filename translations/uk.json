@@ -313,5 +313,7 @@
   "Cancel removing %1": "Скасувати видалення %1",
   "Do you want to cancel the installation of %1?": "Ви хочете скасувати встановлення %1?",
   "Do you want to cancel the update of %1?": "Ви хочете скасувати оновлення %1?",
-  "Do you want to cancel the removal of %1?": "Ви хочете скасувати видалення %1?"
+  "Do you want to cancel the removal of %1?": "Ви хочете скасувати видалення %1?",
+  "Closing %1…": "Закриття %1…",
+  "Downloading… %1 received": "Завантаження… отримано %1"
 }

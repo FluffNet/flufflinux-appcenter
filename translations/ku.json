@@ -313,5 +313,7 @@
   "Cancel removing %1": "Rakirina %1 betal bike",
   "Do you want to cancel the installation of %1?": "Tu dixwazî sazkirina %1 betal bikî?",
   "Do you want to cancel the update of %1?": "Tu dixwazî nûkirina %1 betal bikî?",
-  "Do you want to cancel the removal of %1?": "Tu dixwazî rakirina %1 betal bikî?"
+  "Do you want to cancel the removal of %1?": "Tu dixwazî rakirina %1 betal bikî?",
+  "Closing %1…": "%1 tê girtin…",
+  "Downloading… %1 received": "Tê daxistin… %1 hat wergirtin"
 }

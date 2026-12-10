@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1 ඉවත් කිරීම අවලංගු කරන්න",
   "Do you want to cancel the installation of %1?": "ඔබට %1 ස්ථාපනය අවලංගු කිරීමට අවශ්‍යද?",
   "Do you want to cancel the update of %1?": "ඔබට %1 යාවත්කාලීන කිරීම අවලංගු කිරීමට අවශ්‍යද?",
-  "Do you want to cancel the removal of %1?": "ඔබට %1 ඉවත් කිරීම අවලංගු කිරීමට අවශ්‍යද?"
+  "Do you want to cancel the removal of %1?": "ඔබට %1 ඉවත් කිරීම අවලංගු කිරීමට අවශ්‍යද?",
+  "Closing %1…": "%1 වසමින්…",
+  "Downloading… %1 received": "බාගනිමින්… %1 ලැබී ඇත"
 }

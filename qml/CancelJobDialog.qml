@@ -26,6 +26,9 @@ Dialog {
     onOpened: rejectButton.forceActiveFocus(Qt.TabFocusReason)
     anchors.centerIn: parent
     width: Math.min(window.width-48,480)
+    implicitHeight: titleMeasure.implicitHeight + 32 + messageMeasure.implicitHeight
+        + footer.implicitHeight + topPadding + bottomPadding + 2 * spacing
+    height: Math.min(window.height-48, implicitHeight)
     modal: true
     focus: true
     closePolicy: Popup.CloseOnEscape
@@ -35,12 +38,27 @@ Dialog {
         : qsTr("Cancel updating %1"),
         [requestedJob ? requestedJob.name || requestedJob.id : ""], mirrored)
     background: Rectangle { color:window.raisedSurfaceColor;radius:window.cornerRadius;border.color:window.borderColor }
+    // Measure against the fixed popup width, independently of KDE's allocated
+    // content height. Long wrapped text must not feed back into popup sizing.
+    Text {
+        id: titleMeasure
+        visible: false; width: dialog.width-40
+        text: dialog.title; textFormat: Text.PlainText; wrapMode: Text.Wrap
+        font.pixelSize: 22
+    }
+    Text {
+        id: messageMeasure
+        visible: false; width: dialog.width-dialog.leftPadding-dialog.rightPadding
+        text: message.text; textFormat: Text.PlainText; wrapMode: Text.Wrap
+        font: message.font
+    }
     header: Label {
         text:dialog.title;textFormat:Text.PlainText;wrapMode:Text.Wrap
         font.pixelSize:22;color:window.textColor
         leftPadding:20;rightPadding:20;topPadding:20;bottomPadding:12
     }
     contentItem: Label {
+        id: message
         objectName: "cancelJobMessage"
         text: Bidi.format(dialog.requestedJob && dialog.requestedJob.action === "install"
             ? qsTr("Do you want to cancel the installation of %1?")

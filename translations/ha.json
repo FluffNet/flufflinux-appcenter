@@ -313,5 +313,7 @@
   "Cancel removing %1": "Soke cire %1",
   "Do you want to cancel the installation of %1?": "Kana son soke girka %1?",
   "Do you want to cancel the update of %1?": "Kana son soke sabunta %1?",
-  "Do you want to cancel the removal of %1?": "Kana son soke cire %1?"
+  "Do you want to cancel the removal of %1?": "Kana son soke cire %1?",
+  "Closing %1…": "Ana rufe %1…",
+  "Downloading… %1 received": "Ana saukewa… an karɓi %1"
 }

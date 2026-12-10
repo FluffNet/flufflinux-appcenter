@@ -313,5 +313,7 @@
   "Cancel removing %1": "Verwydering van %1 kanselleer",
   "Do you want to cancel the installation of %1?": "Wil jy die installering van %1 kanselleer?",
   "Do you want to cancel the update of %1?": "Wil jy die opdatering van %1 kanselleer?",
-  "Do you want to cancel the removal of %1?": "Wil jy die verwydering van %1 kanselleer?"
+  "Do you want to cancel the removal of %1?": "Wil jy die verwydering van %1 kanselleer?",
+  "Closing %1…": "Maak %1 toe…",
+  "Downloading… %1 received": "Laai af… %1 ontvang"
 }

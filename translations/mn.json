@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1 устгахыг цуцлах",
   "Do you want to cancel the installation of %1?": "Та %1 суулгахыг цуцлахыг хүсэж байна уу?",
   "Do you want to cancel the update of %1?": "Та %1 шинэчлэхийг цуцлахыг хүсэж байна уу?",
-  "Do you want to cancel the removal of %1?": "Та %1 устгахыг цуцлахыг хүсэж байна уу?"
+  "Do you want to cancel the removal of %1?": "Та %1 устгахыг цуцлахыг хүсэж байна уу?",
+  "Closing %1…": "%1 хааж байна…",
+  "Downloading… %1 received": "Татаж байна… %1 хүлээн авсан"
 }

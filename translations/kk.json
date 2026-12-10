@@ -313,5 +313,7 @@
   "Cancel removing %1": "%1 жоюдан бас тарту",
   "Do you want to cancel the installation of %1?": "%1 орнатудан бас тартқыңыз келе ме?",
   "Do you want to cancel the update of %1?": "%1 жаңартудан бас тартқыңыз келе ме?",
-  "Do you want to cancel the removal of %1?": "%1 жоюдан бас тартқыңыз келе ме?"
+  "Do you want to cancel the removal of %1?": "%1 жоюдан бас тартқыңыз келе ме?",
+  "Closing %1…": "%1 жабылуда…",
+  "Downloading… %1 received": "Жүктелуде… %1 қабылданды"
 }
