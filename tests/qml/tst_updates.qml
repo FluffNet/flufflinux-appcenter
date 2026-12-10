@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtTest
 import "../../qml" as AppCenter
+import "../../qml/ThemeColors.js" as ThemeColors
 
 TestCase {
     name: "Updates"
@@ -476,6 +477,17 @@ TestCase {
         waitForPolish(view);wait(30)
         compare(view.itemAtIndex(0).width, shortWidth)
     }
+    function test_unqueued_scan_order_stays_stable_with_many_cards() {
+        open()
+        const items=Array.from({length:50},(_,index)=>row("App"+index,"user"))
+        backend.updates={state:"ready",items:items}
+        const view=findChild(page(),"updatesList")
+        tryCompare(view,"count",50)
+        for(let index=0;index<6;index++) {
+            tryVerify(()=>view.itemAtIndex(index)!==null)
+            compare(view.itemAtIndex(index).modelData.key,items[index].key)
+        }
+    }
     function test_queue_order_overrides_scan_order() {
         open()
         const alpha=row("Alpha","user"),beta=row("Beta","user")
@@ -539,6 +551,30 @@ TestCase {
             verify(version.text.indexOf("&lt;old&amp;&gt;") >= 0)
             verify(version.text.indexOf("&lt;new&amp;&gt;") >= 0)
         } finally { main.contentItem.LayoutMirroring.enabled = false }
+    }
+    function test_changed_permissions_orange_contrast_data() {
+        return [{tag:"dark-ltr",background:"#202326",foreground:"#ffffff",rtl:false},
+            {tag:"dark-rtl",background:"#202326",foreground:"#ffffff",rtl:true},
+            {tag:"light-ltr",background:"#eff0f1",foreground:"#202326",rtl:false},
+            {tag:"light-rtl",background:"#eff0f1",foreground:"#202326",rtl:true}]
+    }
+    function test_changed_permissions_orange_contrast(data) {
+        const oldBackground=main.palette.window,oldForeground=main.palette.windowText
+        try {
+            main.palette.window=data.background;main.palette.windowText=data.foreground
+            main.contentItem.LayoutMirroring.enabled=data.rtl
+            open()
+            backend.updates={state:"ready",items:[Object.assign(row("Alpha","user"),{permissions:{state:"changed",groups:[]}})]}
+            const view=findChild(page(),"updatesList")
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+            const card=view.itemAtIndex(0),label=findChild(card,"updatePermissionsStatus")
+            verify(label.visible)
+            verify(label.color.r>label.color.g && label.color.g>label.color.b)
+            verify(ThemeColors.contrast(label.color,card.color)>=4.5)
+        } finally {
+            main.palette.window=oldBackground;main.palette.windowText=oldForeground
+            main.contentItem.LayoutMirroring.enabled=false
+        }
     }
     function test_permission_status_data() {
         return [{tag:"unchanged", state:"unchanged", runtime:false, visible:false, text:""},

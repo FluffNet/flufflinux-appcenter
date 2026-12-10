@@ -24,12 +24,16 @@ Page {
     }))
     ListModel { id: updateRows }
     function syncRows() {
+        const scanOrder={}
+        page.rows.forEach((row,index)=>scanOrder["$"+row.key]=index)
         const keys = page.rows.slice().sort((a, b) => {
             const first=page.jobFor(a),second=page.jobFor(b)
-            if (!first && !second) return 0
+            const originalOrder=scanOrder["$"+a.key]-scanOrder["$"+b.key]
+            if (!first && !second) return originalOrder
             if (!first) return 1
             if (!second) return -1
             return Number(first.queuePosition || first.index+1)-Number(second.queuePosition || second.index+1)
+                || Number(first.index || 0)-Number(second.index || 0) || originalOrder
         }).map(row => row.key)
         if (!keys.length) {
             if (updateRows.count) updateRows.clear()
@@ -423,7 +427,9 @@ Page {
                                 visible: !page.updating && !modelData.runtime && updateRow.permissionChanges.state !== "unchanged"
                                 text: updateRow.permissionChanges.state === "changed" ? qsTr("Permissions changed")
                                     : updateRow.permissionChanges.state === "unchanged" ? "" : qsTr("Permission comparison unavailable")
-                                color: window.accentTextColor
+                                color: updateRow.permissionChanges.state === "changed"
+                                    ? ThemeColors.readableText(Qt.color("#ff7139"), [window.surfaceColor], window.textColor)
+                                    : window.accentTextColor
                                 Layout.fillWidth: true; wrapMode: Text.Wrap
                             }
                             FluffButton {

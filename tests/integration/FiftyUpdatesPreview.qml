@@ -22,12 +22,20 @@ AppCenter.Main {
             ["OBS Studio","OBS Project","com.obsproject.Studio"],["VLC","VideoLAN","vlc"],
             ["PrusaSlicer","Prusa Research a.s.","com.prusa3d.PrusaSlicer"],
             ["KDE Application Platform","","package-x-generic"]]
-        return Array.from({length:50}, (_,i) => { const app=apps[i%apps.length]; return ({key:"user:"+i,id:app[0]+i,name:app[0]+(i>=6 ? " "+(Math.floor(i/6)+1) : ""),publisher:app[1],developer:app[1],
-            icon:app[2],installation:"user",remote:"flathub",runtime:i%6===5,selected:true,
+        const dependencies={2:"org.gnome.Platform",3:"org.gnome.Platform.Locale",
+            5:"org.freedesktop.Platform.GL.nvidia-580-105-08",
+            7:"com.github.unrud.VideoDownloader.Locale"}
+        return Array.from({length:50}, (_,i) => { const app=apps[i%apps.length]
+            const dependency=dependencies[i%10] || ""
+            const id=dependency || app[0]+i
+            const runtime=!!dependency || i%6===5
+            const ref=(runtime ? "runtime/" : "app/")+id+"/x86_64/"+(dependency ? "49" : "stable")
+            return ({key:"user:"+i,id:id,name:dependency || app[0]+(i>=6 ? " "+(Math.floor(i/6)+1) : ""),publisher:dependency ? "" : app[1],developer:dependency ? "" : app[1],
+            icon:dependency ? "package-x-generic" : app[2],installation:"user",remote:"flathub",runtime:runtime,selected:true,
             oldVersion:i%7===0 ? "Revision 30602ef3e3b4" : "1."+i,newVersion:i%7===0 ? "Revision c51c1b58aab9" : i%4===0 ? "1."+i : "2."+i,downloadBytes:(i+1)*25000000,
-            flatpakRef:(i%6===5 ? "runtime/" : "app/")+app[0]+i+"/x86_64/stable",
+            flatpakRef:ref,
             permissions:i%5===1 ? {state:"changed",groups:[{id:"network",title:"Network Access",icon:"network-wireless",added:["Internet access"],removed:[]}]} : {state:"unchanged",groups:[]},
-            plan:[{ref:app[0],commit:"preview",downloadBytes:(i+1)*25000000}]})})
+            plan:[{ref:ref,commit:"preview",downloadBytes:(i+1)*25000000}]})})
     }
     QtObject {
         id: mock
