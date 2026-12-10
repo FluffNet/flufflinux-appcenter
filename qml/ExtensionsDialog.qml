@@ -12,7 +12,7 @@ AppPermissionsDialog {
             window.textColor, qsTranslate("AppCenter", "Refresh"), false)
     }
     backend: ({appPermissions:{state:"ready",groups:rows.map(row=>({title:row.name,
-        icon:"package-x-generic",fullColorIcon:true,description:qsTranslate("AppCenter","Size: %1").arg((row.downloadBytes/1048576).toFixed(2)+" MiB"),
+        icon:"package-x-generic",fullColorIcon:true,description:qsTranslate("AppCenter","Size: %1").arg(window.formatDownloadBytes(row.downloadBytes)),
         versionMarkup:dialog.versions(row),job:row.job || null,details:[]}))}})
     header: Label {
         objectName: "extensionsTitle"

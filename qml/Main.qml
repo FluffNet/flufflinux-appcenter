@@ -36,6 +36,13 @@ ApplicationWindow {
         }
         return extensionPreviewCard ? updateExtensions : Object.values(indexed)
     }
+    function formatDownloadBytes(bytes) {
+        bytes=Math.max(0,Number(bytes) || 0)
+        const units=["B","KiB","MiB","GiB","TiB"]
+        let index=0
+        while(bytes>=1024 && index<units.length-1){bytes/=1024;index++}
+        return bytes.toLocaleString(Qt.locale(),'f',index ? 2 : 0)+" "+units[index]
+    }
     function makeExtensionCard(rows) {
         return rows.length ? ({key:"~app-extensions",id:"",name:qsTranslate("AppCenter","App Extensions"),extensionGroup:true,
             runtime:true,selected:false,icon:"package-x-generic",active:false,operations:[],

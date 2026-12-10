@@ -219,7 +219,7 @@ Page {
                     Label {
                         visible: !!modelData.extensionGroup
                         Layout.alignment: Qt.AlignHCenter
-                        text: qsTranslate("AppCenter", "Size: %1").arg((Number(modelData.downloadBytes || 0)/1048576).toFixed(2)+" MiB")
+                        text: qsTranslate("AppCenter", "Size: %1").arg(window.formatDownloadBytes(modelData.downloadBytes))
                         color: window.mutedTextColor
                     }
                     AppActionButton {

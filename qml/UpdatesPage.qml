@@ -125,11 +125,7 @@ Page {
         Object.assign(sizes, resolved)
         return Object.values(sizes).reduce((total, bytes) => total + bytes, 0)
     }
-    function sizeText(bytes) {
-        const units = ["B", "KiB", "MiB", "GiB", "TiB"]
-        let i = 0; while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++ }
-        return bytes.toLocaleString(Qt.locale(), 'f', i ? 2 : 0) + " " + units[i]
-    }
+    function sizeText(bytes) { return window.formatDownloadBytes(bytes) }
     readonly property var updateJobsByKey: {
         const grouped = {}
         if (!visible) return grouped
