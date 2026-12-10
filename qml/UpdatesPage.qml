@@ -389,8 +389,9 @@ Page {
                         spacing: 8
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: page.updating ? 14 : 8
                         Item {
+                            visible: !page.updating
                             Layout.preferredWidth: selectionBox.implicitWidth
                             Layout.preferredHeight: selectionBox.implicitHeight
                         UpdateCheckBox {
