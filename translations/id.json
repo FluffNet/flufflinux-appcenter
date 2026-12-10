@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Apakah Anda ingin membatalkan pembaruan %1?",
   "Do you want to cancel the removal of %1?": "Apakah Anda ingin membatalkan penghapusan %1?",
   "Closing %1…": "Menutup %1…",
-  "Downloading… %1 received": "Mengunduh… %1 diterima"
+  "Downloading… %1 received": "Mengunduh… %1 diterima",
+  "App Extensions": "Ekstensi Aplikasi",
+  "View extensions list": "Lihat daftar ekstensi"
 }

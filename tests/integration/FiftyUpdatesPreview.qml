@@ -56,10 +56,10 @@ AppCenter.Main {
         function selectUpdate(key,selected) { updates=Object.assign({},updates,{items:updates.items.map(r=>r.key===key?Object.assign({},r,{selected}):r)}) }
         function selectAllUpdates(selected) { updates=Object.assign({},updates,{items:updates.items.map(r=>Object.assign({},r,{selected}))}) }
         function installSelectedUpdates() {
-            jobs=updates.items.filter(r=>r.selected).map((r,i)=>({index:i,key:r.key,name:r.name,id:r.id,icon:r.icon,developer:r.developer,installation:"user",
+            jobs=updates.items.filter(r=>r.selected && !r.extensionGroup).map((r,i)=>({index:i,key:r.key,name:r.name,id:r.id,icon:r.icon,developer:r.developer,installation:"user",
                 action:"update",runtime:r.runtime,flatpakRef:r.flatpakRef,active:true,queued:i>0,status:"Queued…",progress:0,operations:r.plan,scanPlan:r.plan,
                 hasDownload:true,downloadedSize:"0 MiB",downloadTotalSize:"125 MiB",downloadSpeed:"8 MiB/s",
-                queuePosition:i+1,queueTotal:updates.items.filter(r=>r.selected).length}))
+                queuePosition:i+1,queueTotal:updates.items.filter(r=>r.selected && !r.extensionGroup).length}))
             busy=true; transfer.start()
         }
         function cancelJob(index) { jobs=jobs.map(j=>j.index===index ? Object.assign({},j,{active:false,cancelled:true}) : j) }

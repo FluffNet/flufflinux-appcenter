@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Вы хочаце скасаваць абнаўленне %1?",
   "Do you want to cancel the removal of %1?": "Вы хочаце скасаваць выдаленне %1?",
   "Closing %1…": "Закрыццё %1…",
-  "Downloading… %1 received": "Спампоўванне… атрымана %1"
+  "Downloading… %1 received": "Спампоўванне… атрымана %1",
+  "App Extensions": "Пашырэнні праграм",
+  "View extensions list": "Паказаць спіс пашырэнняў"
 }

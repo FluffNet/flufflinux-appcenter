@@ -137,7 +137,16 @@ Dialog {
                                     required property var modelData
                                     Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 1
                                     Layout.alignment: Qt.AlignTop; spacing: 16
+                                    AppIcon {
+                                        visible: modelData.fullColorIcon === true
+                                        icon: modelData.icon
+                                        sourceSize: Qt.size(48, 48)
+                                        Layout.preferredWidth: 28; Layout.preferredHeight: 28
+                                        Layout.alignment: Qt.AlignTop; Layout.topMargin: 3
+                                        Accessible.ignored: true
+                                    }
                                     Kirigami.Icon {
+                                        visible: modelData.fullColorIcon !== true
                                         source: modelData.icon
                                         color: window.textColor
                                         Layout.preferredWidth: 28; Layout.preferredHeight: 28
@@ -153,8 +162,28 @@ Dialog {
                                             Layout.fillWidth: true; wrapMode: Text.Wrap
                                         }
                                         Label {
+                                            visible: !!modelData.versionMarkup
+                                            text: modelData.versionMarkup || ""
+                                            textFormat: Text.RichText
+                                            color: window.textColor
+                                            Layout.fillWidth: true
+                                            wrapMode: Text.Wrap
+                                        }
+                                        Label {
                                             text: qsTranslate("AppCenter", modelData.description); textFormat: Text.PlainText
                                             color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap
+                                        }
+                                        Label {
+                                            visible: !!modelData.job && modelData.job.failed === true
+                                            text: modelData.job ? window.jobError(modelData.job) : ""
+                                            textFormat: Text.PlainText
+                                            color: window.accentTextColor
+                                            Layout.fillWidth: true; wrapMode: Text.Wrap
+                                        }
+                                        FluffButton {
+                                            visible: !!modelData.job && modelData.job.failed === true && modelData.job.canRetry === true
+                                            text: qsTranslate("AppCenter", "Retry"); icon.name: "view-refresh"
+                                            onClicked: if (window.backend) window.backend.retryJob(modelData.job.index)
                                         }
                                         Repeater {
                                             model: modelData.details

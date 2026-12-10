@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "ایا غواړئ د %1 اوسمهالول لغوه کړئ؟",
   "Do you want to cancel the removal of %1?": "ایا غواړئ د %1 لرې کول لغوه کړئ؟",
   "Closing %1…": "%1 تړل کېږي…",
-  "Downloading… %1 received": "ښکته کېږي… %1 ترلاسه شول"
+  "Downloading… %1 received": "ښکته کېږي… %1 ترلاسه شول",
+  "App Extensions": "د کاریالونو غځونې",
+  "View extensions list": "د غځونو لړلیک وګورئ"
 }

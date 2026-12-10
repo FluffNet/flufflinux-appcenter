@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "您要取消更新 %1 嗎？",
   "Do you want to cancel the removal of %1?": "您要取消移除 %1 嗎？",
   "Closing %1…": "正在關閉 %1…",
-  "Downloading… %1 received": "正在下載… 已接收 %1"
+  "Downloading… %1 received": "正在下載… 已接收 %1",
+  "App Extensions": "應用程式擴充功能",
+  "View extensions list": "檢視擴充功能清單"
 }

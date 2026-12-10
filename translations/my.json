@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "%1 အပ်ဒိတ်လုပ်ခြင်းကို ပယ်ဖျက်လိုပါသလား။",
   "Do you want to cancel the removal of %1?": "%1 ဖယ်ရှားခြင်းကို ပယ်ဖျက်လိုပါသလား။",
   "Closing %1…": "%1 ကို ပိတ်နေသည်…",
-  "Downloading… %1 received": "ဒေါင်းလုဒ်လုပ်နေသည်… %1 လက်ခံရရှိပြီး"
+  "Downloading… %1 received": "ဒေါင်းလုဒ်လုပ်နေသည်… %1 လက်ခံရရှိပြီး",
+  "App Extensions": "အက်ပ် တိုးချဲ့မှုများ",
+  "View extensions list": "တိုးချဲ့မှုစာရင်းကို ကြည့်ရန်"
 }

@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Ar norite atšaukti %1 atnaujinimą?",
   "Do you want to cancel the removal of %1?": "Ar norite atšaukti %1 šalinimą?",
   "Closing %1…": "Užveriama %1…",
-  "Downloading… %1 received": "Atsiunčiama… gauta %1"
+  "Downloading… %1 received": "Atsiunčiama… gauta %1",
+  "App Extensions": "Programų plėtiniai",
+  "View extensions list": "Rodyti plėtinių sąrašą"
 }

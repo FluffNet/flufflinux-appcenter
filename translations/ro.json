@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Doriți să anulați actualizarea %1?",
   "Do you want to cancel the removal of %1?": "Doriți să anulați eliminarea %1?",
   "Closing %1…": "Se închide %1…",
-  "Downloading… %1 received": "Se descarcă… %1 primiți"
+  "Downloading… %1 received": "Se descarcă… %1 primiți",
+  "App Extensions": "Extensii ale aplicațiilor",
+  "View extensions list": "Vezi lista de extensii"
 }

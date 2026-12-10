@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "آیا می‌خواهید به‌روزرسانی %1 را لغو کنید؟",
   "Do you want to cancel the removal of %1?": "آیا می‌خواهید حذف %1 را لغو کنید؟",
   "Closing %1…": "در حال بستن %1…",
-  "Downloading… %1 received": "در حال بارگیری… %1 دریافت شد"
+  "Downloading… %1 received": "در حال بارگیری… %1 دریافت شد",
+  "App Extensions": "افزونه‌های برنامه‌ها",
+  "View extensions list": "نمایش فهرست افزونه‌ها"
 }

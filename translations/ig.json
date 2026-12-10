@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Ị chọrọ ịkagbu imelite %1?",
   "Do you want to cancel the removal of %1?": "Ị chọrọ ịkagbu iwepụ %1?",
   "Closing %1…": "Na-emechi %1…",
-  "Downloading… %1 received": "Na-ebudata… anatala %1"
+  "Downloading… %1 received": "Na-ebudata… anatala %1",
+  "App Extensions": "Mgbakwunye ngwa",
+  "View extensions list": "Lee ndepụta mgbakwunye"
 }

@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "%1 haaromsuu haquu barbaaddaa?",
   "Do you want to cancel the removal of %1?": "%1 balleessuu haquu barbaaddaa?",
   "Closing %1…": "%1 cufamaa jira…",
-  "Downloading… %1 received": "Buufamaa jira… %1 fudhatame"
+  "Downloading… %1 received": "Buufamaa jira… %1 fudhatame",
+  "App Extensions": "Dabalatawwan appii",
+  "View extensions list": "Tarree dabalatawwanii ilaali"
 }

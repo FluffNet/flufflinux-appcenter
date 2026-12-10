@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Vill du avbryta uppdateringen av %1?",
   "Do you want to cancel the removal of %1?": "Vill du avbryta borttagningen av %1?",
   "Closing %1…": "Stänger %1…",
-  "Downloading… %1 received": "Hämtar… %1 mottaget"
+  "Downloading… %1 received": "Hämtar… %1 mottaget",
+  "App Extensions": "Programtillägg",
+  "View extensions list": "Visa tilläggslista"
 }

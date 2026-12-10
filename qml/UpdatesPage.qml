@@ -1,8 +1,10 @@
 import QtQuick
+import "QueueText.js" as QueueText
 import QtQuick.Controls
 import QtQuick.Layouts
 import "Bidi.js" as Bidi
 import "ThemeColors.js" as ThemeColors
+import "VersionDisplay.js" as VersionDisplay
 
 Page {
     id: page
@@ -10,7 +12,8 @@ Page {
     focusPolicy: Qt.ClickFocus
     readonly property var updateData: !visible || !window.backend ? ({state: "idle"})
         : typeof window.backend.updateStatus !== "undefined" ? window.backend.updateStatus : window.backend.updates
-    readonly property var rows: visible ? window.updateItems : []
+    readonly property var rows: !visible ? [] : !window.groupExtensions ? window.updateItems
+        : window.updateItems.filter(row=>!window.isExtension(row)).concat(window.updateExtensionCard ? [window.updateExtensionCard] : [])
     FontInfo { id: checkingBaseFont; font: window.font }
     function cardWidth(row) { return window.appCardWidth }
     readonly property var rowsByKey: {
@@ -28,6 +31,7 @@ Page {
         const scanOrder={}
         page.rows.forEach((row,index)=>scanOrder["$"+row.key]=index)
         const keys = page.rows.slice().sort((a, b) => {
+            if(a.extensionGroup || b.extensionGroup) return a.extensionGroup ? 1 : -1
             const first=page.jobFor(a),second=page.jobFor(b)
             const originalOrder=scanOrder["$"+a.key]-scanOrder["$"+b.key]
             if (!first && !second) return originalOrder
@@ -85,8 +89,10 @@ Page {
             page.restoringScroll = false
         })
     }
-    readonly property var selected: rows.filter(row => row.selected)
-    readonly property bool allSelected: rows.length > 0 && selected.length === rows.length
+    readonly property var selected: (window.groupExtensions ? window.updateItems : rows).filter(row => row.selected)
+    readonly property var selectableRows: rows.filter(row => !row.extensionGroup)
+    readonly property var selectedApps: selected.filter(row => !row.extensionGroup && (!window.groupExtensions || !window.isExtension(row)))
+    readonly property bool allSelected: selectableRows.length > 0 ? selectedApps.length === selectableRows.length : selected.length > 0
     readonly property var plannedSizes: {
         const sizes = {}
         if (!visible) return sizes
@@ -161,18 +167,8 @@ Page {
             : qsTr("%1 → %2").arg(oldVersion).arg(newVersion)
     }
     function versionMarkup(row) {
-        function escape(value) {
-            return String(value || "").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
-        }
-        const red = ThemeColors.readableText(Qt.color(window.darkMode ? "#ff4d57" : "#b80010"), [window.surfaceColor], window.textColor)
-        const green = ThemeColors.readableText(Qt.color(window.darkMode ? "#36d66b" : "#087b30"), [window.surfaceColor], window.textColor)
-        const oldVersion = escape(row.oldVersion), newVersion = escape(row.newVersion)
-        const oldText = '<font color="' + red + '">' + oldVersion + '</font>'
-        const newText = '<font color="' + green + '">' + newVersion + '</font>'
-        return oldVersion && oldVersion === newVersion
-            ? newText + " (" + qsTr("Refresh") + ")"
-            : oldText + "<br/>↓<br/>" + newText
+        return VersionDisplay.markup(row, window.darkMode, window.surfaceColor,
+            window.textColor, qsTr("Refresh"), true)
     }
     function sourceLabel(row) {
         const parts = String(row.flatpakRef || "").split("/")
@@ -254,6 +250,7 @@ Page {
             UpdateCheckBox {
                 Layout.row: 0; Layout.column: 0
                 objectName: "selectAllUpdates"
+                visible: page.selectableRows.length > 0
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: page.width - 56
                 text: qsTr("Select All"); enabled: !page.busy && page.updateData.state === "ready"
@@ -267,7 +264,8 @@ Page {
                 Layout.columnSpan: 1
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true; wrapMode: Text.Wrap; color: window.mutedTextColor
-                text: Bidi.format(qsTr("%1 selected - Total size: %2"), [page.selected.length, page.sizeText(page.selectedBytes)], page.mirrored)
+                text: page.selectableRows.length ? Bidi.format(qsTr("%1 selected - Total size: %2"), [page.selectedApps.length, page.sizeText(page.selectedBytes)], page.mirrored)
+                    : qsTr("Size: %1").arg(page.sizeText(page.selectedBytes))
                 HoverHandler { id: downloadSummaryHover }
                 ToolTip.visible: downloadSummaryHover.hovered
                 ToolTip.text: qsTr("Required components update with selected apps. Shared components are counted once; cached data may reduce the download.")
@@ -371,7 +369,7 @@ Page {
                     readonly property var modelData: page.rowsByKey["$" + updateKey]
                         || ({key: updateKey, name: "", selected: false, remote: "", permissions: {state: "unchanged"}})
                     objectName: "updateRow-" + modelData.key
-                    readonly property var job: page.jobFor(modelData)
+                    readonly property var job: modelData.extensionGroup ? null : page.jobFor(modelData)
                     readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
                     readonly property bool spaciousDetails: !job
@@ -392,13 +390,13 @@ Page {
                             Layout.fillWidth: true
                             spacing: page.updating ? 14 : 8
                         Item {
-                            visible: !page.updating
+                            visible: !page.updating && !modelData.extensionGroup
                             Layout.preferredWidth: selectionBox.implicitWidth
                             Layout.preferredHeight: selectionBox.implicitHeight
                         UpdateCheckBox {
                             id: selectionBox
                             objectName: "selectUpdate-" + modelData.key
-                            visible: !page.updating
+                            visible: !page.updating && !modelData.extensionGroup
                             checked: modelData.selected; enabled: !page.busy && page.updateData.state === "ready"
                             Accessible.name: qsTr("Update %1").arg(modelData.name)
                             onClicked: window.backend.selectUpdate(modelData.key, checked)
@@ -413,7 +411,7 @@ Page {
                         }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: updateRow.spaciousDetails ? 8 : 4
-                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; objectName: "updateVersion"; text: page.versionMarkup(modelData); Accessible.name: page.versionLabel(modelData); textFormat: Text.RichText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
+                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; objectName: "updateVersion"; visible: !modelData.extensionGroup; text: page.versionMarkup(modelData); Accessible.name: page.versionLabel(modelData); textFormat: Text.RichText; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }
                             Label {
                                 objectName: "updateDownloadSize"
                                 font.pixelSize: updateRow.detailFontSize
@@ -422,7 +420,7 @@ Page {
                                     ? job.downloadTotalSize : page.sizeText(modelData.downloadBytes || 0)], page.mirrored)
                                 color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap
                             }
-                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; text: page.sourceLabel(modelData); textFormat: Text.PlainText; color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
+                            Label { font.pixelSize: updateRow.detailFontSize; horizontalAlignment: Text.AlignHCenter; visible: !modelData.extensionGroup; text: page.sourceLabel(modelData); textFormat: Text.PlainText; color: window.mutedTextColor; Layout.fillWidth: true; wrapMode: Text.Wrap }
                             Label {
                                 objectName: "updatePermissionsStatus"
                                 horizontalAlignment: Text.AlignHCenter
@@ -433,6 +431,15 @@ Page {
                                     ? ThemeColors.readableText(Qt.color("#ff7139"), [window.surfaceColor], window.textColor)
                                     : window.accentTextColor
                                 Layout.fillWidth: true; wrapMode: Text.Wrap
+                            }
+                            FluffButton {
+                                objectName: "viewExtensionsListButton"
+                                visible: !!modelData.extensionGroup
+                                Layout.fillWidth: true
+                                text: qsTranslate("AppCenter", "View extensions list")
+                                icon.name: "view-visible"
+                                contentItem: FluffButtonContent { monochromeIcon: true }
+                                onClicked: window.openExtensions(false)
                             }
                             FluffButton {
                                 objectName: "viewUpdatePermissionChanges"
@@ -451,7 +458,7 @@ Page {
                                 // transfer/deployment details. Keep actionable states.
                                 visible: !!job && !queuedStatus && (!job.active || job.failed || job.error || job.cancelling
                                     || !updateProgress.planned || (job.index !== undefined && window.backend.review && window.backend.review.jobIndex === job.index))
-                                text: job ? (queuedStatus ? qsTr("Queued…") : window.jobStatus(job))
+                                text: job ? (queuedStatus ? QueueText.pending(job, qsTranslate("AppCenter", "Pending…"), page.mirrored) : window.jobStatus(job))
                                     + (job.error ? "\n" + window.jobError(job) : "") : ""
                                 textFormat: Text.PlainText; Layout.fillWidth: true; wrapMode: Text.Wrap
                                 font.bold: queuedStatus
@@ -463,7 +470,7 @@ Page {
                                 Layout.fillWidth: true
                                 job: updateRow.job
                             }
-                            Item { visible: updateRow.queuedStatus; Layout.preferredHeight: queuedFooter.implicitHeight + queuedPosition.implicitHeight + 12 }
+                            Item { visible: updateRow.queuedStatus; Layout.preferredHeight: queuedFooter.implicitHeight + 12 }
                         }
                     }
                     Label {
@@ -474,75 +481,30 @@ Page {
                         anchors.margins: 12
                         y: list.progressCenterY - implicitHeight / 2
                         horizontalAlignment: Text.AlignHCenter
-                        text: qsTr("Queued…"); textFormat: Text.PlainText
+                        text: QueueText.pending(updateRow.job, qsTranslate("AppCenter", "Pending…"), page.mirrored); textFormat: Text.PlainText
                         font.bold: true; color: window.textColor
                         wrapMode: Text.Wrap
                     }
-                    Label {
-                        id: queuedPosition
-                        objectName: "queuedPositionLabel"
-                        visible: updateRow.queuedStatus && Number(updateRow.job.queueTotal || 0) > 1
-                        anchors.left: queuedFooter.left; anchors.right: queuedFooter.right
-                        anchors.bottom: queuedFooter.top; anchors.bottomMargin: 8
-                        horizontalAlignment: Text.AlignHCenter
-                        text: visible ? qsTranslate("InstallationProgress", "App %1/%2")
-                            .arg(updateRow.job.queuePosition).arg(updateRow.job.queueTotal) : ""
-                        color: window.textColor; font.bold: true
-                    }
+
                 }
                         }
                     }
                 }
             }
-            ColumnLayout {
+            LoadingStatus {
                 objectName: "updateCheckIndicator"
                 anchors.centerIn: parent
                 width: Math.min(600, parent.width)
-                spacing: 15
                 visible: page.checking
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 12.5
-                    LoadingSpinner {
-                        objectName: "updateCheckSpinner"
-                        running: page.checking && page.visible
-                        color: window.textColor
-                        Layout.preferredWidth: 30; Layout.preferredHeight: 30
-                    }
-                    PageStatusLabel {
-                        objectName: "updateCheckStatus"
-                        text: qsTr("Checking for app updates…")
-                        font.pointSize: checkingBaseFont.pointSize * 1.25
-                        textFormat: Text.PlainText; wrapMode: Text.Wrap
-                        Layout.fillWidth: true; Layout.minimumWidth: 0
-                    }
-                    PageStatusLabel {
-                        objectName: "updateCheckPercentage"
-                        text: qsTr("%1%").arg(Math.floor(checkProgress.value))
-                        font.pointSize: checkingBaseFont.pointSize * 1.25
-                        Layout.minimumWidth: 60
-                        horizontalAlignment: Text.AlignRight
-                    }
-                }
-                FluffProgressBar {
-                    id: checkProgress
-                    objectName: "updateCheckProgress"
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 10; Layout.minimumHeight: 10; Layout.maximumHeight: 10
-                    from: 0; to: 100
-                    value: Math.max(0, Math.min(100, Number(page.updateData.progress || 0)))
-                    Accessible.name: qsTr("Checking for app updates…")
-                }
-                Label {
-                    objectName: "updateCheckTarget"
-                    font.pointSize: checkingBaseFont.pointSize * 1.25
-                    Layout.fillWidth: true; Layout.minimumWidth: 0
-                    visible: String(page.updateData.target || "").length > 0
-                    text: (page.updateData.phase === "plan" ? "" : qsTr("Source:") + " ")
-                        + Bidi.format("%1", [String(page.updateData.target || "")], window.rtl)
-                    textFormat: Text.PlainText; wrapMode: Text.WrapAnywhere
-                    color: window.mutedTextColor
-                }
+                text: qsTr("Checking for app updates…")
+                value: Number(page.updateData.progress || 0)
+                detail: !page.updateData.target ? "" : (page.updateData.phase === "plan" ? "" : qsTr("Source:")+" ")
+                    + Bidi.format("%1",[String(page.updateData.target)],window.rtl)
+                statusObjectName: "updateCheckStatus"
+                spinnerObjectName: "updateCheckSpinner"
+                percentageObjectName: "updateCheckPercentage"
+                progressObjectName: "updateCheckProgress"
+                detailObjectName: "updateCheckTarget"
             }
             PageStatusLabel {
                 objectName: "updatesEmpty"

@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Bạn có muốn hủy cập nhật %1 không?",
   "Do you want to cancel the removal of %1?": "Bạn có muốn hủy gỡ bỏ %1 không?",
   "Closing %1…": "Đang đóng %1…",
-  "Downloading… %1 received": "Đang tải xuống… đã nhận %1"
+  "Downloading… %1 received": "Đang tải xuống… đã nhận %1",
+  "App Extensions": "Tiện ích mở rộng ứng dụng",
+  "View extensions list": "Xem danh sách tiện ích mở rộng"
 }

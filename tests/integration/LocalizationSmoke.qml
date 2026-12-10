@@ -39,6 +39,32 @@ AppCenter.Main {
     Timer {
         interval: 350; repeat: true; running: true
         onTriggered: {
+            if(main.step===10) {
+                const view=probe.findChild(main,"updatesList")
+                const card=view ? view.itemAtIndex(0) : null
+                if(!card)return
+                main.check(card.modelData.extensionGroup,"localized extension card")
+                const title=probe.findChild(card,"updateAppName")
+                main.check(title.text===qsTranslate("AppCenter","App Extensions"),"extension card title localized")
+                main.check(!title.truncated,"extension card title fits")
+                const button=probe.findChild(card,"viewExtensionsListButton")
+                const label=probe.findChild(button,"fluffButtonLabel")
+                main.check(button.text===qsTranslate("AppCenter","View extensions list"),"extension button localized")
+                main.check(label.contentWidth<=label.width+1,"extension button wraps")
+                main.check(card.cardContentHeight<=card.height+1,"extension card bounds")
+                main.openExtensions(false);main.step=11;return
+            }
+            if(main.step===11) {
+                const dialog=probe.findChild(main,"extensionsDialog")
+                if(!dialog.opened) return
+                main.check(dialog.header.text===qsTranslate("AppCenter","App Extensions"),"extension title localized")
+                main.check(dialog.header.contentWidth<=dialog.header.width-dialog.header.leftPadding-dialog.header.rightPadding+1,"extension title fits")
+                main.check(dialog.x>=0 && dialog.x+dialog.width<=main.width+1,"extension dialog bounds")
+                const titles=probe.findChild(dialog,"permissionColumns")
+                main.check(!!titles,"shared extension list loaded")
+                probe.grabImage(main.contentItem).save("/tmp/appcenter-localization-smoke/"+(main.failed ? "failed-" : "passed-")+main.catalogCode+".png")
+                stop();Qt.exit(main.failed ? 1 : 0);return
+            }
             if(main.step===0) {
                 main.check(qsTranslate("AppCenter","App Center")===main.expectedTitle,"catalog selection")
                 main.check(main.rtl===main.expectedRtl,"layout direction")
@@ -93,7 +119,11 @@ AppCenter.Main {
                 }
                 console.warn(main.failed ? "LOCALIZATION_RESULT_FAIL" : "LOCALIZATION_PASS",main.catalogCode)
                 probe.grabImage(main.contentItem).save("/tmp/appcenter-localization-smoke/"+(main.failed ? "failed-" : "passed-")+main.catalogCode+".png")
-                stop();Qt.exit(main.failed ? 1 : 0)
+                main.extensionPreviewRows=[{name:"org.freedesktop.Platform.GL.nvidia-580-105-08",oldVersion:"30602ef3e3b4",newVersion:"c51c1b58aab9",downloadBytes:123456789},
+                    {name:"org.gnome.Platform.Locale",oldVersion:"49.1",newVersion:"49.1",downloadBytes:56789}]
+                main.showUpdates()
+                main.backend.updates={state:"ready",groupExtensions:true,items:[],extensions:[]}
+                main.step=10;return
             }
             main.step++
         }

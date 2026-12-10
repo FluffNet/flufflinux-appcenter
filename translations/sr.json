@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Желите ли да откажете ажурирање за %1?",
   "Do you want to cancel the removal of %1?": "Желите ли да откажете уклањање за %1?",
   "Closing %1…": "Затварање %1…",
-  "Downloading… %1 received": "Преузимање… примљено %1"
+  "Downloading… %1 received": "Преузимање… примљено %1",
+  "App Extensions": "Проширења апликација",
+  "View extensions list": "Прикажи списак проширења"
 }

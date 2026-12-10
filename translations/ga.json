@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Ar mhaith leat nuashonrú %1 a chealú?",
   "Do you want to cancel the removal of %1?": "Ar mhaith leat baint %1 a chealú?",
   "Closing %1…": "%1 á dhúnadh…",
-  "Downloading… %1 received": "Á íoslódáil… %1 faighte"
+  "Downloading… %1 received": "Á íoslódáil… %1 faighte",
+  "App Extensions": "Eisínteachtaí aipeanna",
+  "View extensions list": "Féach ar liosta na n-eisínteachtaí"
 }

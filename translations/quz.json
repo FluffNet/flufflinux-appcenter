@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "%1 musuqyachiyta sayachiyta munankichu?",
   "Do you want to cancel the removal of %1?": "%1 qichuyta sayachiyta munankichu?",
   "Closing %1…": "%1 wichqaspa…",
-  "Downloading… %1 received": "Uraykachispa… %1 chaskisqa"
+  "Downloading… %1 received": "Uraykachispa… %1 chaskisqa",
+  "App Extensions": "Ruwana mast’ariykuna",
+  "View extensions list": "Mast’ariykunap sutisuyunta qhaway"
 }

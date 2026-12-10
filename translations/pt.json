@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Pretende cancelar a atualização de %1?",
   "Do you want to cancel the removal of %1?": "Pretende cancelar a remoção de %1?",
   "Closing %1…": "A fechar %1…",
-  "Downloading… %1 received": "A transferir… %1 recebidos"
+  "Downloading… %1 received": "A transferir… %1 recebidos",
+  "App Extensions": "Extensões de aplicações",
+  "View extensions list": "Ver lista de extensões"
 }

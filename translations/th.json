@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "คุณต้องการยกเลิกการอัปเดต %1 หรือไม่?",
   "Do you want to cancel the removal of %1?": "คุณต้องการยกเลิกการลบ %1 หรือไม่?",
   "Closing %1…": "กำลังปิด %1…",
-  "Downloading… %1 received": "กำลังดาวน์โหลด… ได้รับแล้ว %1"
+  "Downloading… %1 received": "กำลังดาวน์โหลด… ได้รับแล้ว %1",
+  "App Extensions": "ส่วนขยายแอป",
+  "View extensions list": "ดูรายการส่วนขยาย"
 }

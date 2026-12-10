@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "%1 업데이트를 취소하시겠습니까?",
   "Do you want to cancel the removal of %1?": "%1 제거를 취소하시겠습니까?",
   "Closing %1…": "%1 닫는 중…",
-  "Downloading… %1 received": "다운로드 중… %1 수신됨"
+  "Downloading… %1 received": "다운로드 중… %1 수신됨",
+  "App Extensions": "앱 확장 기능",
+  "View extensions list": "확장 기능 목록 보기"
 }

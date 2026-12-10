@@ -33,9 +33,9 @@ ToolButton {
     bottomPadding: 8
     Accessible.name: window.downloadQueue.activeCount === 0
         ? (window.downloadQueue.hasError ? qsTr("Queue finished with errors") : qsTr("Queue complete"))
-        : window.downloadQueue.runningCount === 0 ? qsTr("Queue: %1 queued").arg(window.downloadQueue.activeCount)
+        : window.downloadQueue.runningCount === 0 ? qsTr("Queue: %1 queued").arg(window.downloadQueue.displayActiveCount)
         : qsTr("Queue: %1 active, %2% complete")
-        .arg(window.downloadQueue.activeCount).arg(Math.round(window.downloadQueue.progress * 100))
+        .arg(window.downloadQueue.displayActiveCount).arg(Math.round(window.downloadQueue.progress * 100))
     ToolTip.visible: hovered
     ToolTip.text: qsTr("Queue")
     onClicked: window.showDownloads()
@@ -59,7 +59,7 @@ ToolButton {
         }
     }
     Rectangle {
-        visible: window.downloadQueue.activeCount > 0 || control.unreadResult
+        visible: window.downloadQueue.displayActiveCount > 0 || control.unreadResult
         anchors.right: parent.right; anchors.rightMargin: -5
         anchors.top: parent.top; anchors.topMargin: -5
         width: Math.max(22, countLabel.implicitWidth + 10); height: 22; radius: 11
@@ -68,7 +68,7 @@ ToolButton {
             id: countLabel
             anchors.centerIn: parent
             text: control.unreadResult ? (window.downloadQueue.hasError ? "×" : "✓")
-                                      : window.downloadQueue.activeCount
+                                      : window.downloadQueue.displayActiveCount
             color: control.unreadResult && !window.downloadQueue.hasError ? "white" : window.accentForegroundColor
             font.pixelSize: 12; font.bold: true
         }

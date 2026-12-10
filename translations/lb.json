@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Wëllt Dir d’Aktualiséierung vu %1 ofbriechen?",
   "Do you want to cancel the removal of %1?": "Wëllt Dir d’Ewechhuele vu %1 ofbriechen?",
   "Closing %1…": "%1 gëtt zougemaach…",
-  "Downloading… %1 received": "Gëtt erofgelueden… %1 empfaangen"
+  "Downloading… %1 received": "Gëtt erofgelueden… %1 empfaangen",
+  "App Extensions": "App-Erweiderungen",
+  "View extensions list": "Lëscht vun den Erweiderunge weisen"
 }

@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Dëshironi të anuloni përditësimin e %1?",
   "Do you want to cancel the removal of %1?": "Dëshironi të anuloni heqjen e %1?",
   "Closing %1…": "Duke mbyllur %1…",
-  "Downloading… %1 received": "Duke shkarkuar… u morën %1"
+  "Downloading… %1 received": "Duke shkarkuar… u morën %1",
+  "App Extensions": "Shtesat e aplikacioneve",
+  "View extensions list": "Shiko listën e shtesave"
 }

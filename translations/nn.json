@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Vil du avbryte oppdateringa av %1?",
   "Do you want to cancel the removal of %1?": "Vil du avbryte fjerninga av %1?",
   "Closing %1…": "Lukkar %1…",
-  "Downloading… %1 received": "Lastar ned… %1 motteke"
+  "Downloading… %1 received": "Lastar ned… %1 motteke",
+  "App Extensions": "Programutvidingar",
+  "View extensions list": "Vis liste over utvidingar"
 }

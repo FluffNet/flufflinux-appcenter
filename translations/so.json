@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Ma rabtaa inaad joojiso cusboonaysiinta %1?",
   "Do you want to cancel the removal of %1?": "Ma rabtaa inaad joojiso ka saarista %1?",
   "Closing %1…": "Waa la xirayaa %1…",
-  "Downloading… %1 received": "Waa la soo dejinayaa… %1 ayaa la helay"
+  "Downloading… %1 received": "Waa la soo dejinayaa… %1 ayaa la helay",
+  "App Extensions": "Kordhinnada abka",
+  "View extensions list": "Eeg liiska kordhinnada"
 }

@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "మీరు %1 నవీకరణను రద్దు చేయాలనుకుంటున్నారా?",
   "Do you want to cancel the removal of %1?": "మీరు %1 తొలగింపును రద్దు చేయాలనుకుంటున్నారా?",
   "Closing %1…": "%1 మూసివేస్తోంది…",
-  "Downloading… %1 received": "డౌన్‌లోడ్ అవుతోంది… %1 స్వీకరించబడింది"
+  "Downloading… %1 received": "డౌన్‌లోడ్ అవుతోంది… %1 స్వీకరించబడింది",
+  "App Extensions": "యాప్ పొడిగింపులు",
+  "View extensions list": "పొడిగింపుల జాబితాను చూడండి"
 }

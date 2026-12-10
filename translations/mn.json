@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Та %1 шинэчлэхийг цуцлахыг хүсэж байна уу?",
   "Do you want to cancel the removal of %1?": "Та %1 устгахыг цуцлахыг хүсэж байна уу?",
   "Closing %1…": "%1 хааж байна…",
-  "Downloading… %1 received": "Татаж байна… %1 хүлээн авсан"
+  "Downloading… %1 received": "Татаж байна… %1 хүлээн авсан",
+  "App Extensions": "Аппын өргөтгөлүүд",
+  "View extensions list": "Өргөтгөлийн жагсаалтыг харах"
 }

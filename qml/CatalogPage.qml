@@ -1008,13 +1008,22 @@ Page {
                 retryEnabled: !!window.backend && !window.backend.busy
                 onRetryRequested: window.backend.refreshSources(true)
             }
+            LoadingStatus {
+                objectName: "catalogLoadingIndicator"
+                anchors.centerIn: parent
+                width: Math.min(600, parent.width-48)
+                visible: !page.installedView && !page.catalogBlocked && window.catalog.length===0 && page.catalogListLoading
+                text: qsTr("Loading...")
+                value: window.catalogProgress
+                progressObjectName: "catalogLoadingProgress"
+            }
             PageStatusLabel {
                 objectName: "catalogEmptyMessage"
                 textFormat: Text.PlainText
                 anchors.centerIn: parent
                 width: parent.width - 48
                 wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter
-                visible: !page.catalogBlocked && (page.installedView ? !window.installedLoading && (window.installedError || page.installedMatches.length === 0)
+                visible: !page.catalogBlocked && !( !page.installedView && window.catalog.length===0 && page.catalogListLoading) && (page.installedView ? !window.installedLoading && (window.installedError || page.installedMatches.length === 0)
                                             : page.visibleApps.length === 0)
                 text: page.installedView && window.installedError ? window.installedError
                       : !page.installedView && window.catalog.length === 0

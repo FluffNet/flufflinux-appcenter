@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Vai vēlaties atcelt %1 atjaunināšanu?",
   "Do you want to cancel the removal of %1?": "Vai vēlaties atcelt %1 noņemšanu?",
   "Closing %1…": "Aizver %1…",
-  "Downloading… %1 received": "Lejupielādē… saņemts %1"
+  "Downloading… %1 received": "Lejupielādē… saņemts %1",
+  "App Extensions": "Lietotņu paplašinājumi",
+  "View extensions list": "Skatīt paplašinājumu sarakstu"
 }

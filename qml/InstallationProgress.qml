@@ -1,4 +1,5 @@
 import QtQuick
+import "QueueText.js" as QueueText
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -16,7 +17,7 @@ ColumnLayout {
         objectName: "queuePositionLabel"
         Layout.fillWidth: true
         visible: !!progress.job && progress.job.queueTotal > 1
-        text: visible ? qsTr("App %1/%2").arg(progress.job.queuePosition).arg(progress.job.queueTotal) : ""
+        text: visible ? QueueText.position(progress.job, window.rtl) : ""
         font.bold: true
         color: window.textColor
     }

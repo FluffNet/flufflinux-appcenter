@@ -72,7 +72,7 @@ TestCase {
         try {
             main.palette.window = data.background; main.palette.windowText = data.foreground
             main.catalog = []; backend.catalogLoading = true; settle()
-            status("catalogEmptyMessage"); compare(control("catalogEmptyMessage").text, "Loading... 0%")
+            status("loadingStatusText"); compare(control("loadingStatusText").text, "Loading...")
             backend.catalogLoading = false; settle()
             status("catalogEmptyMessage"); compare(control("catalogEmptyMessage").text, "No results.")
             root().openCategory("Installed"); backend.installedError = "Could not read installed apps."; settle()
@@ -97,8 +97,8 @@ TestCase {
         main.catalog = []
         backend.catalogLoading = true
         settle()
-        compare(control("catalogEmptyMessage").text, "Loading... 0%")
-        verify(control("catalogEmptyMessage").visible)
+        compare(control("loadingStatusText").text, "Loading...")
+        verify(control("catalogLoadingIndicator").visible)
         backend.catalogLoading = false
         settle()
         compare(control("catalogEmptyMessage").text, "No results.")
@@ -113,13 +113,13 @@ TestCase {
         verify(control("catalogSortDescription").visible)
 
         main.catalog = []; backend.sourcesBusy = true; settle()
-        compare(control("catalogEmptyMessage").text, "Loading... 0%")
+        compare(control("loadingStatusText").text, "Loading...")
         verify(!control("catalogSort").visible, "Hide sorting during source setup")
         verify(!control("catalogSortDescription").visible)
 
         backend.catalogLoading = true; backend.sourcesBusy = false
         backend.catalogProgress = 38; settle()
-        compare(control("catalogEmptyMessage").text, "Loading... 38%")
+        compare(control("catalogLoadingProgress").value, 38)
         verify(!control("catalogSort").visible, "Hide sorting during catalog loading")
         verify(!control("catalogSortDescription").visible)
 
@@ -166,14 +166,16 @@ TestCase {
             main.catalog = []; backend.catalogLoading = true
             for (const percent of [0, 5, 10, 50, 70, 85, 95, 98, 99]) {
                 backend.catalogProgress = percent; settle()
-                const label = control("catalogEmptyMessage")
+                const label = control("loadingStatusText")
                 verify(label.visible && label.font.bold)
                 compare(label.color, main.textColor)
-                compare(label.text, "Loading... " + percent + "%")
+                compare(label.text, "Loading...")
+                compare(control("catalogLoadingProgress").value, percent)
                 verify(!control("catalogSort").visible)
                 verify(!control("catalogSortDescription").visible)
-                compare(label.horizontalAlignment, Text.AlignHCenter)
-                fuzzyCompare(label.y + label.height / 2, label.parent.height / 2, 1)
+                verify(label.contentWidth <= label.width+1)
+                const indicator=control("catalogLoadingIndicator")
+                fuzzyCompare(indicator.y+indicator.height/2, indicator.parent.height/2, 1)
             }
             // A populated warm cache must not flash the loading percentage.
             backend.catalogLoading = false; backend.catalogProgress = 100
@@ -236,7 +238,7 @@ TestCase {
         compare(backend.checks, 0); compare(backend.installs, 0)
         mouseClick(control("selectAllUpdates")); compare(backend.updates.items[0].selected, false)
         network.state = "local"; settle()
-        verify(control("updateActionButton").enabled); verify(!control("updateActionButton").enabled)
+        verify(!control("updateActionButton").enabled)
         compare(backend.updates.items[0].selected, false); compare(backend.checks, 0)
         backend.updates = {state:"checking", items:[]}; backend.busy = true
         network.state = "offline"; settle()
@@ -303,7 +305,7 @@ TestCase {
         root().openCategory("All Apps"); settle()
         mouseClick(findChild(notice, "retryCatalogSourcesButton")); settle()
         compare(backend.refreshes, 1); compare(backend.checks, 0)
-        verify(!notice.visible); compare(control("catalogEmptyMessage").text, "Loading... 0%")
+        verify(!notice.visible); compare(control("loadingStatusText").text, "Loading...")
         backend.sourcesBusy = false; main.catalog = [app("org.example.One", "One")]; settle()
         verify(control("catalogGrid").visible); verify(!notice.visible)
     }

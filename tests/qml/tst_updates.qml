@@ -287,6 +287,23 @@ TestCase {
         verify(!label.visible)
     }
     FontInfo { id: baseFont; font: main.font }
+    function test_extensions_group_has_no_checkbox_and_size_is_counted_once() {
+        open()
+        const alpha=row("Alpha","user"), beta=row("Beta","user")
+        const group=Object.assign({},row("Extensions","user"),{extensionGroup:true,runtime:true,
+            plan:[{ref:"shared",commit:"b",downloadBytes:200}]})
+        backend.updates={state:"ready",items:[alpha,beta,group]}
+        waitForPolish(page());wait(50)
+        compare(page().selectedApps.length,2)
+        compare(page().selectedBytes,400)
+        verify(page().allSelected)
+        const card=findChild(page(),"updatesList").itemAtIndex(2)
+        verify(!findChild(card,"selectUpdate-"+group.key).visible)
+        backend.updates={state:"ready",items:[alpha,Object.assign({},beta,{selected:false}),group]}
+        compare(page().selectedApps.length,1)
+        compare(page().selectedBytes,300)
+        verify(!page().allSelected)
+    }
     function test_checking_text_scale() {
         open()
         backend.updates={state:"checking",items:[],progress:67,phase:"source",target:"flathub"}
@@ -674,10 +691,9 @@ TestCase {
                 verify(!findChild(card, "viewUpdatePermissionChanges").visible)
             }
             verify(findChild(first, "updateJobProgress").visible)
-            compare(findChild(second, "updateJobStatus").text, "Queued…")
+            compare(findChild(second, "updateJobStatus").text, data.rtl ? "Pending… \u20662/2\u2069" : "Pending… 2/2")
             verify(findChild(second, "updateJobStatus").visible)
-            compare(findChild(second, "queuedPositionLabel").text, "App 2/2")
-            verify(findChild(second, "queuedPositionLabel").visible)
+            verify(findChild(second, "queuedPositionLabel")===null)
             wait(60)
             const queued = findChild(second, "updateJobStatus")
             const bar = findChild(first, "overallInstallProgress")
@@ -720,7 +736,7 @@ TestCase {
         const queued = {key:"user:Alpha", action:"update", active:true, queued:true, progress:data.progress, status:"Queued"}
         backend.jobs = [queued]
         label = findChild(card, "updateJobStatus")
-        verify(label.visible); compare(label.text, "Queued…"); verify(!progress.visible && !bar.visible)
+        verify(label.visible); compare(label.text, "Pending…"); verify(!progress.visible && !bar.visible)
         verify(label.font.bold); compare(label.color, main.textColor)
         verify(!findChild(other, "updateJobStatus").visible)
         backend.jobs = [Object.assign({}, queued, {queued:false, progress:0.5, status:"Updating…"})]
@@ -729,7 +745,7 @@ TestCase {
         verify(!label.font.bold); compare(label.color, main.mutedTextColor)
         backend.jobs = [queued]
         label = findChild(card, "updateJobStatus")
-        verify(!progress.visible); compare(label.text, "Queued…")
+        verify(!progress.visible); compare(label.text, "Pending…")
         verify(label.font.bold); compare(label.color, main.textColor)
         backend.jobs = [Object.assign({}, queued, {cancelling:true, status:"Cancelling…"})]
         label = findChild(card, "updateJobStatus")
@@ -760,7 +776,7 @@ TestCase {
             status:"Dependency: shared\nDownloading…", operations:[{ref:"Alpha", commit:"a", downloadBytes:100}]}
         backend.jobs = [job]; waitForPolish(page()); wait(30)
         verify(progress.visible && bar.visible && !bar.indeterminate)
-        compare(findChild(progress, "queuePositionLabel").text, "App 2/5")
+        compare(findChild(progress, "queuePositionLabel").text, data.rtl ? "\u20662/5\u2069" : "2/5")
         verify(findChild(progress, "queuePositionLabel").visible)
         compare(bar.value, 0.5); compare(findChild(bar,"progressActivity"), null)
         compare(bytes.text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)"); verify(bytes.visible)

@@ -8,6 +8,51 @@ ApplicationWindow {
     readonly property int appCardWidth: 280
     property real appCardHeight: 264
     property real installedCardHeight: 264
+    // Overrides keep simulated fixtures separate from the native backend.
+    property var extensionPreviewRows: null
+    property var extensionPreviewCard: null
+    readonly property var extensionState: !backend ? ({}) : backend.updateStatus !== undefined ? backend.updateStatus : backend.updates || ({})
+    readonly property bool groupExtensions: extensionState.groupExtensions === true || backendJobs.some(job=>job.extension === true)
+    function isExtension(row) { return String(row.flatpakRef || "").startsWith("runtime/") }
+    function extensionKey(row) { return String(row.installation || "user")+":"+String(row.flatpakRef || "") }
+    readonly property var updateExtensions: extensionPreviewRows !== null ? extensionPreviewRows
+        : (extensionState.extensions || []).filter(row=>row.selected && (updateItems.some(item=>item.key===row.key || (row.ownerKeys || []).indexOf(item.key)>=0) || backendJobs.some(job=>job.action==="update" && job.active)))
+    readonly property var queueExtensions: {
+        const indexed={}
+        const metadata={}
+        for(const row of extensionState.extensions || []) metadata[extensionKey(row)]=row
+        for(const job of backendJobs) {
+            if(job.action!=="update" || job.cancelled) continue
+            const operations=isExtension(job) ? [Object.assign({},job,{ref:job.flatpakRef})] : (job.operations || []).length ? job.operations : job.scanPlan || []
+            for(const op of operations) {
+                if(!String(op.ref || "").startsWith("runtime/")) continue
+                const key=String(job.installation || "user")+":"+op.ref
+                const details=metadata[key] || ({id:op.ref.split("/")[1],name:op.ref.split("/")[1],flatpakRef:op.ref,installation:job.installation,
+                    oldVersion:op.installedCommit ? String(op.installedCommit).slice(0,12) : "",
+                    newVersion:op.commit ? String(op.commit).slice(0,12) : "",downloadBytes:op.downloadBytes || 0})
+                // Later retries supersede the failed job's display state.
+                indexed[key]=Object.assign({},details,{job:job})
+            }
+        }
+        return extensionPreviewCard ? updateExtensions : Object.values(indexed)
+    }
+    function makeExtensionCard(rows) {
+        return rows.length ? ({key:"~app-extensions",id:"",name:qsTranslate("AppCenter","App Extensions"),extensionGroup:true,
+            runtime:true,selected:false,icon:"package-x-generic",active:false,operations:[],
+            downloadBytes:rows.reduce((sum,row)=>sum+Number(row.downloadBytes || 0),0),permissions:{state:"unchanged"}}) : null
+    }
+    readonly property var updateExtensionCard: extensionPreviewCard || makeExtensionCard(updateExtensions)
+    readonly property var queueExtensionCard: extensionPreviewCard || makeExtensionCard(queueExtensions)
+    function openExtensions(queueView) {
+        extensionDialog.queueView=queueView
+        extensionDialog.open()
+    }
+    function openExtensionPreview() { openExtensions(false) }
+    ExtensionsDialog {
+        id: extensionDialog
+        property bool queueView:false
+        rows: queueView ? window.queueExtensions : window.updateExtensions
+    }
     function fitInstalledCardHeight(height) {
         if (height > installedCardHeight) installedCardHeight = Math.ceil(height)
     }
@@ -188,6 +233,7 @@ ApplicationWindow {
     DownloadQueue {
         id: downloads
         objectName: "downloadQueue"
+        groupExtensions: window.groupExtensions || !!window.extensionPreviewCard
         jobs: window.backendJobs.filter(function(job) {
             return job.action !== "uninstall" && job.cancelled !== true
         })

@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "के तपाईं %1 को अद्यावधिक रद्द गर्न चाहनुहुन्छ?",
   "Do you want to cancel the removal of %1?": "के तपाईं %1 हटाउने कार्य रद्द गर्न चाहनुहुन्छ?",
   "Closing %1…": "%1 बन्द हुँदैछ…",
-  "Downloading… %1 received": "डाउनलोड हुँदैछ… %1 प्राप्त भयो"
+  "Downloading… %1 received": "डाउनलोड हुँदैछ… %1 प्राप्त भयो",
+  "App Extensions": "एप विस्तारहरू",
+  "View extensions list": "विस्तारहरूको सूची हेर्नुहोस्"
 }

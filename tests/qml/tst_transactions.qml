@@ -81,6 +81,18 @@ TestCase {
         main.contentItem.LayoutMirroring.enabled=false
         backend.installedApps=[]
     }
+    AppCenter.DownloadQueue { id: extensionQueue; groupExtensions: true }
+    function test_grouping_preserves_explicit_addon_installs() {
+        extensionQueue.jobs=[
+            {index:0,action:"update",active:true,flatpakRef:"runtime/org.example.Runtime/x86_64/stable"},
+            {index:1,action:"update",active:true,flatpakRef:"app/org.example.App/x86_64/stable"},
+            {index:2,action:"install",active:true,addon:true,flatpakRef:"runtime/org.example.App.Plugin/x86_64/stable"}]
+        compare(extensionQueue.activeCount,3)
+        compare(extensionQueue.displayActiveCount,2)
+        compare(extensionQueue.displayJobs.length,2)
+        compare(extensionQueue.displayJobs[1].index,2)
+        extensionQueue.jobs=[]
+    }
     function test_completed_dependency_has_clear_instead_of_open() {
         backend.jobs=[{index:12,id:"org.gnome.Platform",name:"GNOME Platform",flatpakRef:"runtime/org.gnome.Platform/x86_64/49",action:"update",active:false,failed:false,operations:[]}]
         backend.installedApps=[]

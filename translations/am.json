@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "የ%1ን ዝማኔ መሰረዝ ይፈልጋሉ?",
   "Do you want to cancel the removal of %1?": "የ%1ን ማስወገድ መሰረዝ ይፈልጋሉ?",
   "Closing %1…": "%1ን በመዝጋት ላይ…",
-  "Downloading… %1 received": "በማውረድ ላይ… %1 ደርሷል"
+  "Downloading… %1 received": "በማውረድ ላይ… %1 ደርሷል",
+  "App Extensions": "የመተግበሪያ ቅጥያዎች",
+  "View extensions list": "የቅጥያዎችን ዝርዝር አሳይ"
 }

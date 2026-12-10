@@ -12,7 +12,7 @@ impl Manager {
         if self.busy() || self.stopping {
             return;
         }
-        self.merge("updates",json!({"state":"checking","progress":0,"phase":"inventory","target":"","items":[],"error":"","skipped":[],"status":"Checking for app updates…"}));
+        self.merge("updates",json!({"state":"checking","groupExtensions":true,"extensions":[],"progress":0,"phase":"inventory","target":"","items":[],"error":"","skipped":[],"status":"Checking for app updates…"}));
         self.update_sources_changed = false;
         self.worker(
             "updates",
@@ -37,21 +37,22 @@ impl Manager {
         }
         let mut items = rows(&self.properties["updateItems"]).to_vec();
         for row in &mut items {
-            if key.is_none_or(|key| text(row, "key") == key) {
+            if !extensions::is_extension(row) && key.is_none_or(|key| text(row, "key") == key) {
                 row["selected"] = selected.into();
             }
         }
-        self.merge("updates", json!({"items":items}));
+        extensions::select(&mut items);
+        let mut patch=json!({"items":items});
+        if items.iter().any(extensions::is_extension) || self.properties["updates"]["extensions"].is_array() {
+            patch["extensions"]=extensions::snapshot(&items);
+        }
+        self.merge("updates", patch);
     }
     pub(super) fn install_updates(&mut self) {
         if self.properties["updates"]["state"] != "ready" || self.busy() {
             return;
         }
-        let selected: Vec<_> = rows(&self.properties["updateItems"])
-            .iter()
-            .filter(|row| flag(row, "selected"))
-            .cloned()
-            .collect();
+        let selected = extensions::requests(rows(&self.properties["updateItems"]));
         for mut row in selected {
             row["action"] = "update".into();
             self.enqueue_request(row);
@@ -94,7 +95,7 @@ impl Manager {
                     .filter_map(Value::as_str)
                     .collect::<Vec<_>>()
                     .join("\n");
-                self.merge("updates",json!({"items":items,"error":errors,"skipped":message["skipped"],"lastChecked":date_label(text(message,"checkedAt"))}));
+                self.merge("updates",json!({"groupExtensions":true,"extensions":extensions::snapshot(&items),"items":items,"error":errors,"skipped":message["skipped"],"lastChecked":date_label(text(message,"checkedAt"))}));
             }
             _ => {}
         }

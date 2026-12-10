@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Θέλετε να ακυρώσετε την ενημέρωση του %1;",
   "Do you want to cancel the removal of %1?": "Θέλετε να ακυρώσετε την αφαίρεση του %1;",
   "Closing %1…": "Κλείσιμο του %1…",
-  "Downloading… %1 received": "Λήψη… ελήφθησαν %1"
+  "Downloading… %1 received": "Λήψη… ελήφθησαν %1",
+  "App Extensions": "Επεκτάσεις εφαρμογών",
+  "View extensions list": "Προβολή λίστας επεκτάσεων"
 }

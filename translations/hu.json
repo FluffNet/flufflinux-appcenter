@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Szeretné megszakítani a(z) %1 frissítését?",
   "Do you want to cancel the removal of %1?": "Szeretné megszakítani a(z) %1 eltávolítását?",
   "Closing %1…": "A(z) %1 bezárása…",
-  "Downloading… %1 received": "Letöltés… %1 fogadva"
+  "Downloading… %1 received": "Letöltés… %1 fogadva",
+  "App Extensions": "Alkalmazásbővítmények",
+  "View extensions list": "Bővítmények listájának megtekintése"
 }

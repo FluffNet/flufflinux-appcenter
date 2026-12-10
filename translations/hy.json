@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Ցանկանո՞ւմ եք չեղարկել %1-ի թարմացումը։",
   "Do you want to cancel the removal of %1?": "Ցանկանո՞ւմ եք չեղարկել %1-ի հեռացումը։",
   "Closing %1…": "%1-ի փակում…",
-  "Downloading… %1 received": "Ներբեռնում… ստացվել է %1"
+  "Downloading… %1 received": "Ներբեռնում… ստացվել է %1",
+  "App Extensions": "Հավելվածների ընդլայնումներ",
+  "View extensions list": "Դիտել ընդլայնումների ցանկը"
 }

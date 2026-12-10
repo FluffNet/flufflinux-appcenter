@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Kas soovid tühistada %1 uuendamise?",
   "Do you want to cancel the removal of %1?": "Kas soovid tühistada %1 eemaldamise?",
   "Closing %1…": "%1 sulgemine…",
-  "Downloading… %1 received": "Allalaadimine… vastu võetud %1"
+  "Downloading… %1 received": "Allalaadimine… vastu võetud %1",
+  "App Extensions": "Rakenduste laiendused",
+  "View extensions list": "Vaata laienduste loendit"
 }

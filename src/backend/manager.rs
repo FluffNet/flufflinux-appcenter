@@ -1,6 +1,7 @@
 //! Desktop state machine. Qt executes transport commands and renders properties;
 //! it does not choose sources, plan jobs, validate requests, or manage the cache.
 mod apps;
+mod extensions;
 mod catalog_state;
 mod images;
 mod navigation;

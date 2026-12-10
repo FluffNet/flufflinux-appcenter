@@ -104,6 +104,7 @@ impl Manager {
             "source",
             "sourceReviewed",
             "addon",
+            "extension",
             "oldCommit",
             "commit",
             "scanPlan",
@@ -147,7 +148,7 @@ impl Manager {
         let mut positions = HashMap::new();
         let mut visible = vec![];
         for job in &self.jobs {
-            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") {
+            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") && !flag(job,"extension") {
                 *totals.entry(number(job, "queueBatch")).or_insert(0u64) += 1;
             }
         }
@@ -157,13 +158,13 @@ impl Manager {
             }
             let batch = number(item, "queueBatch");
             let position = positions.entry(batch).or_insert(0u64);
-            *position += 1;
+            if !flag(item,"extension") { *position += 1; }
             if flag(item, "hidden") {
                 continue;
             }
             let mut job = display_job(item);
-            job["queuePosition"] = (*position).into();
-            job["queueTotal"] = totals[&batch].into();
+            job["queuePosition"] = if flag(item,"extension") { 0.into() } else { (*position).into() };
+            job["queueTotal"] = totals.get(&batch).copied().unwrap_or(0).into();
             if !flag(&job, "addon") {
                 job["icon"] = self
                     .catalog_app(text(&job, "id"))
@@ -924,7 +925,7 @@ impl Manager {
                     && !flag(job, "cancelled")
                     && active_batches.contains(&number(job, "queueBatch"))
                 {
-                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"cancelled":flag(job,"cancelled")})
+                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"extension":flag(job,"extension"),"cancelled":flag(job,"cancelled")})
                 } else {
                     Value::Null
                 };

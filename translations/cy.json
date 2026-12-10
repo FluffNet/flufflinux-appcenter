@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Ydych chi am ganslo diweddaru %1?",
   "Do you want to cancel the removal of %1?": "Ydych chi am ganslo tynnu %1?",
   "Closing %1…": "Yn cau %1…",
-  "Downloading… %1 received": "Yn lawrlwytho… derbyniwyd %1"
+  "Downloading… %1 received": "Yn lawrlwytho… derbyniwyd %1",
+  "App Extensions": "Estyniadau apiau",
+  "View extensions list": "Gweld rhestr estyniadau"
 }

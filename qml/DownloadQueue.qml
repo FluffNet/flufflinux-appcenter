@@ -3,6 +3,9 @@ import QtQuick
 QtObject {
     id: queue
     property var jobs: []
+    property bool groupExtensions: false
+    readonly property var displayJobs: !groupExtensions ? jobs : jobs.filter(job=>job.action !== "update" || !String(job.flatpakRef || "").startsWith("runtime/"))
+    readonly property int displayActiveCount: displayJobs.filter(job=>job.active === true).length
     // Equality of this scalar suppresses model reconciliation on progress-only
     // updates. Indices are numeric backend identities, not translated labels.
     readonly property string membership: jobs.map(job => job.index).join(",")

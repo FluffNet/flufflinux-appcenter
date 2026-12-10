@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Wil je het bijwerken van %1 annuleren?",
   "Do you want to cancel the removal of %1?": "Wil je het verwijderen van %1 annuleren?",
   "Closing %1…": "%1 sluiten…",
-  "Downloading… %1 received": "Downloaden… %1 ontvangen"
+  "Downloading… %1 received": "Downloaden… %1 ontvangen",
+  "App Extensions": "App-uitbreidingen",
+  "View extensions list": "Uitbreidingenlijst bekijken"
 }

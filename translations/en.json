@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Do you want to cancel the update of %1?",
   "Do you want to cancel the removal of %1?": "Do you want to cancel the removal of %1?",
   "Closing %1…": "Closing %1…",
-  "Downloading… %1 received": "Downloading… %1 received"
+  "Downloading… %1 received": "Downloading… %1 received",
+  "App Extensions": "App Extensions",
+  "View extensions list": "View extensions list"
 }

@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Viltu hætta við uppfærslu á %1?",
   "Do you want to cancel the removal of %1?": "Viltu hætta við að fjarlægja %1?",
   "Closing %1…": "Loka %1…",
-  "Downloading… %1 received": "Sæki… %1 móttekið"
+  "Downloading… %1 received": "Sæki… %1 móttekið",
+  "App Extensions": "Forritsviðbætur",
+  "View extensions list": "Skoða lista yfir viðbætur"
 }

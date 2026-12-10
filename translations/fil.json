@@ -315,5 +315,7 @@
   "Do you want to cancel the update of %1?": "Gusto mo bang kanselahin ang pag-update ng %1?",
   "Do you want to cancel the removal of %1?": "Gusto mo bang kanselahin ang pag-alis ng %1?",
   "Closing %1…": "Isinasara ang %1…",
-  "Downloading… %1 received": "Dina-download… %1 ang natanggap"
+  "Downloading… %1 received": "Dina-download… %1 ang natanggap",
+  "App Extensions": "Mga extension ng app",
+  "View extensions list": "Tingnan ang listahan ng mga extension"
 }
