@@ -13,7 +13,7 @@ AbstractButton {
     readonly property bool removalPending: removing && job.removalConfirmed === true && job.queued === true
     readonly property bool removalFailed: !!job && job.action === "uninstall" && job.failed === true
     readonly property real cardContentHeight: Math.max(108, contentItem.implicitHeight + topPadding + bottomPadding)
-    height: window.appCardHeight
+    height: window.installedCardHeight
     padding: 16
     topPadding: 12
     bottomPadding: 12

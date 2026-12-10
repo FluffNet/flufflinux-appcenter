@@ -7,6 +7,7 @@ Flickable {
     property Component delegate
     property var widthFor: function(model) { return window.appCardWidth }
     readonly property int count: cards.count
+    property bool installedCards: false
     property real cardsHeight: 170
     property real layoutHeight: 0
     property real spacing: 8
@@ -24,8 +25,9 @@ Flickable {
     function forceLayout() {
         let height=0
         for(let i=0;i<cards.count;i++) { const slot=cards.itemAt(i); if(slot) height=Math.max(height,slot.measuredHeight) }
-        window.fitAppCardHeight(height)
-        height=window.appCardHeight
+        if (installedCards) window.fitInstalledCardHeight(height)
+        else window.fitAppCardHeight(height)
+        height=installedCards ? window.installedCardHeight : window.appCardHeight
         cardsHeight=height
         let x=0,y=0
         for(let i=0;i<cards.count;i++) {
@@ -40,7 +42,7 @@ Flickable {
     onWidthChanged: layoutTimer.restart()
     onCountChanged: layoutTimer.restart()
     onMirroredChanged: layoutTimer.restart()
-    Connections { target: window; function onAppCardHeightChanged() { layoutTimer.restart() } }
+    Connections { target: window; function onAppCardHeightChanged() { layoutTimer.restart() } function onInstalledCardHeightChanged() { layoutTimer.restart() } }
     Timer { id: layoutTimer; interval:0; onTriggered:view.forceLayout() }
     PageWheelScroll { scrollTarget: view }
     Repeater {

@@ -7,6 +7,10 @@ ApplicationWindow {
     id: window
     readonly property int appCardWidth: 280
     property real appCardHeight: 264
+    property real installedCardHeight: 264
+    function fitInstalledCardHeight(height) {
+        if (height > installedCardHeight) installedCardHeight = Math.ceil(height)
+    }
     function fitAppCardHeight(height) {
         if (height > appCardHeight) appCardHeight = Math.ceil(height)
     }

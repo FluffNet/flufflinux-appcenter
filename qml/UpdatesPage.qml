@@ -11,6 +11,7 @@ Page {
     readonly property var updateData: !visible || !window.backend ? ({state: "idle"})
         : typeof window.backend.updateStatus !== "undefined" ? window.backend.updateStatus : window.backend.updates
     readonly property var rows: visible ? window.updateItems : []
+    FontInfo { id: checkingBaseFont; font: window.font }
     function cardWidth(row) { return window.appCardWidth }
     readonly property var rowsByKey: {
         const result = {}
@@ -496,28 +497,30 @@ Page {
             ColumnLayout {
                 objectName: "updateCheckIndicator"
                 anchors.centerIn: parent
-                width: Math.min(480, parent.width)
-                spacing: 12
+                width: Math.min(600, parent.width)
+                spacing: 15
                 visible: page.checking
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 10
+                    spacing: 12.5
                     LoadingSpinner {
                         objectName: "updateCheckSpinner"
                         running: page.checking && page.visible
                         color: window.textColor
-                        Layout.preferredWidth: 24; Layout.preferredHeight: 24
+                        Layout.preferredWidth: 30; Layout.preferredHeight: 30
                     }
                     PageStatusLabel {
                         objectName: "updateCheckStatus"
                         text: qsTr("Checking for app updates…")
+                        font.pointSize: checkingBaseFont.pointSize * 1.25
                         textFormat: Text.PlainText; wrapMode: Text.Wrap
                         Layout.fillWidth: true; Layout.minimumWidth: 0
                     }
                     PageStatusLabel {
                         objectName: "updateCheckPercentage"
                         text: qsTr("%1%").arg(Math.floor(checkProgress.value))
-                        Layout.minimumWidth: 48
+                        font.pointSize: checkingBaseFont.pointSize * 1.25
+                        Layout.minimumWidth: 60
                         horizontalAlignment: Text.AlignRight
                     }
                 }
@@ -525,12 +528,14 @@ Page {
                     id: checkProgress
                     objectName: "updateCheckProgress"
                     Layout.fillWidth: true
+                    Layout.preferredHeight: 10; Layout.minimumHeight: 10; Layout.maximumHeight: 10
                     from: 0; to: 100
                     value: Math.max(0, Math.min(100, Number(page.updateData.progress || 0)))
                     Accessible.name: qsTr("Checking for app updates…")
                 }
                 Label {
                     objectName: "updateCheckTarget"
+                    font.pointSize: checkingBaseFont.pointSize * 1.25
                     Layout.fillWidth: true; Layout.minimumWidth: 0
                     visible: String(page.updateData.target || "").length > 0
                     text: (page.updateData.phase === "plan" ? "" : qsTr("Source:") + " ")

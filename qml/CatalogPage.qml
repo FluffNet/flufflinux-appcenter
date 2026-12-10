@@ -957,6 +957,7 @@ Page {
                 }
                 CardFlowView {
                     id: installedList
+                    installedCards: true
                     EmptySpaceFocus { parent: installedList }
                     objectName: "installedList"
                     visible: page.installedView

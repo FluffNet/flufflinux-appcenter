@@ -286,6 +286,26 @@ TestCase {
         ready()
         verify(!label.visible)
     }
+    FontInfo { id: baseFont; font: main.font }
+    function test_checking_text_scale() {
+        open()
+        backend.updates={state:"checking",items:[],progress:67,phase:"source",target:"flathub"}
+        waitForPolish(page())
+        for (const name of ["updateCheckStatus","updateCheckPercentage","updateCheckTarget"])
+            fuzzyCompare(findChild(page(),name).font.pointSize,baseFont.pointSize*1.25,0.01)
+        compare(findChild(page(),"updateCheckProgress").height,10)
+        compare(findChild(page(),"updateCheckSpinner").width,30)
+    }
+    function test_installed_height_does_not_change_update_cards() {
+        open(); ready(); waitForPolish(page())
+        const list=findChild(page(),"updatesList")
+        const before=list.uniformCardHeight
+        main.fitInstalledCardHeight(420)
+        wait(50); waitForPolish(page())
+        compare(list.uniformCardHeight,before)
+        compare(main.installedCardHeight,420)
+        main.installedCardHeight=264
+    }
     function test_checking_progress_and_target_follow_layout_data() {
         return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
     }
