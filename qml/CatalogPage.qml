@@ -978,12 +978,7 @@ Page {
                             installedList.restoringScroll = false
                         })
                     }
-                    FontMetrics { id: installedNameMetrics; font.family: window.font.family; font.pixelSize:16; font.weight:Font.DemiBold }
-                    widthFor: function(model) {
-                        const app=model && model.modelData || ({})
-                        return Math.max(280,installedNameMetrics.advanceWidth(app.name || "")+100,
-                            installedNameMetrics.advanceWidth(window.publisherFor(app))+100)
-                    }
+                    widthFor: function(model) { return window.appCardWidth }
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: PageScrollBar {
                         objectName: "installedPageScrollBar"

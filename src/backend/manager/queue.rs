@@ -1265,6 +1265,24 @@ mod tests {
         assert!(manager.requests[1].is_null());
     }
     #[test]
+    fn clearing_completed_dependency_only_removes_its_history() {
+        let mut manager = Manager::new(vec![]);
+        manager.jobs = vec![
+            json!({"index":0,"id":"org.gnome.Platform","action":"update","active":false,"runtime":true}),
+            json!({"index":1,"id":"a.b.App","action":"install","active":true}),
+            json!({"index":2,"id":"a.b.Other","action":"update","active":false}),
+        ];
+        manager.requests = vec![request("org.gnome.Platform"),request("a.b.App"),request("a.b.Other")];
+        manager.dispatch("clearFinishedJob", &json!([1]));
+        assert!(flag(&manager.jobs[1],"active"));
+        manager.dispatch("clearFinishedJob", &json!([0]));
+        assert!(manager.jobs[0].is_null() || manager.jobs[0].get("id").is_none());
+        assert!(manager.requests[0].is_null());
+        assert_eq!(manager.jobs[1]["id"],"a.b.App");
+        assert_eq!(manager.jobs[2]["id"],"a.b.Other");
+        assert!(manager.tasks.is_empty());
+    }
+    #[test]
     fn individual_clear_rejects_active_successful_removal_and_invalid_entries() {
         let mut manager = Manager::new(vec![]);
         manager.jobs = vec![

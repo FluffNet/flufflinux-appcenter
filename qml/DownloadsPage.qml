@@ -110,11 +110,7 @@ Page {
         spacing: 16
         // Only visible cards and a small look-ahead are instantiated. A long
         // completed queue must not keep hundreds of controls/images alive.
-        FontMetrics { id: queueNameMetrics; font.family:window.font.family; font.pixelSize:16; font.weight:Font.Bold }
-        widthFor: function(model) {
-            const job=window.downloadQueue.jobsByIndex[model.jobIndex] || ({})
-            return Math.max(280,queueNameMetrics.advanceWidth(job.name || "")+100)
-        }
+        widthFor: function(model) { return window.appCardWidth }
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: PageScrollBar {
             objectName: "downloadsPageScrollBar"
@@ -152,7 +148,9 @@ Page {
                 || Object.assign({summary: "", description: "", screenshots: [], developer: "", category: "", license: "", homepage: ""}, modelData)
             readonly property var appJob: window.jobForApp(installedApp)
             readonly property bool canOpen: !modelData.active && !modelData.failed
-                && !modelData.cancelled && !!installedApp && (!appJob || !appJob.active)
+                && !modelData.cancelled && !modelData.runtime && !addon
+                && !String(modelData.flatpakRef || "").startsWith("runtime/")
+                && !!installedApp && (!appJob || !appJob.active)
             padding: 12
             background: Rectangle { radius: window.cornerRadius; color: downloadCard.hovered ? window.cardHoverColor : window.surfaceColor; border.color: window.borderColor }
             contentItem: ColumnLayout {
@@ -190,7 +188,7 @@ Page {
                             ColumnLayout {
                                 objectName: "downloadAppText"
                                 Layout.fillWidth: true; spacing: 5
-                                Label { objectName: "downloadAppName"; text: modelData.name; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: 16; font.bold: true; color: window.textColor; Layout.fillWidth: true }
+                                Label { objectName: "downloadAppName"; text: modelData.name; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; elide: Text.ElideRight; font.pixelSize: 16; font.bold: true; color: window.textColor; Layout.fillWidth: true; Layout.minimumWidth: 0 }
                                 AppPublisher { objectName: "downloadAppPublisher"; app: downloadCard.detailsApp; Layout.fillWidth: true }
                                 Label {
                                     objectName: "downloadJobAction"
@@ -251,6 +249,16 @@ Page {
                         icon.name: "media-playback-start"
                         onClicked: if (window.backend && downloadCard.canOpen)
                             window.backend.launchApp(downloadCard.installedApp)
+                    }
+                    AppActionButton {
+                        objectName: "clearCompletedDownloadButton"
+                        blendWithCard: true; cardSurface: downloadCard.background.color
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: false
+                        visible: !modelData.active && !modelData.failed && !downloadCard.canOpen
+                        text: qsTr("Clear")
+                        icon.name: "edit-clear-history"
+                        onClicked: if (window.backend) window.backend.clearFinishedJob(modelData.index)
                     }
                 }
                 Label {

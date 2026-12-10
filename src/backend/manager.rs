@@ -471,13 +471,14 @@ impl Manager {
                 }
             }
             "cancelAll" => self.cancel_all(),
-            "clearFailedJob" => {
+            "clearFailedJob" | "clearFinishedJob" => {
                 if let Some(index) = arg(0)
                     .as_u64()
                     .and_then(|index| usize::try_from(index).ok())
                 {
                     if let Some(job) = self.jobs.get_mut(index) {
-                        if flag(job, "failed")
+                        if (action == "clearFinishedJob" || flag(job, "failed"))
+                            && !job.is_null()
                             && !flag(job, "active")
                             && text(job, "action") != "uninstall"
                         {

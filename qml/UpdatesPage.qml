@@ -11,23 +11,26 @@ Page {
     readonly property var updateData: !visible || !window.backend ? ({state: "idle"})
         : typeof window.backend.updateStatus !== "undefined" ? window.backend.updateStatus : window.backend.updates
     readonly property var rows: visible ? window.updateItems : []
-    FontMetrics { id: titleMetrics; font.family: window.font.family; font.pixelSize: 16; font.weight: Font.DemiBold }
-    FontMetrics { id: authorMetrics; font.family: window.font.family; font.pixelSize: 14; font.weight: Font.Bold }
-    FontMetrics { id: versionMetrics; font.family: window.font.family; font.pixelSize: 16 }
-    function cardWidth(row) {
-        return Math.max(250, Math.ceil(Math.max(titleMetrics.advanceWidth(row.name || ""),
-            authorMetrics.advanceWidth(window.publisherFor(row)))) + 120,
-            Math.ceil(versionMetrics.advanceWidth(versionLabel(row))) + 24)
-    }
+    function cardWidth(row) { return window.appCardWidth }
     readonly property var rowsByKey: {
         const result = {}
         for (const row of rows) result["$" + row.key] = row
         return result
     }
     readonly property string membership: JSON.stringify(rows.map(row => row.key))
+    readonly property string queueOrdering: JSON.stringify(rows.map(row => {
+        const job=jobFor(row)
+        return [row.key,job ? job.queuePosition || 0 : 0,job ? job.index : -1]
+    }))
     ListModel { id: updateRows }
     function syncRows() {
-        const keys = page.rows.slice().sort((a, b) => page.cardWidth(a) - page.cardWidth(b)).map(row => row.key)
+        const keys = page.rows.slice().sort((a, b) => {
+            const first=page.jobFor(a),second=page.jobFor(b)
+            if (!first && !second) return 0
+            if (!first) return 1
+            if (!second) return -1
+            return Number(first.queuePosition || first.index+1)-Number(second.queuePosition || second.index+1)
+        }).map(row => row.key)
         if (!keys.length) {
             if (updateRows.count) updateRows.clear()
             return
@@ -46,8 +49,12 @@ Page {
             if (existing < updateRows.count) updateRows.move(existing, row, 1)
             else updateRows.insert(row, {updateKey: keys[row]})
         }
+        // Moving existing model rows preserves their controls, but also needs
+        // fresh visual positions so queue order matches the model on screen.
+        Qt.callLater(function() { cardMeasure.restart() })
     }
     onMembershipChanged: syncRows()
+    onQueueOrderingChanged: syncRows()
     Component.onCompleted: syncRows()
     readonly property bool checking: updateData.state === "checking"
     readonly property bool hasUpdates: updateData.state === "ready" && rows.length > 0
@@ -160,7 +167,7 @@ Page {
         const newText = '<font color="' + green + '">' + newVersion + '</font>'
         return oldVersion && oldVersion === newVersion
             ? newText + " (" + qsTr("Refresh") + ")"
-            : qsTr("%1 → %2").arg(oldText).arg(newText)
+            : oldText + "<br/>↓<br/>" + newText
     }
     function sourceLabel(row) {
         const parts = String(row.flatpakRef || "").split("/")
@@ -288,7 +295,9 @@ Page {
                         const slot = cards.itemAt(index)
                         if (slot) height = Math.max(height, slot.measuredHeight)
                     }
-                    uniformCardHeight = height
+                    window.fitAppCardHeight(height)
+                    uniformCardHeight = window.appCardHeight
+                    height = uniformCardHeight
                     let progressY = height - 16
                     for (let index = 0; index < cards.count; ++index) {
                         const card = itemAtIndex(index)
@@ -313,6 +322,7 @@ Page {
                 onWidthChanged: cardMeasure.restart()
                 onCountChanged: cardMeasure.restart()
                 Connections { target: page; function onMirroredChanged() { cardMeasure.restart() } }
+                Connections { target: window; function onAppCardHeightChanged() { cardMeasure.restart() } }
                 Timer { id: cardMeasure; interval: 0; onTriggered: list.forceLayout() }
                 onContentYChanged: if (page.visible && !page.restoringScroll) page.savedScrollY = contentY
                 boundsBehavior: Flickable.StopAtBounds
@@ -391,8 +401,8 @@ Page {
                         AppIcon { objectName: "updateAppIcon"; icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 2
-                            Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.NoWrap; elide: Text.ElideRight; ToolTip.visible: truncated && nameHover.hovered; ToolTip.text: text; HoverHandler { id: nameHover } }
-                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true; maximumLineCount: 1; wrapMode: Text.NoWrap }
+                            Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; Layout.minimumWidth: 0; elide: Text.ElideRight; ToolTip.visible: truncated && nameHover.hovered; ToolTip.text: text; HoverHandler { id: nameHover } }
+                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true; maximumLineCount: 2; wrapMode: Text.Wrap }
                         }
                         }
                         ColumnLayout {

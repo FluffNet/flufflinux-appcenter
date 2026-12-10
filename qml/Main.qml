@@ -5,6 +5,11 @@ import "ThemeColors.js" as ThemeColors
 
 ApplicationWindow {
     id: window
+    readonly property int appCardWidth: 280
+    property real appCardHeight: 264
+    function fitAppCardHeight(height) {
+        if (height > appCardHeight) appCardHeight = Math.ceil(height)
+    }
     width: 1180; height: 760
     minimumWidth: 720; minimumHeight: 520
     // The native launcher restores geometry before showing the real window.

@@ -29,8 +29,27 @@ TestCase {
         function answerReview(token, accept) { acceptedToken = accept ? token : -token; review = ({}) }
         function cancelJob(index) { requested = "cancel:" + index }
         function retryJob(index) { requested = "retry:" + index }
+        function clearFinishedJob(index) { requested = "clear:" + index }
     }
     AppCenter.Main { id: main; backend: backend; visible: true }
+    function test_completed_dependency_has_clear_instead_of_open() {
+        backend.jobs=[{index:12,id:"org.gnome.Platform",name:"GNOME Platform",flatpakRef:"runtime/org.gnome.Platform/x86_64/49",action:"update",active:false,failed:false,operations:[]}]
+        backend.installedApps=[]
+        main.showDownloads()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        const clear=findChild(stack.currentItem,"clearCompletedDownloadButton")
+        verify(clear.visible)
+        compare(clear.icon.name,"edit-clear-history")
+        const view=findChild(stack.currentItem,"downloadJobs")
+        const card=view.itemAtIndex(0)
+        compare(card.width,main.appCardWidth)
+        compare(card.height,main.appCardHeight)
+        fuzzyCompare(clear.mapToItem(card,clear.width/2,0).x,card.width/2,1)
+        verify(!findChild(stack.currentItem,"openDownloadButton").visible)
+        mouseClick(clear);compare(backend.requested,"clear:12")
+        backend.jobs=[];main.showCatalog();tryCompare(stack,"busy",false)
+    }
     function test_telegram_keeps_canonical_identity_for_sizes_and_jobs() {
         const app={id:"org.telegram.desktop",name:"Telegram",developer:"Telegram FZ-LLC",icon:"",description:"",summary:"",screenshots:[],
             category:"Internet",license:"",homepage:"",flatpakRef:"app/org.telegram.desktop/x86_64/stable",remote:"flathub"}

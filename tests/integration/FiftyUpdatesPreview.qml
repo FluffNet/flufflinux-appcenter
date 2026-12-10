@@ -25,7 +25,7 @@ AppCenter.Main {
         return Array.from({length:50}, (_,i) => { const app=apps[i%apps.length]; return ({key:"user:"+i,id:app[0]+i,name:app[0]+(i>=6 ? " "+(Math.floor(i/6)+1) : ""),publisher:app[1],developer:app[1],
             icon:app[2],installation:"user",remote:"flathub",runtime:i%6===5,selected:true,
             oldVersion:i%7===0 ? "Revision 30602ef3e3b4" : "1."+i,newVersion:i%7===0 ? "Revision c51c1b58aab9" : i%4===0 ? "1."+i : "2."+i,downloadBytes:(i+1)*25000000,
-            flatpakRef:(i===5 ? "runtime/" : "app/")+app[0]+"/x86_64/stable",
+            flatpakRef:(i%6===5 ? "runtime/" : "app/")+app[0]+i+"/x86_64/stable",
             permissions:i%5===1 ? {state:"changed",groups:[{id:"network",title:"Network Access",icon:"network-wireless",added:["Internet access"],removed:[]}]} : {state:"unchanged",groups:[]},
             plan:[{ref:app[0],commit:"preview",downloadBytes:(i+1)*25000000}]})})
     }
@@ -49,7 +49,7 @@ AppCenter.Main {
         function selectAllUpdates(selected) { updates=Object.assign({},updates,{items:updates.items.map(r=>Object.assign({},r,{selected}))}) }
         function installSelectedUpdates() {
             jobs=updates.items.filter(r=>r.selected).map((r,i)=>({index:i,key:r.key,name:r.name,id:r.id,icon:r.icon,developer:r.developer,installation:"user",
-                action:"update",active:true,queued:i>0,status:"Queued…",progress:0,operations:r.plan,scanPlan:r.plan,
+                action:"update",runtime:r.runtime,flatpakRef:r.flatpakRef,active:true,queued:i>0,status:"Queued…",progress:0,operations:r.plan,scanPlan:r.plan,
                 hasDownload:true,downloadedSize:"0 MiB",downloadTotalSize:"125 MiB",downloadSpeed:"8 MiB/s",
                 queuePosition:i+1,queueTotal:updates.items.filter(r=>r.selected).length}))
             busy=true; transfer.start()
@@ -57,6 +57,7 @@ AppCenter.Main {
         function cancelJob(index) { jobs=jobs.map(j=>j.index===index ? Object.assign({},j,{active:false,cancelled:true}) : j) }
         function clearDownloadHistory() { jobs=jobs.filter(j=>j.active) }
         function clearFailedJob(index) { jobs=jobs.filter(j=>j.index!==index) }
+        function clearFinishedJob(index) { jobs=jobs.filter(j=>j.index!==index || j.active) }
         function retryJob(index) { jobs=jobs.map(j=>j.index===index ? Object.assign({},j,{active:true,failed:false,queued:true}) : j);transfer.start() }
         function launchApp(app) { console.log("PREVIEW_OPEN",app.name) }
         function uninstallApp(app) {

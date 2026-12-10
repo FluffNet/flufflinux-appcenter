@@ -13,7 +13,7 @@ AbstractButton {
     readonly property bool removalPending: removing && job.removalConfirmed === true && job.queued === true
     readonly property bool removalFailed: !!job && job.action === "uninstall" && job.failed === true
     readonly property real cardContentHeight: Math.max(108, contentItem.implicitHeight + topPadding + bottomPadding)
-    height: cardContentHeight
+    height: window.appCardHeight
     padding: 16
     topPadding: 12
     bottomPadding: 12
@@ -44,6 +44,9 @@ AbstractButton {
                 Layout.fillWidth: true
                 text: app.name; color: window.textColor
                 font.pixelSize: 16; font.weight: Font.DemiBold
+                fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14
+                wrapMode: Text.Wrap; maximumLineCount: 2
+                Layout.minimumWidth: 0
                 elide: Text.ElideRight
             }
             AppPublisher { objectName: "installedAppPublisher"; app: row.app; Layout.fillWidth: true }

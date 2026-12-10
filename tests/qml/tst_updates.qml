@@ -446,12 +446,15 @@ TestCase {
         if (data.oldVersion && data.oldVersion === data.newVersion) {
             compare(label.text.split('<font color=').length - 1, 1)
             verify(label.text.indexOf("→") < 0)
+        } else {
+            verify(label.text.indexOf("<br/>↓<br/>")>=0)
+            verify(label.text.indexOf("→")<0)
         }
     }
-    function test_long_headers_choose_wider_cards_data() {
+    function test_long_headers_keep_compact_cards_data() {
         return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
     }
-    function test_cards_size_independently() {
+    function test_cards_share_compact_size_and_preserve_scan_order() {
         main.width = 1180
         open()
         const shortApp = Object.assign(row("Firefox", "user"), {developer:"Mozilla"})
@@ -460,17 +463,34 @@ TestCase {
         const view = findChild(page(), "updatesList")
         tryVerify(() => view.itemAtIndex(0) && view.itemAtIndex(1))
         waitForPolish(view);wait(50)
-        const shortCard = view.itemAtIndex(0), longCard = view.itemAtIndex(1)
+        const longCard = view.itemAtIndex(0), shortCard = view.itemAtIndex(1)
         compare(shortCard.modelData.key, shortApp.key)
         compare(longCard.modelData.key, longApp.key)
         compare(shortCard.width, page().cardWidth(shortApp))
         compare(longCard.width, page().cardWidth(longApp))
-        verify(longCard.width > shortCard.width)
+        compare(longCard.width, shortCard.width)
+        compare(shortCard.width,main.appCardWidth)
         compare(shortCard.height, longCard.height)
         const shortWidth = shortCard.width
         backend.updates = {state:"ready",items:[shortApp]}
         waitForPolish(view);wait(30)
         compare(view.itemAtIndex(0).width, shortWidth)
+    }
+    function test_queue_order_overrides_scan_order() {
+        open()
+        const alpha=row("Alpha","user"),beta=row("Beta","user")
+        backend.updates={state:"ready",items:[alpha,beta]}
+        backend.jobs=[Object.assign({},beta,{index:0,action:"update",active:true,queued:false,queuePosition:1}),
+            Object.assign({},alpha,{index:1,action:"update",active:true,queued:true,queuePosition:2})]
+        const view=findChild(page(),"updatesList")
+        tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).modelData.key===beta.key)
+        waitForPolish(view);wait(30)
+        const first=view.itemAtIndex(0).mapToItem(view.contentItem,0,0)
+        compare(first.y,0)
+        compare(first.x,0)
+        compare(view.itemAtIndex(1).modelData.key,alpha.key)
+        backend.jobs=backend.jobs.map(job=>Object.assign({},job,{progress:0.5}))
+        compare(view.itemAtIndex(0).modelData.key,beta.key)
     }
     function test_independent_cards_virtualize_and_scroll_data() {
         return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
@@ -497,7 +517,7 @@ TestCase {
             tryVerify(()=>view.itemAtIndex(0)!==null)
         } finally { main.contentItem.LayoutMirroring.enabled=false }
     }
-    function test_long_headers_choose_wider_cards(data) {
+    function test_long_headers_keep_compact_cards(data) {
         main.width = 980
         main.contentItem.LayoutMirroring.enabled = data.rtl
         try {
@@ -511,9 +531,9 @@ TestCase {
             const card = grid.itemAtIndex(0)
             const title = findChild(card, "updateAppName")
             const author = findChild(card, "updateAppPublisher")
-            compare(title.lineCount, 1); verify(!title.truncated)
-            compare(author.lineCount, 1); verify(!author.truncated)
-            verify(card.width >= page().cardWidth(app))
+            verify(title.lineCount <= 2)
+            verify(author.lineCount <= 2)
+            compare(card.width,main.appCardWidth)
             verify(card.height >= card.cardContentHeight)
             const version = findChild(card, "updateVersion")
             verify(version.text.indexOf("&lt;old&amp;&gt;") >= 0)
