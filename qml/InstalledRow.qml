@@ -19,7 +19,7 @@ AbstractButton {
     bottomPadding: 12
     hoverEnabled: true
     // Use the same scalable glyph rendering as text inputs and other labels.
-    component MetadataLabel: Label { renderType: Text.QtRendering; Layout.minimumWidth: 0; wrapMode: Text.WrapAnywhere }
+    component MetadataLabel: Label { renderType: Text.QtRendering; Layout.minimumWidth: 0; wrapMode: Text.Wrap }
     Accessible.name: app.name + ", " + app.installedSize
     background: Rectangle {
         radius: window.cornerRadius
@@ -31,6 +31,7 @@ AbstractButton {
         spacing: 10
         RowLayout {
         Layout.fillWidth: true
+        Layout.fillHeight: false
         spacing: 10
         AppIcon {
             Layout.preferredWidth: 40; Layout.preferredHeight: 40
@@ -54,61 +55,81 @@ AbstractButton {
         }
             GridLayout {
                 id: metadataGrid
+                objectName: "installedMetadataGrid"
                 Layout.fillWidth: true
-                columns: 2
+                Layout.fillHeight: false
+                readonly property real captionWidth: Math.ceil(Math.max.apply(null,
+                    [versionCaption,sizeCaption,sourceCaption]
+                        .concat(row.app.installedDate ? [installedCaption] : [], row.app.updatedDate ? [updatedCaption] : [])
+                        .map(label=>label.implicitWidth)))
+                readonly property real valueWidth: Math.ceil(Math.max.apply(null,
+                    [versionValue,sizeValue,sourceValue]
+                        .concat(row.app.installedDate ? [installedValue] : [], row.app.updatedDate ? [updatedValue] : [])
+                        .map(label=>label.implicitWidth)))
+                readonly property bool stacked: captionWidth+columnSpacing+valueWidth+2>width
+                columns: stacked ? 1 : 2
                 columnSpacing: 8
                 rowSpacing: 3
-                MetadataLabel { text: qsTr("Version:"); color: window.mutedTextColor; Layout.maximumWidth: row.availableWidth * 0.45 }
+                component Caption: MetadataLabel {
+                    Layout.fillWidth: metadataGrid.stacked
+                    Layout.minimumWidth: metadataGrid.stacked ? 0 : metadataGrid.captionWidth
+                    Layout.preferredWidth: metadataGrid.stacked ? implicitWidth : metadataGrid.captionWidth
+                    Layout.maximumWidth: metadataGrid.stacked ? Infinity : metadataGrid.captionWidth
+                    color: window.mutedTextColor
+                }
+                Caption { id: versionCaption; objectName: "installedVersionCaption"; text: qsTr("Version:") }
                 MetadataLabel {
+                    id: versionValue
                     objectName: "installedVersionValue"
                     Layout.fillWidth: true
                     text: app.installedVersion || qsTr("Unavailable")
                     color: window.textColor
                     font.weight: Font.Bold
-                    wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel { text: qsTr("Size:"); color: window.mutedTextColor; Layout.maximumWidth: row.availableWidth * 0.45 }
+                Caption { id: sizeCaption; objectName: "installedSizeCaption"; text: qsTr("Size:") }
                 MetadataLabel {
+                    id: sizeValue
+                    objectName: "installedSizeValue"
                     Layout.fillWidth: true
                     text: app.installedSize || qsTr("Unavailable")
                     color: window.textColor
                     font.weight: Font.Bold
-                    wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel { text: qsTr("Source:"); color: window.mutedTextColor; Layout.maximumWidth: row.availableWidth * 0.45 }
+                Caption { id: sourceCaption; objectName: "installedSourceCaption"; text: qsTr("Source:") }
                 MetadataLabel {
+                    id: sourceValue
                     objectName: "installedSourceValue"
                     Layout.fillWidth: true
                     text: (app.installedOrigin || qsTr("Unavailable")) + (app.installedOrigin && app.installation !== "user"
                         ? " (" + qsTr("System") + ")" : "")
                     textFormat: Text.PlainText; color: window.textColor; font.weight: Font.Bold
-                    wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel {
+                Caption {
+                    id: installedCaption
                     objectName: "installedDateCaption"
-                    Layout.maximumWidth: row.availableWidth * 0.45
                     visible: !!app.installedDate
                     text: qsTr("Installed on:"); color: window.mutedTextColor
                 }
                 MetadataLabel {
+                    id: installedValue
                     objectName: "installedDateValue"
                     visible: !!app.installedDate
                     Layout.fillWidth: true
                     text: app.installedDate || ""
                     color: window.textColor; font.weight: Font.Bold
-                    wrapMode: Text.WrapAnywhere
                 }
-                MetadataLabel {
+                Caption {
+                    id: updatedCaption
                     objectName: "installedUpdatedDateCaption"
-                    Layout.maximumWidth: row.availableWidth * 0.45
                     visible: !!app.updatedDate
                     text: qsTr("Last updated:"); color: window.mutedTextColor
                 }
                 MetadataLabel {
+                    id: updatedValue
                     objectName: "installedUpdatedDateValue"
                     visible: !!app.updatedDate
                     Layout.fillWidth: true; text: app.updatedDate || ""
-                    color: window.textColor; font.weight: Font.Bold; wrapMode: Text.WrapAnywhere
+                    color: window.textColor; font.weight: Font.Bold
                 }
             }
             Label {
@@ -130,6 +151,7 @@ AbstractButton {
                 indeterminate: row.removing
                 palette.highlight: window.accentColor
             }
+        Item { Layout.fillHeight: true; Layout.minimumHeight: 0; implicitHeight: 0 }
         FluffToolButton {
             objectName: "uninstallButton"
             enabled: !!window.backend && !window.backend.sourcesBusy && !(row.job && row.job.active)

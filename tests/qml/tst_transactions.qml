@@ -32,6 +32,49 @@ TestCase {
         function clearFinishedJob(index) { requested = "clear:" + index }
     }
     AppCenter.Main { id: main; backend: backend; visible: true }
+    function test_compact_installed_metadata_keeps_source_and_timestamps_whole_data() {
+        return [{tag:"english",rtl:false,german:false,fontSize:12},
+            {tag:"english-last-update-only",rtl:false,german:false,fontSize:16,onlyUpdated:true},
+            {tag:"german",rtl:false,german:true,fontSize:16},
+            {tag:"rtl",rtl:true,german:false,fontSize:16}]
+    }
+    function test_compact_installed_metadata_keeps_source_and_timestamps_whole(data) {
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        const app={id:"org.example.Sober",name:"Sober",developer:"VinegarHQ & Sober contributors",icon:"",installation:"system",
+            installedRef:"app/org.example.Sober/x86_64/stable",installedBranch:"stable",installedVersion:"1.8.0",installedSize:"16.93 MiB",
+            installedOrigin:"flathub",installedDate:data.onlyUpdated ? "" : "05/12/2026 23:53",updatedDate:"05/12/2026 23:53"}
+        backend.jobs=[];backend.installedApps=[app,Object.assign({},app,{id:"org.example.WithoutDates",name:"Without recorded dates",
+            installedRef:"app/org.example.WithoutDates/x86_64/stable",installedDate:"",updatedDate:""})]
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.selectedCategory="Installed"
+        const view=findChild(stack.currentItem,"installedList")
+        tryVerify(()=>view.itemAtIndex(0)!==null)
+        const card=view.itemAtIndex(0)
+        card.font.pixelSize=data.fontSize
+        if(data.german) {
+            findChild(card,"installedVersionCaption").text="Version:"
+            findChild(card,"installedSizeCaption").text="Größe:"
+            findChild(card,"installedSourceCaption").text="Quelle:"
+            findChild(card,"installedDateCaption").text="Installiert am:"
+            findChild(card,"installedUpdatedDateCaption").text="Zuletzt aktualisiert:"
+        }
+        waitForPolish(card);wait(40)
+        for(const name of ["installedSourceValue","installedDateValue","installedUpdatedDateValue"]) {
+            const label=findChild(card,name)
+            if(!label.visible) { verify(data.onlyUpdated && name==="installedDateValue");continue }
+            compare(label.lineCount,1,name+" must fit as a whole value")
+            verify(label.contentWidth<=label.width+1,name+" must not overflow")
+        }
+        verify(card.cardContentHeight<=card.height+1)
+        compare(card.width,main.appCardWidth)
+        tryVerify(()=>view.itemAtIndex(1)!==null)
+        compare(view.itemAtIndex(1).height,card.height,"Missing dates must not change the card height")
+        if(data.german) verify(findChild(card,"installedMetadataGrid").stacked)
+        main.contentItem.LayoutMirroring.enabled=false
+        backend.installedApps=[]
+    }
     function test_completed_dependency_has_clear_instead_of_open() {
         backend.jobs=[{index:12,id:"org.gnome.Platform",name:"GNOME Platform",flatpakRef:"runtime/org.gnome.Platform/x86_64/49",action:"update",active:false,failed:false,operations:[]}]
         backend.installedApps=[]

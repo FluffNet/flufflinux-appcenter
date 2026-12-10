@@ -16,6 +16,7 @@ AppCenter.Main {
     property int step: 0
     property bool failed: false
     property int openingWaits: 0
+    property int cardWaits: 0
     catalogPreferences: null
     catalogStats: null
     networkStatus: ({state:"online",ready:true})
@@ -44,7 +45,7 @@ AppCenter.Main {
                 main.check(qsTranslate("CancelJobDialog","Cancel installing %1")===main.expectedCancel,"cancel title translation")
                 main.check(qsTranslate("CancelJobDialog","Do you want to cancel the installation of %1?")===main.expectedQuestion,"cancel question translation")
                 main.requestCancelJob(0)
-            } else {
+            } else if(main.step===1) {
                 const dialog=probe.findChild(main,"cancelJobDialog")
                 // Font fallback can delay the first frame in an uncached script.
                 // Measure after KDE's enter animation, not partway through it.
@@ -62,6 +63,34 @@ AppCenter.Main {
                     main.check(button.visible && label.contentWidth<=label.width+1,"button fits: "+name)
                 }
                 main.check(message.text.indexOf("Telegram Desktop")>=0,"app name preserved")
+                dialog.reject()
+                main.backend.jobs=[]
+                main.backend.installedApps=[{id:"org.example.Sober",name:"Sober",developer:"VinegarHQ & Sober contributors",icon:"",installation:"system",
+                    installedRef:"app/org.example.Sober/x86_64/stable",installedBranch:"stable",installedVersion:"1.8.0",installedSize:"16.93 MiB",
+                    installedOrigin:"flathub",installedDate:"05/12/2026 23:53",updatedDate:"05/12/2026 23:53"}]
+                main.showCatalog();main.selectedCategory="Installed"
+            } else {
+                const view=probe.findChild(main,"installedList")
+                const card=view ? view.itemAtIndex(0) : null
+                if(!card && main.cardWaits++<12) return
+                main.check(!!card,"installed metadata card loaded")
+                if(card && main.step===2) {
+                    card.font.pixelSize=16
+                    main.step++
+                    return
+                }
+                if(card) {
+                    for(const name of ["installedSourceValue","installedDateValue","installedUpdatedDateValue"]) {
+                        const label=probe.findChild(card,name)
+                        main.check(label.lineCount===1 && label.contentWidth<=label.width+1,"whole metadata value: "+name)
+                    }
+                    for(const name of ["installedVersionCaption","installedSizeCaption","installedSourceCaption","installedDateCaption","installedUpdatedDateCaption"]) {
+                        const label=probe.findChild(card,name)
+                        main.check(label.visible && label.width>0 && label.contentWidth>0 && label.contentWidth<=label.width+1,"metadata caption fits: "+name)
+                    }
+                    main.check(card.width===main.appCardWidth,"compact card width")
+                    main.check(card.cardContentHeight<=card.height+1,"metadata card height")
+                }
                 console.warn(main.failed ? "LOCALIZATION_RESULT_FAIL" : "LOCALIZATION_PASS",main.catalogCode)
                 probe.grabImage(main.contentItem).save("/tmp/appcenter-localization-smoke/"+(main.failed ? "failed-" : "passed-")+main.catalogCode+".png")
                 stop();Qt.exit(main.failed ? 1 : 0)
