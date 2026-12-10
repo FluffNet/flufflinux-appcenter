@@ -36,13 +36,15 @@ TestCase {
         return [{tag:"english",rtl:false,german:false,fontSize:12},
             {tag:"english-last-update-only",rtl:false,german:false,fontSize:16,onlyUpdated:true},
             {tag:"german",rtl:false,german:true,fontSize:16},
-            {tag:"rtl",rtl:true,german:false,fontSize:16}]
+            {tag:"rtl",rtl:true,german:false,fontSize:16},
+            {tag:"albanian-date",rtl:false,german:false,fontSize:16,date:"28.10.26 12:59\u202fe paradites"},
+            {tag:"japanese-date",rtl:false,german:false,fontSize:16,date:"2026/01/28 11:59"}]
     }
     function test_compact_installed_metadata_keeps_source_and_timestamps_whole(data) {
         main.contentItem.LayoutMirroring.enabled=data.rtl
         const app={id:"org.example.Sober",name:"Sober",developer:"VinegarHQ & Sober contributors",icon:"",installation:"system",
             installedRef:"app/org.example.Sober/x86_64/stable",installedBranch:"stable",installedVersion:"1.8.0",installedSize:"16.93 MiB",
-            installedOrigin:"flathub",installedDate:data.onlyUpdated ? "" : "05/12/2026 23:53",updatedDate:"05/12/2026 23:53"}
+            installedOrigin:"flathub",installedDate:data.onlyUpdated ? "" : (data.date || "05/12/2026 23:53"),updatedDate:data.date || "05/12/2026 23:53"}
         backend.jobs=[];backend.installedApps=[app,Object.assign({},app,{id:"org.example.WithoutDates",name:"Without recorded dates",
             installedRef:"app/org.example.WithoutDates/x86_64/stable",installedDate:"",updatedDate:""})]
         main.showCatalog()

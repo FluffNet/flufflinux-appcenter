@@ -28,7 +28,7 @@ AbstractButton {
         border.width: row.visualFocus ? 2 : 1
     }
     contentItem: ColumnLayout {
-        spacing: 10
+        spacing: 6
         RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: false
@@ -69,7 +69,7 @@ AbstractButton {
                 readonly property bool stacked: captionWidth+columnSpacing+valueWidth+2>width
                 columns: stacked ? 1 : 2
                 columnSpacing: 8
-                rowSpacing: 3
+                rowSpacing: 2
                 component Caption: MetadataLabel {
                     Layout.fillWidth: metadataGrid.stacked
                     Layout.minimumWidth: metadataGrid.stacked ? 0 : metadataGrid.captionWidth
