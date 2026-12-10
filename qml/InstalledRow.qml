@@ -20,6 +20,29 @@ AbstractButton {
     hoverEnabled: true
     // Use the same scalable glyph rendering as text inputs and other labels.
     component MetadataLabel: Label { renderType: Text.QtRendering; Layout.minimumWidth: 0; wrapMode: Text.Wrap }
+    // Measure the unbroken value independently so wrapping cannot change the
+    // grid's column decision and trigger a layout loop.
+    component PartsValue: MetadataLabel {
+        id: valueLabel
+        property var parts: []
+        readonly property real naturalWidth: valueMeasure.advanceWidth
+        TextMetrics { id: valueMeasure; font: valueLabel.font; text: valueLabel.parts.join(" ") }
+        text: parts.join(naturalWidth > width + 0.5 ? "\n" : " ")
+        textFormat: Text.PlainText
+        color: window.textColor
+        font.weight: Font.Bold
+    }
+    function dateParts(timestamp, display) {
+        const date = new Date(timestamp || "")
+        if (!isNaN(date.getTime())) {
+            const locale = Qt.locale()
+            return [Qt.formatDate(date, locale.dateFormat(Locale.ShortFormat)),
+                    Qt.formatTime(date, locale.timeFormat(Locale.ShortFormat))]
+        }
+        // Older cached rows may contain only the formatted display value.
+        const match = String(display || "").match(/^(\S+)\s+(.+)$/)
+        return match ? [match[1], match[2]] : [String(display || "")]
+    }
     Accessible.name: app.name + ", " + app.installedSize
     background: Rectangle {
         radius: window.cornerRadius
@@ -65,7 +88,7 @@ AbstractButton {
                 readonly property real valueWidth: Math.ceil(Math.max.apply(null,
                     [versionValue,sizeValue,sourceValue]
                         .concat(row.app.installedDate ? [installedValue] : [], row.app.updatedDate ? [updatedValue] : [])
-                        .map(label=>label.implicitWidth)))
+                        .map(label=>label.naturalWidth !== undefined ? label.naturalWidth : label.implicitWidth)))
                 readonly property bool stacked: captionWidth+columnSpacing+valueWidth+2>width
                 columns: stacked ? 1 : 2
                 columnSpacing: 8
@@ -96,13 +119,13 @@ AbstractButton {
                     font.weight: Font.Bold
                 }
                 Caption { id: sourceCaption; objectName: "installedSourceCaption"; text: qsTr("Source:") }
-                MetadataLabel {
+                PartsValue {
                     id: sourceValue
                     objectName: "installedSourceValue"
                     Layout.fillWidth: true
-                    text: (app.installedOrigin || qsTr("Unavailable")) + (app.installedOrigin && app.installation !== "user"
-                        ? " (" + qsTr("System") + ")" : "")
-                    textFormat: Text.PlainText; color: window.textColor; font.weight: Font.Bold
+                    parts: app.installedOrigin
+                        ? [app.installedOrigin, "(" + (app.installation === "user" ? qsTr("User") : qsTr("System")) + ")"]
+                        : [qsTr("Unavailable")]
                 }
                 Caption {
                     id: installedCaption
@@ -110,12 +133,12 @@ AbstractButton {
                     visible: !!app.installedDate
                     text: qsTr("Installed on:"); color: window.mutedTextColor
                 }
-                MetadataLabel {
+                PartsValue {
                     id: installedValue
                     objectName: "installedDateValue"
                     visible: !!app.installedDate
                     Layout.fillWidth: true
-                    text: app.installedDate || ""
+                    parts: row.dateParts(app.installedAt, app.installedDate)
                     color: window.textColor; font.weight: Font.Bold
                 }
                 Caption {
@@ -124,11 +147,11 @@ AbstractButton {
                     visible: !!app.updatedDate
                     text: qsTr("Last updated:"); color: window.mutedTextColor
                 }
-                MetadataLabel {
+                PartsValue {
                     id: updatedValue
                     objectName: "installedUpdatedDateValue"
                     visible: !!app.updatedDate
-                    Layout.fillWidth: true; text: app.updatedDate || ""
+                    Layout.fillWidth: true; parts: row.dateParts(app.updatedAt, app.updatedDate)
                     color: window.textColor; font.weight: Font.Bold
                 }
             }

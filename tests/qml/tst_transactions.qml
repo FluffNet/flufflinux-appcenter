@@ -38,13 +38,16 @@ TestCase {
             {tag:"german",rtl:false,german:true,fontSize:16},
             {tag:"rtl",rtl:true,german:false,fontSize:16},
             {tag:"albanian-date",rtl:false,german:false,fontSize:16,date:"28.10.26 12:59\u202fe paradites"},
-            {tag:"japanese-date",rtl:false,german:false,fontSize:16,date:"2026/01/28 11:59"}]
+            {tag:"japanese-date",rtl:false,german:false,fontSize:16,date:"2026/01/28 11:59"},
+            {tag:"wrapped-system",rtl:false,german:false,fontSize:26,wrapped:true,date:"28.10.26 12:59 e paradites"},
+            {tag:"wrapped-user-rtl",rtl:true,german:false,fontSize:26,wrapped:true,user:true,date:"28.10.26 12:59 e paradites"}]
     }
     function test_compact_installed_metadata_keeps_source_and_timestamps_whole(data) {
         main.contentItem.LayoutMirroring.enabled=data.rtl
         const app={id:"org.example.Sober",name:"Sober",developer:"VinegarHQ & Sober contributors",icon:"",installation:"system",
             installedRef:"app/org.example.Sober/x86_64/stable",installedBranch:"stable",installedVersion:"1.8.0",installedSize:"16.93 MiB",
-            installedOrigin:"flathub",installedDate:data.onlyUpdated ? "" : (data.date || "05/12/2026 23:53"),updatedDate:data.date || "05/12/2026 23:53"}
+            installedOrigin:data.wrapped ? "communityrepo" : "flathub",installedDate:data.onlyUpdated ? "" : (data.date || "05/12/2026 23:53"),updatedDate:data.date || "05/12/2026 23:53"}
+        if(data.user) app.installation="user"
         backend.jobs=[];backend.installedApps=[app,Object.assign({},app,{id:"org.example.WithoutDates",name:"Without recorded dates",
             installedRef:"app/org.example.WithoutDates/x86_64/stable",installedDate:"",updatedDate:""})]
         main.showCatalog()
@@ -66,7 +69,8 @@ TestCase {
         for(const name of ["installedSourceValue","installedDateValue","installedUpdatedDateValue"]) {
             const label=findChild(card,name)
             if(!label.visible) { verify(data.onlyUpdated && name==="installedDateValue");continue }
-            compare(label.lineCount,1,name+" must fit as a whole value")
+            compare(label.lineCount,data.wrapped ? 2 : 1,name+" must break only between complete parts")
+            if(data.wrapped) verify(label.text.indexOf("\n")>0)
             verify(label.contentWidth<=label.width+1,name+" must not overflow")
         }
         verify(card.cardContentHeight<=card.height+1)
