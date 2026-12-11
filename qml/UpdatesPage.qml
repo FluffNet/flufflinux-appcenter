@@ -158,7 +158,9 @@ Page {
     function versionLabel(row) {
         const oldVersion = String(row.oldVersion || "").trim()
         const newVersion = String(row.newVersion || "").trim()
-        return oldVersion && oldVersion === newVersion
+        if (!oldVersion) return newVersion + (newVersion && row.refresh === true ? " ("+qsTr("Refresh")+")" : "")
+        if (!newVersion) return oldVersion
+        return oldVersion === newVersion
             ? newVersion + " (" + qsTr("Refresh") + ")"
             : qsTr("%1 → %2").arg(oldVersion).arg(newVersion)
     }

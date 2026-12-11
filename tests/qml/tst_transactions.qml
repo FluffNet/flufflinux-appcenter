@@ -9,6 +9,7 @@ TestCase {
     QtObject {
         id: backend
         property var jobs: []
+        property var updates: ({})
         property var review: ({})
         property var installedApps: []
         property bool installedLoading: false
@@ -82,6 +83,18 @@ TestCase {
         backend.installedApps=[]
     }
     AppCenter.DownloadQueue { id: extensionQueue; groupExtensions: true }
+    function test_extension_queue_versions_survive_a_new_scan(){
+        const reference="runtime/org.example.Shared/x86_64/stable"
+        const saved={installation:"user",flatpakRef:reference,name:"Shared",oldVersion:"1.0",newVersion:"2.0",downloadBytes:100}
+        backend.jobs=[{index:0,id:"org.example.App",action:"update",installation:"user",active:false,
+            extensionVersions:[saved],operations:[{ref:reference,commit:"new"}]}]
+        backend.updates={extensions:[Object.assign({},saved,{oldVersion:"99",newVersion:"100"})]}
+        compare(main.queueExtensions[0].oldVersion,"1.0")
+        compare(main.queueExtensions[0].newVersion,"2.0")
+        backend.updates={}
+        compare(main.queueExtensions[0].oldVersion,"1.0")
+        backend.jobs=[]
+    }
     function test_grouping_preserves_explicit_addon_installs() {
         extensionQueue.jobs=[
             {index:0,action:"update",active:true,flatpakRef:"runtime/org.example.Runtime/x86_64/stable"},

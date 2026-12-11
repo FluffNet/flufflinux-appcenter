@@ -470,7 +470,9 @@ TestCase {
             {tag:"refresh171", oldVersion:"1.7.1", newVersion:"1.7.1", text:"1.7.1 (Refresh)"},
             {tag:"new", oldVersion:"1.7.1", newVersion:"1.7.2", text:"1.7.1 → 1.7.2"},
             {tag:"revisions", oldVersion:"Revision abc123", newVersion:"Revision def456", text:"Revision abc123 → Revision def456"},
-            {tag:"missing", oldVersion:"", newVersion:"", text:" → "}]
+            {tag:"missing", oldVersion:"", newVersion:"", text:""},
+            {tag:"addition", oldVersion:"", newVersion:"49.2", text:"49.2"},
+            {tag:"old-only", oldVersion:"49.1", newVersion:"", text:"49.1"}]
     }
     function test_version_labels(data) {
         open()
@@ -480,7 +482,11 @@ TestCase {
         const label = findChild(list.itemAtIndex(0), "updateVersion")
         compare(label.Accessible.name, data.text)
         compare(label.textFormat, Text.RichText)
+        if(!data.oldVersion && !data.newVersion){compare(label.text,"");return}
         verify(label.text.indexOf('<font color=') >= 0)
+        if(!data.oldVersion || !data.newVersion){
+            verify(label.text.indexOf("→")<0);verify(label.text.indexOf("↓")<0);return
+        }
         if (data.oldVersion && data.oldVersion === data.newVersion) {
             compare(label.text.split('<font color=').length - 1, 1)
             verify(label.text.indexOf("→") < 0)

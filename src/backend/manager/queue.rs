@@ -24,6 +24,8 @@ fn display_job(job: &Value) -> Value {
                 "downloadBytes",
                 "receivedBytes",
                 "downloadProgress",
+                "installedCommit",
+                "action",
             ][..],
         ),
     ] {
@@ -105,6 +107,9 @@ impl Manager {
             "sourceReviewed",
             "addon",
             "extension",
+            "extensionVersions",
+            "oldVersion",
+            "newVersion",
             "oldCommit",
             "commit",
             "scanPlan",
@@ -265,6 +270,11 @@ impl Manager {
     // Do not rebuild/copy the growing queue for every selected update.
     pub(super) fn enqueue_request(&mut self, mut request: Value) -> bool {
         if request["action"] == "update" {
+            let known=request.get("extensionVersions").filter(|value| value.is_array())
+                .unwrap_or(&self.properties["updates"]["extensions"]);
+            if !rows(&request["plan"]).is_empty() {
+                request["extensionVersions"]=extensions::history(&request,rows(known));
+            }
             // The resolved plan can shrink after earlier jobs deploy shared
             // runtimes. Keep the original scan identity separate so Updates
             // can still attach the live job and distinguish later scans.
@@ -562,6 +572,8 @@ impl Manager {
                 if self.jobs[index]["action"] == "update" {
                     self.requests[index]["plan"] = message["operations"].clone();
                     patch["plan"] = message["operations"].clone();
+                    let known=self.jobs[index]["extensionVersions"].clone();
+                    patch["extensionVersions"]=extensions::history(&self.requests[index],rows(&known));
                     if !text(message, "targetRef").is_empty() {
                         self.requests[index]["targetRef"] = message["targetRef"].clone();
                         patch["targetRef"] = message["targetRef"].clone();
@@ -984,6 +996,21 @@ mod tests {
         assert_eq!(manager.requests[1]["plan"], json!([]));
     }
     #[test]
+    fn version_history_survives_rescan_and_finished_display_compaction() {
+        let mut manager=Manager::new(vec![]);
+        let reference="runtime/org.example.Shared/x86_64/stable";
+        manager.merge("updates",json!({"extensions":[{"installation":"user","flatpakRef":reference,"oldVersion":"1.0","newVersion":"2.0","commit":"new"}]}));
+        let mut input=request("org.example.App");input["action"]="update".into();
+        input["plan"]=json!([{"ref":reference,"commit":"new","downloadBytes":100,"action":"update"}]);
+        manager.enqueue_request(input);
+        manager.merge("updates",json!({"extensions":[]}));
+        let mut shown=display_job(&manager.jobs[0]);shown["active"]=false.into();
+        let finished=display_job(&shown);
+        assert_eq!(finished["extensionVersions"][0]["oldVersion"],"1.0");
+        assert_eq!(finished["extensionVersions"][0]["newVersion"],"2.0");
+        assert!(finished["extensionVersions"][0].get("plan").is_none());
+    }
+    #[test]
     fn completed_app_keeps_queued_runtime_rows_until_their_own_jobs_finish() {
         let mut manager = Manager::new(vec![]);
         let app = "app/a.b.App/x86_64/stable";
@@ -1102,7 +1129,7 @@ mod tests {
         assert_eq!(
             shown["operations"],
             json!([{"ref":"runtime/a.b.Runtime/x86_64/stable","commit":"def",
-            "downloadBytes":1000,"receivedBytes":500,"downloadProgress":0.5}])
+            "downloadBytes":1000,"receivedBytes":500,"downloadProgress":0.5,"action":"update"}])
         );
         assert_eq!(manager.jobs[0]["operations"], operations);
         assert_eq!(manager.requests[0]["plan"], plan);

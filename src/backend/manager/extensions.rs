@@ -46,6 +46,40 @@ pub(super) fn snapshot(items: &[Value]) -> Value {
     }
     result.into()
 }
+/// A small display snapshot travels with each job, independently of later scans.
+pub(super) fn history(request: &Value, known: &[Value]) -> Value {
+    let scope=text(request,"installation");
+    let mut seen=HashSet::new();
+    rows(&request["plan"]).iter().filter_map(|op| {
+        let reference=text(op,"ref");
+        if !reference.starts_with("runtime/") || !seen.insert(reference) { return None }
+        let own=is_extension(request) && text(request,"flatpakRef")==reference;
+        let source=if own { Some(request) } else {
+            known.iter().find(|row| text(row,"installation")==scope && text(row,"flatpakRef")==reference)
+        };
+        let mut row=json!({});
+        if let Some(source)=source {
+            for key in ["name","oldVersion","newVersion","oldCommit","refresh"] {
+                if let Some(value)=source.get(key) { row[key]=value.clone() }
+            }
+        }
+        let id=reference.split('/').nth(1).unwrap_or(reference);
+        row["key"]=identity(scope,reference).into();row["id"]=id.into();
+        if text(&row,"name").is_empty(){row["name"]=id.into()}
+        row["installation"]=scope.into();row["flatpakRef"]=reference.into();
+        row["operationAction"]=op["action"].clone();row["commit"]=op["commit"].clone();
+        row["downloadBytes"]=op["downloadBytes"].clone();
+        if text(&row,"oldVersion").is_empty() {
+            let old=if !text(op,"installedCommit").is_empty(){text(op,"installedCommit")}else{text(&row,"oldCommit")};
+            row["oldVersion"]=old.chars().take(12).collect::<String>().into();
+        }
+        if text(&row,"newVersion").is_empty() || source.is_some_and(|source| !text(source,"commit").is_empty() && source["commit"]!=op["commit"]) {
+            row["newVersion"]=text(op,"commit").chars().take(12).collect::<String>().into();
+        }
+        Some(row)
+    }).collect::<Vec<_>>().into()
+}
+
 pub(super) fn requests(items: &[Value]) -> Vec<Value> {
     let mut selected=items.to_vec();
     select(&mut selected);
@@ -99,6 +133,15 @@ pub(super) fn progress(jobs: &[Value]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn queue_history_keeps_scoped_versions_without_full_plans(){
+        let reference="runtime/org.example.Shared/x86_64/stable";
+        let request=json!({"installation":"user","flatpakRef":"app/org.example.App/x86_64/stable", "plan":[{"ref":reference,"commit":"new","action":"update","downloadBytes":100}]});
+        let known=vec![json!({"installation":"system","flatpakRef":reference,"oldVersion":"wrong","newVersion":"wrong"}),
+            json!({"installation":"user","flatpakRef":reference,"commit":"new","oldVersion":"1.0","newVersion":"2.0","plan":[{"large":"not retained"}]})];
+        let history=history(&request,&known);
+        assert_eq!(history[0]["oldVersion"],"1.0");assert_eq!(history[0]["newVersion"],"2.0");
+        assert_eq!(history[0]["downloadBytes"],100);assert!(history[0].get("plan").is_none());
+    }
     #[test] fn group_progress_excludes_apps_and_preserves_completed_count(){
         let jobs=vec![json!({"action":"update","flatpakRef":"app/org.example.App/x86_64/stable","queueBatch":2,"active":true}),
             json!({"action":"update","extension":true,"queueBatch":2,"active":false}),

@@ -25,13 +25,15 @@ ApplicationWindow {
         for(const row of extensionState.extensions || []) metadata[extensionKey(row)]=row
         for(const job of backendJobs) {
             if(job.action!=="update" || job.cancelled) continue
+            const saved={}
+            for(const row of job.extensionVersions || []) saved[extensionKey(row)]=row
             const operations=isExtension(job) ? [Object.assign({},job,{ref:job.flatpakRef})] : (job.operations || []).length ? job.operations : job.scanPlan || []
             for(const op of operations) {
                 if(!String(op.ref || "").startsWith("runtime/")) continue
                 const key=String(job.installation || "user")+":"+op.ref
-                const details=metadata[key] || ({id:op.ref.split("/")[1],name:op.ref.split("/")[1],flatpakRef:op.ref,installation:job.installation,
+                const details=saved[key] || (isExtension(job) && (job.oldVersion || job.newVersion) ? job : null) || metadata[key] || ({id:op.ref.split("/")[1],name:op.ref.split("/")[1],flatpakRef:op.ref,installation:job.installation,
                     oldVersion:op.installedCommit ? String(op.installedCommit).slice(0,12) : "",
-                    newVersion:op.commit ? String(op.commit).slice(0,12) : "",downloadBytes:op.downloadBytes || 0})
+                    newVersion:op.commit ? String(op.commit).slice(0,12) : "",operationAction:op.action || "",downloadBytes:op.downloadBytes || 0})
                 // Later retries supersede the failed job's display state.
                 indexed[key]=Object.assign({},details,{job:job})
             }

@@ -11,7 +11,10 @@ function markup(row, darkMode, surfaceColor, textColor, refreshLabel, vertical) 
     const oldVersion = escaped(row.oldVersion), newVersion = escaped(row.newVersion)
     const oldText = '<font color="' + red + '">' + oldVersion + '</font>'
     const newText = '<font color="' + green + '">' + newVersion + '</font>'
-    return oldVersion && oldVersion === newVersion
+    if (!oldVersion && !newVersion) return ""
+    if (!oldVersion) return newText + (row.refresh === true ? " (" + escaped(refreshLabel) + ")" : "")
+    if (!newVersion) return oldText
+    return oldVersion === newVersion
         ? newText + " (" + escaped(refreshLabel) + ")"
         : oldText + (vertical ? "<br/>↓<br/>" : " → ") + newText
 }
