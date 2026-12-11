@@ -504,6 +504,7 @@ Page {
             }
             PageStatusLabel {
                 objectName: "updatesEmpty"
+                font.pointSize: checkingBaseFont.pointSize * 1.25
                 anchors.centerIn: parent; width: parent.width; horizontalAlignment: Text.AlignHCenter
                 visible: page.rows.length === 0 && !page.checking && text.length > 0
                 text: window.networkOffline ? ""

@@ -910,6 +910,22 @@ TestCase {
         compare(findChild(page(), "updateDates").text,
             "Apps were last updated: 22/09/2026 11:00")
     }
+    function test_centered_status_text_is_larger_data() {
+        return [
+            {tag:"up-to-date",state:"ready",error:"",skipped:[]},
+            {tag:"unavailable-sources",state:"ready",error:"",skipped:[{name:"Unavailable source"}]},
+            {tag:"cancelled",state:"cancelled",error:"",skipped:[]},
+            {tag:"error",state:"error",error:"Fixture error",skipped:[]}]
+    }
+    function test_centered_status_text_is_larger(data) {
+        main.width=720;open()
+        backend.updates={state:data.state,items:[],error:data.error,skipped:data.skipped}
+        const label=findChild(page(),"updatesEmpty")
+        waitForPolish(page())
+        verify(label.visible)
+        fuzzyCompare(label.font.pointSize,baseFont.pointSize*1.25,0.01)
+        verify(label.contentWidth<=label.width+1)
+    }
     function test_empty_error_and_busy() {
         open(); backend.updates = {state:"ready", items:[], error:"Offline source"}
         verify(findChild(page(), "updatesEmpty").text.indexOf("up to date") < 0)
