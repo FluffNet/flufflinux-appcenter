@@ -14,7 +14,7 @@ mod shutdown_images;
 use serde_json::{json, Value};
 use std::{
     env,
-    ffi::CString,
+    ffi::{c_char, CString},
     fs,
     io::{self, BufRead, Write},
     path::PathBuf,
@@ -27,11 +27,11 @@ use std::{
 
 unsafe extern "C" {
     fn fluff_run_qml(
-        qml: *const i8,
-        icon: *const i8,
+        qml: *const c_char,
+        icon: *const c_char,
         count: i32,
-        inputs: *const *const i8,
-        desktop: *const i8,
+        inputs: *const *const c_char,
+        desktop: *const c_char,
     ) -> i32;
 }
 fn catalog() -> Vec<Value> {

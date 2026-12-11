@@ -5,17 +5,17 @@ use flufflinux_appcenter::{appstream, backend};
 compile_error!("App Center supports Fluff Linux/Arch Linux only.");
 
 use std::env;
-use std::ffi::CString;
+use std::ffi::{c_char, CString};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 unsafe extern "C" {
     fn fluff_run_qml(
-        qml_path: *const i8,
-        icon_path: *const i8,
+        qml_path: *const c_char,
+        icon_path: *const c_char,
         input_count: i32,
-        inputs: *const *const i8,
-        desktop_file: *const i8,
+        inputs: *const *const c_char,
+        desktop_file: *const c_char,
     ) -> i32;
 }
 
@@ -224,7 +224,7 @@ fn run() -> Result<i32, String> {
     if inputs.iter().map(|s| s.as_bytes().len() + 1).sum::<usize>() > 120 * 1024 {
         return Err("Command-line request is too large. Open fewer files at once.".into());
     }
-    let pointers: Vec<*const i8> = inputs.iter().map(|s| s.as_ptr()).collect();
+    let pointers: Vec<*const c_char> = inputs.iter().map(|s| s.as_ptr()).collect();
     Ok(unsafe {
         fluff_run_qml(
             qml_path.as_ptr(),
