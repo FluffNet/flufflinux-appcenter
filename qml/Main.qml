@@ -11,6 +11,8 @@ ApplicationWindow {
     // Overrides keep simulated fixtures separate from the native backend.
     property var extensionPreviewRows: null
     property var extensionPreviewCard: null
+    property var extensionProgressOverride: null
+    readonly property var extensionProgress: extensionProgressOverride || extensionState.extensionProgress || null
     readonly property var extensionState: !backend ? ({}) : backend.updateStatus !== undefined ? backend.updateStatus : backend.updates || ({})
     readonly property bool groupExtensions: extensionState.groupExtensions === true || backendJobs.some(job=>job.extension === true)
     function isExtension(row) { return String(row.flatpakRef || "").startsWith("runtime/") }
@@ -337,6 +339,7 @@ ApplicationWindow {
     }
     function uninstallApp(app) { if (backend) backend.uninstallApp(app) }
     function requestCancelJob(index) { cancelJobDialog.request(index) }
+    function requestCancelExtensions(batch) { cancelJobDialog.requestExtensions(batch) }
     Connections {
         target: window.backend
         ignoreUnknownSignals: true

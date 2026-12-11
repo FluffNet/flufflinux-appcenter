@@ -163,8 +163,13 @@ impl Manager {
                 continue;
             }
             let mut job = display_job(item);
-            job["queuePosition"] = if flag(item,"extension") { 0.into() } else { (*position).into() };
-            job["queueTotal"] = totals.get(&batch).copied().unwrap_or(0).into();
+            if extensions::job_is_extension(item) {
+                let (completed,total)=extensions::counts(&self.jobs,batch);
+                job["queuePosition"]=completed.into();job["queueTotal"]=total.into();
+            } else {
+                job["queuePosition"]=(*position).into();
+                job["queueTotal"]=totals.get(&batch).copied().unwrap_or(0).into();
+            }
             if !flag(&job, "addon") {
                 job["icon"] = self
                     .catalog_app(text(&job, "id"))
@@ -219,6 +224,10 @@ impl Manager {
                 let mut shown = display_job(job);
                 for key in ["queuePosition", "queueTotal"] {
                     shown[key] = self.properties["jobs"][row][key].clone();
+                }
+                if extensions::job_is_extension(&shown) {
+                    let (completed,total)=extensions::counts(&self.jobs,number(&shown,"queueBatch"));
+                    shown["queuePosition"]=completed.into();shown["queueTotal"]=total.into();
                 }
                 if !flag(&shown, "addon") {
                     shown["icon"] = if shown["id"] != self.properties["jobs"][row]["id"]
@@ -925,7 +934,7 @@ impl Manager {
                     && !flag(job, "cancelled")
                     && active_batches.contains(&number(job, "queueBatch"))
                 {
-                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"extension":flag(job,"extension"),"cancelled":flag(job,"cancelled")})
+                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"extension":flag(job,"extension"),"failed":flag(job,"failed"),"receivedBytes":job["receivedBytes"],"downloadTotalBytes":job["downloadTotalBytes"],"cancelled":flag(job,"cancelled")})
                 } else {
                     Value::Null
                 };

@@ -303,6 +303,10 @@ Page {
                     Layout.fillWidth: true
                     job: modelData.extensionGroup ? null : modelData
                 }
+                ExtensionProgress {
+                    Layout.fillWidth: true
+                    visible: !!modelData.extensionGroup && !!window.extensionProgress && window.extensionProgress.active
+                }
                 Label {
                     objectName: "downloadJobError"
                     Layout.fillWidth: true; visible: !!modelData.error

@@ -60,9 +60,68 @@ pub(super) fn requests(items: &[Value]) -> Vec<Value> {
     result
 }
 
+/// Only independently queued runtime jobs belong to this progress group.
+/// Dependencies inside application transactions remain on their owning cards.
+pub(super) fn job_is_extension(job: &Value) -> bool {
+    flag(job,"extension") || (job["action"]=="update" && is_extension(job))
+}
+pub(super) fn counts(jobs: &[Value], batch: u64) -> (u64,u64) {
+    let jobs: Vec<_>=jobs.iter().filter(|job| job_is_extension(job) && number(job,"queueBatch")==batch && !flag(job,"cancelled")).collect();
+    (jobs.iter().filter(|job| !flag(job,"active") && !flag(job,"failed")).count() as u64,jobs.len() as u64)
+}
+pub(super) fn progress(jobs: &[Value]) -> Value {
+    let extension = |job: &&Value| job_is_extension(job);
+    let Some(batch) = jobs.iter().filter(extension).map(|job| number(job,"queueBatch")).max() else { return Value::Null };
+    let jobs: Vec<_> = jobs.iter().filter(extension).filter(|job| number(job,"queueBatch")==batch && !flag(job,"cancelled")).collect();
+    if jobs.is_empty() { return Value::Null }
+    let completed=jobs.iter().filter(|job| !flag(job,"active") && !flag(job,"failed")).count();
+    let active=jobs.iter().filter(|job| flag(job,"active")).count();
+    let running=jobs.iter().find(|job| flag(job,"active") && !flag(job,"queued"));
+    let work_fraction=jobs.iter().map(|job| {
+        if !flag(job,"active") && !flag(job,"failed") { 1.0 }
+        else if flag(job,"queued") { 0.0 }
+        else { job["progress"].as_f64().unwrap_or(0.0).clamp(0.0,0.99) }
+    }).sum::<f64>()/jobs.len() as f64;
+    let received=jobs.iter().fold(0u64,|sum,job|sum.saturating_add(number(job,"receivedBytes")));
+    let total=jobs.iter().fold(0u64,|sum,job|sum.saturating_add(job.get("downloadTotalBytes").and_then(Value::as_u64).unwrap_or(number(job,"downloadBytes"))));
+    let fraction=if completed==jobs.len() { 1.0 } else if total>0 { (received as f64/total as f64).clamp(0.0,0.99) } else { work_fraction };
+    let started=jobs.iter().any(|job| !flag(job,"queued"));
+    let current=running.copied().unwrap_or(&Value::Null).clone();
+    json!({"queueBatch":batch,"completed":completed,"total":jobs.len(),"queueTotal":0,
+        "active":active>0,"queued":active>0 && !started,"started":started,"progress":fraction,
+        "progressPercent":(fraction*100.0).floor() as u64,
+        "operations":[{}],"phase":current["phase"],"progressIndeterminate":flag(&current,"progressIndeterminate"),
+        "hasDownload":total>0,"downloadComplete":active>0 && jobs.iter().filter(|job| flag(job,"active")).all(|job| flag(job,"downloadComplete")),
+        "downloadedSize":bytes(received),"downloadTotalSize":bytes(total.max(received)),
+        "downloadSpeed":current.get("downloadSpeed").cloned().unwrap_or_else(||progress::DownloadRate::display(0.0).into())})
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn group_progress_excludes_apps_and_preserves_completed_count(){
+        let jobs=vec![json!({"action":"update","flatpakRef":"app/org.example.App/x86_64/stable","queueBatch":2,"active":true}),
+            json!({"action":"update","extension":true,"queueBatch":2,"active":false}),
+            json!({"action":"update","extension":true,"queueBatch":2,"active":true,"queued":false,"progress":0.5,"receivedBytes":50,"downloadTotalBytes":100}),
+            json!({"action":"update","extension":true,"queueBatch":2,"active":true,"queued":true,"downloadBytes":100})];
+        let group=progress(&jobs);assert_eq!(group["completed"],1);assert_eq!(group["total"],3);
+        assert_eq!(group["progress"],0.25);assert_eq!(group["queueTotal"],0);assert!(flag(&group,"active"));
+        assert!(!flag(&group,"queued"));
+        let mut finished=jobs.clone();finished[2]["active"]=false.into();finished[3]["active"]=false.into();
+        assert_eq!(progress(&finished)["progress"],1.0);assert!(!flag(&progress(&finished),"active"));
+        finished[3]["failed"]=true.into();assert!(progress(&finished)["progress"].as_f64().unwrap()<1.0);
+    }
+    #[test] fn extension_cancel_is_scoped_to_the_confirmed_batch(){
+        let mut manager=Manager::new(vec![]);
+        manager.jobs=vec![json!({"index":0,"action":"update","flatpakRef":"app/org.example.App/x86_64/stable","queueBatch":1,"active":true}),
+            json!({"index":1,"action":"update","flatpakRef":"runtime/org.example.One/x86_64/stable","queueBatch":1,"active":true}),
+            json!({"index":2,"action":"update","flatpakRef":"runtime/org.example.Done/x86_64/stable","queueBatch":1,"active":false}),
+            json!({"index":3,"action":"update","flatpakRef":"runtime/org.example.Later/x86_64/stable","queueBatch":2,"active":true})];
+        manager.requests=manager.jobs.clone();
+        manager.dispatch("cancelExtensionUpdates",&json!([1]));
+        assert!(flag(&manager.jobs[0],"active"));assert!(!flag(&manager.jobs[1],"active"));
+        assert!(!flag(&manager.jobs[2],"cancelled"));assert!(flag(&manager.jobs[3],"active"));
+    }
     fn app(scope:&str,selected:bool)->Value { json!({"key":scope,"flatpakRef":"app/org.example.App/x86_64/stable","installation":scope,"selected":selected,
         "plan":[{"ref":"runtime/org.example.Shared/x86_64/stable","commit":"a","downloadBytes":100}]}) }
     fn ext(scope:&str,id:&str)->Value {json!({"key":format!("{scope}:{id}"),"flatpakRef":format!("runtime/org.example.{id}/x86_64/stable"),"installation":scope,"selected":true,"plan":[]})}

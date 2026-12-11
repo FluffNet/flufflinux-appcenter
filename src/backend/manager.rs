@@ -332,6 +332,10 @@ impl Manager {
     }
     fn finish_envelope(&mut self, result: Value) -> Value {
         self.flush_queue();
+        let extension_progress=extensions::progress(&self.jobs);
+        if !extension_progress.is_null() || self.properties["updates"].get("extensionProgress").is_some() {
+            self.merge("updates",json!({"extensionProgress":extension_progress}));
+        }
         let busy = self.busy();
         self.set("busy", busy.into());
         self.set(
@@ -458,6 +462,14 @@ impl Manager {
             "openSource" => self.open_source(arg(0).as_str().unwrap_or("")),
             "openInstalledApplication" => self.open_installed(arg(0).as_str().unwrap_or("")),
             "answerReview" => self.answer_review(arg(0).as_u64().unwrap_or(0), arg(1) == true),
+            "cancelExtensionUpdates" => {
+                if let Some(batch)=arg(0).as_u64() {
+                    let indices: Vec<_>=self.jobs.iter().enumerate().filter(|(_,job)| job["action"]=="update"
+                        && extensions::is_extension(job) && flag(job,"active") && number(job,"queueBatch")==batch)
+                        .map(|(index,_)| index).collect();
+                    for index in indices { self.cancel_job(index); }
+                }
+            }
             "cancelJob" => {
                 if let Some(index) = arg(0).as_u64() {
                     self.cancel_job(index as usize);

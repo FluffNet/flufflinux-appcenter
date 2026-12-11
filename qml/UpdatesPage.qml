@@ -466,6 +466,10 @@ Page {
                                 Layout.fillWidth: true
                                 job: updateRow.job
                             }
+                            ExtensionProgress {
+                                Layout.fillWidth: true
+                                visible: !!modelData.extensionGroup && !!window.extensionProgress && window.extensionProgress.active
+                            }
                             Item { visible: updateRow.queuedStatus; Layout.preferredHeight: queuedFooter.implicitHeight + 12 }
                         }
                     }
