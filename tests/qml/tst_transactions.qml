@@ -100,10 +100,24 @@ TestCase {
             {index:0,action:"update",active:true,flatpakRef:"runtime/org.example.Runtime/x86_64/stable"},
             {index:1,action:"update",active:true,flatpakRef:"app/org.example.App/x86_64/stable"},
             {index:2,action:"install",active:true,addon:true,flatpakRef:"runtime/org.example.App.Plugin/x86_64/stable"}]
-        compare(extensionQueue.activeCount,3)
+        compare(extensionQueue.allActiveCount,3)
+        compare(extensionQueue.activeCount,2)
         compare(extensionQueue.displayActiveCount,2)
         compare(extensionQueue.displayJobs.length,2)
         compare(extensionQueue.displayJobs[1].index,2)
+        extensionQueue.jobs=[]
+    }
+    function test_extensions_do_not_change_app_queue_progress(){
+        extensionQueue.jobs=[
+            {index:0,action:"update",active:false,queueBatch:2,flatpakRef:"app/org.example.App/x86_64/stable"},
+            {index:1,action:"update",active:true,queued:false,progress:0.25,queueBatch:2,flatpakRef:"runtime/org.example.Runtime/x86_64/stable"}]
+        compare(extensionQueue.activeCount,0)
+        compare(extensionQueue.allActiveCount,1)
+        compare(extensionQueue.runningCount,0)
+        compare(extensionQueue.batchJobs.length,1)
+        compare(extensionQueue.progress,1)
+        extensionQueue.completionSeen=false;extensionQueue.markViewed()
+        verify(!extensionQueue.completionSeen,"Extension work must not announce premature queue completion")
         extensionQueue.jobs=[]
     }
     function test_completed_dependency_has_clear_instead_of_open() {

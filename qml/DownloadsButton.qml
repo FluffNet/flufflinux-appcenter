@@ -13,7 +13,7 @@ ToolButton {
     spacing: 10
     leftPadding: 14; rightPadding: 14
     palette.buttonText: window.textColor
-    readonly property bool unreadResult: window.downloadQueue.activeCount === 0
+    readonly property bool unreadResult: window.downloadQueue.allActiveCount === 0
                                         && !window.downloadQueue.completionSeen
     visible: window.downloadQueue.buttonVisible
     contentItem: Row {
@@ -31,8 +31,9 @@ ToolButton {
         }
     }
     bottomPadding: 8
-    Accessible.name: window.downloadQueue.activeCount === 0
+    Accessible.name: window.downloadQueue.allActiveCount === 0
         ? (window.downloadQueue.hasError ? qsTr("Queue finished with errors") : qsTr("Queue complete"))
+        : window.downloadQueue.activeCount === 0 ? qsTranslate("AppCenter", "App Extensions")
         : window.downloadQueue.runningCount === 0 ? qsTr("Queue: %1 queued").arg(window.downloadQueue.displayActiveCount)
         : qsTr("Queue: %1 active, %2% complete")
         .arg(window.downloadQueue.displayActiveCount).arg(Math.round(window.downloadQueue.progress * 100))

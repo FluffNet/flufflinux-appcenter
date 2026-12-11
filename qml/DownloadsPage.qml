@@ -52,7 +52,7 @@ Page {
     Connections {
         target: window.downloadQueue
         function onMembershipChanged() { page.syncJobRows() }
-        function onActiveCountChanged() {
+        function onAllActiveCountChanged() {
             if (page.StackView.status === StackView.Active) window.downloadQueue.markViewed()
         }
     }

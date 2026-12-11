@@ -153,7 +153,7 @@ impl Manager {
         let mut positions = HashMap::new();
         let mut visible = vec![];
         for job in &self.jobs {
-            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") && !flag(job,"extension") {
+            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") && !extensions::job_is_extension(job) {
                 *totals.entry(number(job, "queueBatch")).or_insert(0u64) += 1;
             }
         }
@@ -163,7 +163,7 @@ impl Manager {
             }
             let batch = number(item, "queueBatch");
             let position = positions.entry(batch).or_insert(0u64);
-            if !flag(item,"extension") { *position += 1; }
+            if !extensions::job_is_extension(item) { *position += 1; }
             if flag(item, "hidden") {
                 continue;
             }
@@ -994,6 +994,20 @@ mod tests {
         manager.retry_job(0);
         assert_eq!(manager.jobs[1]["scanPlan"], identity);
         assert_eq!(manager.requests[1]["plan"], json!([]));
+    }
+    #[test]
+    fn app_queue_totals_exclude_runtime_updates_even_without_extension_flag() {
+        let mut manager=Manager::new(vec![]);
+        manager.jobs=vec![
+            json!({"index":0,"queueBatch":1,"action":"update","flatpakRef":"app/org.example.App/x86_64/stable","active":true}),
+            json!({"index":1,"queueBatch":1,"action":"update","flatpakRef":"runtime/org.example.Runtime/x86_64/stable","active":true}),
+            json!({"index":2,"queueBatch":1,"action":"install","addon":true,"flatpakRef":"runtime/org.example.Plugin/x86_64/stable","active":true})];
+        manager.publish_jobs();
+        assert_eq!(manager.properties["jobs"][0]["queuePosition"],1);
+        assert_eq!(manager.properties["jobs"][0]["queueTotal"],2);
+        assert_eq!(manager.properties["jobs"][2]["queuePosition"],2);
+        assert_eq!(manager.properties["jobs"][2]["queueTotal"],2);
+        assert_eq!(manager.properties["jobs"][1]["queueTotal"],1);
     }
     #[test]
     fn version_history_survives_rescan_and_finished_display_compaction() {

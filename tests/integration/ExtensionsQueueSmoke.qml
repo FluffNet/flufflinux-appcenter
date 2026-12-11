@@ -38,6 +38,8 @@ AppCenter.Main {
     if(!main.backendJobs.length)return
     main.check(main.downloadQueue.displayJobs.length===main.appCount,"extensions excluded from visible jobs")
     main.check(!!main.extensionProgress && main.extensionProgress.total===4,"extension denominator includes all four runtimes")
+    main.check(main.downloadQueue.batchJobs.every(job=>!main.isExtension(job)),"global progress excludes extension jobs")
+    main.check(main.downloadQueue.activeCount===main.backendJobs.filter(job=>job.active && !main.isExtension(job)).length,"global active count includes apps only")
     const view=probe.findChild(main,"downloadJobs")
     if(view) view.contentY=(main.ticks%10<5) ? 0 : Math.max(0,view.contentHeight-view.height)
     if(main.backendJobs.some(job=>job.failed)){main.check(false,JSON.stringify(main.backendJobs.filter(job=>job.failed)));Qt.exit(3);return}
