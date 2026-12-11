@@ -307,5 +307,15 @@
   "Working…": "جارٍ العمل…",
   "Deleting sandbox data and resetting permissions…": "جارٍ حذف بيانات بيئة العزل وإعادة ضبط الأذونات…",
   "The Flatpak worker stopped unexpectedly": "توقف عامل Flatpak بشكل غير متوقع",
-  "User": "المستخدم"
+  "User": "المستخدم",
+  "Cancel installing %1": "إلغاء تثبيت %1",
+  "Cancel updating %1": "إلغاء تحديث %1",
+  "Cancel removing %1": "إلغاء إزالة %1",
+  "Do you want to cancel the installation of %1?": "هل تريد إلغاء تثبيت %1؟",
+  "Do you want to cancel the update of %1?": "هل تريد إلغاء تحديث %1؟",
+  "Do you want to cancel the removal of %1?": "هل تريد إلغاء إزالة %1؟",
+  "Closing %1…": "جارٍ إغلاق %1…",
+  "Downloading… %1 received": "جارٍ التنزيل… تم استلام %1",
+  "App Extensions": "إضافات التطبيقات",
+  "View extensions list": "عرض قائمة الإضافات"
 }

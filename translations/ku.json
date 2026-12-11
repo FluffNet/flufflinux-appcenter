@@ -307,5 +307,15 @@
   "Working…": "Dixebite…",
   "Deleting sandbox data and resetting permissions…": "Daneyên hawîrdora veqetandî tên jêbirin û destûr tên vesazkirin…",
   "The Flatpak worker stopped unexpectedly": "Pêvajoya xebatkar a Flatpak bi awayekî nedihat hêvîkirin sekinî",
-  "User": "Bikarhêner"
+  "User": "Bikarhêner",
+  "Cancel installing %1": "Sazkirina %1 betal bike",
+  "Cancel updating %1": "Nûkirina %1 betal bike",
+  "Cancel removing %1": "Rakirina %1 betal bike",
+  "Do you want to cancel the installation of %1?": "Tu dixwazî sazkirina %1 betal bikî?",
+  "Do you want to cancel the update of %1?": "Tu dixwazî nûkirina %1 betal bikî?",
+  "Do you want to cancel the removal of %1?": "Tu dixwazî rakirina %1 betal bikî?",
+  "Closing %1…": "%1 tê girtin…",
+  "Downloading… %1 received": "Tê daxistin… %1 hat wergirtin",
+  "App Extensions": "Pêvekên sepanan",
+  "View extensions list": "Lîsteya pêvekan bibîne"
 }

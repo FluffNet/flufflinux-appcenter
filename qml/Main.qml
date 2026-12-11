@@ -5,6 +5,67 @@ import "ThemeColors.js" as ThemeColors
 
 ApplicationWindow {
     id: window
+    readonly property int appCardWidth: 280
+    property real appCardHeight: 264
+    property real installedCardHeight: 264
+    // Overrides keep simulated fixtures separate from the native backend.
+    property var extensionPreviewRows: null
+    property var extensionPreviewCard: null
+    readonly property var extensionState: !backend ? ({}) : backend.updateStatus !== undefined ? backend.updateStatus : backend.updates || ({})
+    readonly property bool groupExtensions: extensionState.groupExtensions === true || backendJobs.some(job=>job.extension === true)
+    function isExtension(row) { return String(row.flatpakRef || "").startsWith("runtime/") }
+    function extensionKey(row) { return String(row.installation || "user")+":"+String(row.flatpakRef || "") }
+    readonly property var updateExtensions: extensionPreviewRows !== null ? extensionPreviewRows
+        : (extensionState.extensions || []).filter(row=>row.selected && (updateItems.some(item=>item.key===row.key || (row.ownerKeys || []).indexOf(item.key)>=0) || backendJobs.some(job=>job.action==="update" && job.active)))
+    readonly property var queueExtensions: {
+        const indexed={}
+        const metadata={}
+        for(const row of extensionState.extensions || []) metadata[extensionKey(row)]=row
+        for(const job of backendJobs) {
+            if(job.action!=="update" || job.cancelled) continue
+            const operations=isExtension(job) ? [Object.assign({},job,{ref:job.flatpakRef})] : (job.operations || []).length ? job.operations : job.scanPlan || []
+            for(const op of operations) {
+                if(!String(op.ref || "").startsWith("runtime/")) continue
+                const key=String(job.installation || "user")+":"+op.ref
+                const details=metadata[key] || ({id:op.ref.split("/")[1],name:op.ref.split("/")[1],flatpakRef:op.ref,installation:job.installation,
+                    oldVersion:op.installedCommit ? String(op.installedCommit).slice(0,12) : "",
+                    newVersion:op.commit ? String(op.commit).slice(0,12) : "",downloadBytes:op.downloadBytes || 0})
+                // Later retries supersede the failed job's display state.
+                indexed[key]=Object.assign({},details,{job:job})
+            }
+        }
+        return extensionPreviewCard ? updateExtensions : Object.values(indexed)
+    }
+    function formatDownloadBytes(bytes) {
+        bytes=Math.max(0,Number(bytes) || 0)
+        const units=["B","KiB","MiB","GiB","TiB"]
+        let index=0
+        while(bytes>=1024 && index<units.length-1){bytes/=1024;index++}
+        return bytes.toLocaleString(Qt.locale(),'f',index ? 2 : 0)+" "+units[index]
+    }
+    function makeExtensionCard(rows) {
+        return rows.length ? ({key:"~app-extensions",id:"",name:qsTranslate("AppCenter","App Extensions"),extensionGroup:true,
+            runtime:true,selected:false,icon:"package-x-generic",active:false,operations:[],
+            downloadBytes:rows.reduce((sum,row)=>sum+Number(row.downloadBytes || 0),0),permissions:{state:"unchanged"}}) : null
+    }
+    readonly property var updateExtensionCard: extensionPreviewCard || makeExtensionCard(updateExtensions)
+    readonly property var queueExtensionCard: extensionPreviewCard || makeExtensionCard(queueExtensions)
+    function openExtensions(queueView) {
+        extensionDialog.queueView=queueView
+        extensionDialog.open()
+    }
+    function openExtensionPreview() { openExtensions(false) }
+    ExtensionsDialog {
+        id: extensionDialog
+        property bool queueView:false
+        rows: queueView ? window.queueExtensions : window.updateExtensions
+    }
+    function fitInstalledCardHeight(height) {
+        if (height > installedCardHeight) installedCardHeight = Math.ceil(height)
+    }
+    function fitAppCardHeight(height) {
+        if (height > appCardHeight) appCardHeight = Math.ceil(height)
+    }
     width: 1180; height: 760
     minimumWidth: 720; minimumHeight: 520
     // The native launcher restores geometry before showing the real window.
@@ -22,11 +83,11 @@ ApplicationWindow {
     color: backgroundColor
 
     readonly property bool darkMode: palette.window.hslLightness < 0.5
-    // KDE supplies separate selection and colored-text roles so bright
-    // accents remain readable in both light and dark color schemes.
-    readonly property color accentColor: palette.highlight
+    // Keep the brand accent fixed for controls. Colored explanatory text
+    // still follows a readable KDE text role in either color scheme.
+    readonly property color accentColor: "#820101"
     readonly property color accentTextColor: ThemeColors.readableText(palette.link, [backgroundColor, surfaceColor], textColor)
-    readonly property color accentForegroundColor: palette.highlightedText
+    readonly property color accentForegroundColor: "#ffffff"
     readonly property color textColor: palette.windowText
     readonly property color mutedTextColor: palette.placeholderText
     // Two opaque, theme-derived levels. No independent blue-gray/translucent
@@ -39,7 +100,23 @@ ApplicationWindow {
     // Keep hover visibly distinct from the raised button surface. This is a
     // background tint only; hovering must not look like keyboard focus.
     readonly property color hoverColor: Qt.tint(surfaceColor, Qt.rgba(textColor.r, textColor.g, textColor.b, 0.085))
+    readonly property color cardHoverColor: Qt.tint(surfaceColor, Qt.rgba(textColor.r, textColor.g, textColor.b, darkMode ? 0.035 : 0.025))
     readonly property int cornerRadius: 8
+    function normalizedId(value) {
+        const id=String(value || "")
+        if (!id.endsWith(".desktop")) return id
+        const candidate=id.slice(0,-8)
+        return candidate.length<=255 && /^[A-Za-z_][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+){2,}$/.test(candidate) ? candidate : id
+    }
+    function appId(app) {
+        if (!app) return ""
+        for (const reference of [app.installedRef,app.flatpakRef]) {
+            const parts=String(reference || "").split("/")
+            if (parts.length===4 && (parts[0]==="app" || parts[0]==="runtime")) return parts[1]
+        }
+        if (app.installedBranch) return String(app.id || "")
+        return normalizedId(app.id)
+    }
     property var desktopTheme: typeof fluffDesktopTheme !== "undefined" ? fluffDesktopTheme : null
     // KDE notifies both the theme adapter and Flatpak's desktop integration.
     // Use one revision source, otherwise every icon is decoded twice for the
@@ -53,16 +130,20 @@ ApplicationWindow {
     readonly property var catalogByAppId: {
         const indexed = {}
         for (const app of catalog) {
-            const key = "$" + String(app.id).replace(/\.desktop$/, "")
+            const key = "$" + window.appId(app)
             if (!indexed[key]) indexed[key] = app
         }
         return indexed
     }
-    function catalogApp(id) { return catalogByAppId["$" + String(id).replace(/\.desktop$/, "")] || null }
+    function catalogApp(id) { return catalogByAppId["$" + String(id)] || catalogByAppId["$" + window.normalizedId(id)] || null }
     function jobError(job) {
         if (!job || !job.error) return ""
         return job.error + (job.errorKind === "network"
             ? "\n" + qsTr("Please check your internet connection and try again.") : "")
+    }
+    function jobStatus(job) {
+        return !job ? "" : job.localizedStatus !== undefined ? job.localizedStatus
+            : qsTranslate("AppCenter",job.status || "")
     }
     property var selectedApp: null
     property var backend: typeof fluffBackend !== "undefined" ? fluffBackend : null
@@ -89,7 +170,7 @@ ApplicationWindow {
     readonly property var installedByAppId: {
         const grouped = {}
         for (const app of installedApps) {
-            const key = "$" + String(app.id).replace(/\.desktop$/, "")
+            const key = "$" + window.appId(app)
             if (!grouped[key]) grouped[key] = []
             grouped[key].push(app)
         }
@@ -150,7 +231,7 @@ ApplicationWindow {
         const grouped = {}
         for (const job of backendJobs) {
             if (job.cancelled === true) continue
-            const key = "$" + String(job.id).replace(/\.desktop$/, "")
+            const key = "$" + window.appId(job)
             if (!grouped[key]) grouped[key] = []
             grouped[key].push(job)
         }
@@ -159,6 +240,7 @@ ApplicationWindow {
     DownloadQueue {
         id: downloads
         objectName: "downloadQueue"
+        groupExtensions: window.groupExtensions || !!window.extensionPreviewCard
         jobs: window.backendJobs.filter(function(job) {
             return job.action !== "uninstall" && job.cancelled !== true
         })
@@ -166,14 +248,14 @@ ApplicationWindow {
     readonly property alias downloadQueue: downloads
     function findInstalled(app) {
         if (!app) return null
-        const id = String(app.id).replace(/\.desktop$/, "")
+        const id = window.appId(app)
         const matches = installedByAppId["$" + id] || []
         return matches.find(function(item) { return item.installation === app.installation
             && item.installedBranch === app.installedBranch }) || matches[0] || null
     }
     function jobForApp(app) {
         if (!app) return null
-        const id = String(app.id).replace(/\.desktop$/, "")
+        const id = window.appId(app)
         // App/Installed progress also includes removals, which never belong
         // in Downloads or its badge. Cancellations are never status history.
         const matches = jobsByAppId["$" + id] || []
@@ -254,6 +336,7 @@ ApplicationWindow {
         return clean
     }
     function uninstallApp(app) { if (backend) backend.uninstallApp(app) }
+    function requestCancelJob(index) { cancelJobDialog.request(index) }
     Connections {
         target: window.backend
         ignoreUnknownSignals: true
@@ -418,6 +501,7 @@ ApplicationWindow {
         }
     }
     TransactionReview { backend: window.backend }
+    CancelJobDialog { id: cancelJobDialog }
     Dialog {
         id: errorDialog
         objectName: "flatpakErrorDialog"

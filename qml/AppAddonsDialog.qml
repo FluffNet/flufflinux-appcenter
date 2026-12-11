@@ -132,7 +132,7 @@ Dialog {
                                         icon.source: card.modelData.installed && !(card.job && card.job.active) ? Qt.resolvedUrl("trash-red.svg") : ""
                                         icon.color: "transparent"
                                         onClicked: {
-                                            if (card.job && card.job.active) dialog.backend.cancelJob(card.job.index)
+                                            if (card.job && card.job.active) window.requestCancelJob(card.job.index)
                                             else dialog.backend.changeAddon(card.modelData.flatpakRef, !card.modelData.installed)
                                         }
                                     }
@@ -140,7 +140,7 @@ Dialog {
                                 Label {
                                     Layout.fillWidth: true
                                     visible: !!card.job && (card.job.active || card.job.failed)
-                                    text: !card.job ? "" : card.job.failed ? card.job.error : card.job.queued ? qsTr("Queued...") : qsTranslate("AppCenter", card.job.status || "")
+                                    text: !card.job ? "" : card.job.failed ? card.job.error : card.job.queued ? qsTr("Queued...") : window.jobStatus(card.job)
                                     color: card.job && card.job.failed ? window.accentTextColor : window.textColor
                                     wrapMode: Text.Wrap
                                 }

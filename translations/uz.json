@@ -307,5 +307,15 @@
   "Working…": "Ishlanmoqda…",
   "Deleting sandbox data and resetting permissions…": "Ajratilgan muhit ma’lumotlari o‘chirilmoqda va ruxsatlar tiklanmoqda…",
   "The Flatpak worker stopped unexpectedly": "Flatpak ishchi jarayoni kutilmaganda to‘xtadi",
-  "User": "Foydalanuvchi"
+  "User": "Foydalanuvchi",
+  "Cancel installing %1": "%1 o‘rnatilishini bekor qilish",
+  "Cancel updating %1": "%1 yangilanishini bekor qilish",
+  "Cancel removing %1": "%1 olib tashlanishini bekor qilish",
+  "Do you want to cancel the installation of %1?": "%1 o‘rnatilishini bekor qilmoqchimisiz?",
+  "Do you want to cancel the update of %1?": "%1 yangilanishini bekor qilmoqchimisiz?",
+  "Do you want to cancel the removal of %1?": "%1 olib tashlanishini bekor qilmoqchimisiz?",
+  "Closing %1…": "%1 yopilmoqda…",
+  "Downloading… %1 received": "Yuklab olinmoqda… %1 qabul qilindi",
+  "App Extensions": "Ilova kengaytmalari",
+  "View extensions list": "Kengaytmalar roʻyxatini koʻrish"
 }

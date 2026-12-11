@@ -307,5 +307,15 @@
   "Working…": "काम करता…",
   "Deleting sandbox data and resetting permissions…": "सँडबॉक्स डेटा पुसता आनी परवानग्यो परत मांडटा…",
   "The Flatpak worker stopped unexpectedly": "Flatpak कार्यप्रक्रिया अनपेक्षीतपणान थांबली",
-  "User": "वापरपी"
+  "User": "वापरपी",
+  "Cancel installing %1": "%1 ची स्थापना रद्द करात",
+  "Cancel updating %1": "%1 चे अद्ययावतीकरण रद्द करात",
+  "Cancel removing %1": "%1 काडून उडोवप रद्द करात",
+  "Do you want to cancel the installation of %1?": "तुमकां %1 ची स्थापना रद्द करपाची आसा?",
+  "Do you want to cancel the update of %1?": "तुमकां %1 चे अद्ययावतीकरण रद्द करपाचे आसा?",
+  "Do you want to cancel the removal of %1?": "तुमकां %1 काडून उडोवप रद्द करपाचे आसा?",
+  "Closing %1…": "%1 बंद करता…",
+  "Downloading… %1 received": "डावनलोड जाता… %1 मेळ्ळें",
+  "App Extensions": "अॅप विस्तार",
+  "View extensions list": "विस्तारांची वळेरी पळयात"
 }

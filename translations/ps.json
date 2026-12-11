@@ -307,5 +307,15 @@
   "Working…": "کار روان دی…",
   "Deleting sandbox data and resetting permissions…": "د خوندي چاپېریال معلومات ړنګېږي او اجازې بیا ټاکل کېږي…",
   "The Flatpak worker stopped unexpectedly": "د Flatpak کاري بهیر ناڅاپه ودرېد",
-  "User": "کارن"
+  "User": "کارن",
+  "Cancel installing %1": "د %1 لګول لغوه کول",
+  "Cancel updating %1": "د %1 اوسمهالول لغوه کول",
+  "Cancel removing %1": "د %1 لرې کول لغوه کول",
+  "Do you want to cancel the installation of %1?": "ایا غواړئ د %1 لګول لغوه کړئ؟",
+  "Do you want to cancel the update of %1?": "ایا غواړئ د %1 اوسمهالول لغوه کړئ؟",
+  "Do you want to cancel the removal of %1?": "ایا غواړئ د %1 لرې کول لغوه کړئ؟",
+  "Closing %1…": "%1 تړل کېږي…",
+  "Downloading… %1 received": "ښکته کېږي… %1 ترلاسه شول",
+  "App Extensions": "د کاریالونو غځونې",
+  "View extensions list": "د غځونو لړلیک وګورئ"
 }

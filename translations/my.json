@@ -307,5 +307,15 @@
   "Working…": "လုပ်ဆောင်နေသည်…",
   "Deleting sandbox data and resetting permissions…": "သီးခြားပတ်ဝန်းကျင်ဒေတာကို ဖျက်ပြီး ခွင့်ပြုချက်များ ပြန်သတ်မှတ်နေသည်…",
   "The Flatpak worker stopped unexpectedly": "Flatpak အလုပ်လုပ်ငန်းစဉ် မမျှော်လင့်ဘဲ ရပ်တန့်သွားသည်",
-  "User": "အသုံးပြုသူ"
+  "User": "အသုံးပြုသူ",
+  "Cancel installing %1": "%1 ထည့်သွင်းခြင်းကို ပယ်ဖျက်ရန်",
+  "Cancel updating %1": "%1 အပ်ဒိတ်လုပ်ခြင်းကို ပယ်ဖျက်ရန်",
+  "Cancel removing %1": "%1 ဖယ်ရှားခြင်းကို ပယ်ဖျက်ရန်",
+  "Do you want to cancel the installation of %1?": "%1 ထည့်သွင်းခြင်းကို ပယ်ဖျက်လိုပါသလား။",
+  "Do you want to cancel the update of %1?": "%1 အပ်ဒိတ်လုပ်ခြင်းကို ပယ်ဖျက်လိုပါသလား။",
+  "Do you want to cancel the removal of %1?": "%1 ဖယ်ရှားခြင်းကို ပယ်ဖျက်လိုပါသလား။",
+  "Closing %1…": "%1 ကို ပိတ်နေသည်…",
+  "Downloading… %1 received": "ဒေါင်းလုဒ်လုပ်နေသည်… %1 လက်ခံရရှိပြီး",
+  "App Extensions": "အက်ပ် တိုးချဲ့မှုများ",
+  "View extensions list": "တိုးချဲ့မှုစာရင်းကို ကြည့်ရန်"
 }

@@ -45,6 +45,12 @@ TestCase {
     } }
     function stack() { return findChild(main, "navigationStack") }
     function card() { return findChild(stack().currentItem, "downloadJobs").itemAtIndex(0) }
+    function confirmCancellation() {
+        const dialog=findChild(main,"cancelJobDialog")
+        tryCompare(dialog,"opened",true)
+        mouseClick(findChild(dialog,"confirmCancelJobButton"))
+        tryCompare(dialog,"visible",false)
+    }
     function visibleText(item) {
         if (!item.visible) return ""
         let result = item.text || ""
@@ -66,6 +72,36 @@ TestCase {
         backend.launched = null; backend.cancelledIndex = -1
         backend.clearCount = 0; main.catalog = []
         backend.clearedIndex = -1
+    }
+    function test_whole_card_hover() {
+        tryVerify(()=>card()!==null)
+        const item=card(), title=findChild(item,"downloadAppDetailsButton")
+        mouseMove(item,item.width-4,item.height-4)
+        tryCompare(item.background,"color",main.cardHoverColor)
+        mouseMove(title,title.width/2,title.height/2)
+        tryCompare(item.background,"color",main.cardHoverColor)
+        compare(title.background.color,Qt.rgba(0,0,0,0))
+        const cancel=findChild(item,"cancelDownloadButton")
+        mouseMove(cancel,cancel.width/2,cancel.height/2)
+        tryCompare(item.background,"color",main.cardHoverColor)
+        mouseMove(stack().currentItem,2,2)
+        tryCompare(item.background,"color",main.surfaceColor)
+    }
+    function test_wheel_over_populated_queue_cards() {
+        main.requestActivate();tryCompare(main,"active",true)
+        backend.jobs=Array.from({length:50},(_,i)=>Object.assign({},job,{index:i,queued:i>0,queuePosition:i+1,queueTotal:50}))
+        const view=findChild(stack().currentItem,"downloadJobs")
+        tryCompare(view,"count",50)
+        tryVerify(()=>view.itemAtIndex(0)!==null)
+        for(const targetName of ["body","downloadAppDetailsButton","cancelDownloadButton"]) {
+            view.positionViewAtBeginning();wait(100)
+            const card=view.itemAtIndex(0)
+            const target=targetName==="body" ? card : findChild(card,targetName)
+            mouseWheel(target,targetName==="body" ? target.width-6 : target.width/2,
+                       targetName==="body" ? target.height-6 : target.height/2,0,-120,Qt.NoButton)
+            tryVerify(()=>view.contentY>0,2000,"Wheel over "+targetName+" scrolls the populated Queue")
+            wait(400)
+        }
     }
     function test_scrollbar_has_separate_gutter_data() {
         const cases = []
@@ -128,7 +164,7 @@ TestCase {
             compare(card(), originalCard, "Progress must update the existing card, not replace it mid-click")
         }
         mouseRelease(button)
-        if (data.tag === "cancel") compare(backend.cancelledIndex, job.index)
+        if (data.tag === "cancel") { compare(backend.cancelledIndex,-1);confirmCancellation();compare(backend.cancelledIndex, job.index) }
         else {
             tryCompare(stack(), "busy", false)
             compare(stack().currentItem.app.id, app.id, "One press/release opens details despite progress updates")
@@ -226,6 +262,7 @@ TestCase {
         compare(rows.count, 1)
         compare(rows.itemAtIndex(0), otherCard)
         mouseClick(findChild(otherCard, "cancelDownloadButton"))
+        confirmCancellation()
         compare(backend.cancelledIndex, 8, "Removing history must not change a surviving job's cancellation ID")
     }
     function test_bulk_population_clear_and_repopulate() {
@@ -247,6 +284,7 @@ TestCase {
         compare(rows.count, 1)
         compare(rows.model.get(0).jobIndex, 2001)
         mouseClick(findChild(rows.itemAtIndex(0), "cancelDownloadButton"))
+        confirmCancellation()
         compare(backend.cancelledIndex, 2001)
     }
     function test_simple_progress_data() {
@@ -270,6 +308,7 @@ TestCase {
         verify(cancel.width >= 176 && cancel.height >= 56)
         verify(cancel.mapToItem(card(), cancel.width, 0).x <= card().width - 19)
         mouseClick(cancel)
+        confirmCancellation()
         compare(backend.cancelledIndex, 3)
         verify(!findChild(card(), "openDownloadButton").visible)
     }

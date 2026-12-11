@@ -307,5 +307,15 @@
   "Working…": "Wrthi'n gweithio…",
   "Deleting sandbox data and resetting permissions…": "Wrthi'n dileu data'r amgylchedd ynysig ac ailosod caniatadau…",
   "The Flatpak worker stopped unexpectedly": "Daeth proses weithredol Flatpak i ben yn annisgwyl",
-  "User": "Defnyddiwr"
+  "User": "Defnyddiwr",
+  "Cancel installing %1": "Canslo gosod %1",
+  "Cancel updating %1": "Canslo diweddaru %1",
+  "Cancel removing %1": "Canslo tynnu %1",
+  "Do you want to cancel the installation of %1?": "Ydych chi am ganslo gosod %1?",
+  "Do you want to cancel the update of %1?": "Ydych chi am ganslo diweddaru %1?",
+  "Do you want to cancel the removal of %1?": "Ydych chi am ganslo tynnu %1?",
+  "Closing %1…": "Yn cau %1…",
+  "Downloading… %1 received": "Yn lawrlwytho… derbyniwyd %1",
+  "App Extensions": "Estyniadau apiau",
+  "View extensions list": "Gweld rhestr estyniadau"
 }

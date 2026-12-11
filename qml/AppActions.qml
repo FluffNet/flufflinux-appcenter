@@ -13,7 +13,7 @@ ColumnLayout {
     readonly property bool pending: running && job.queued === true
     readonly property var sizeInfo: running && !removing && job.sizeInfo && job.sizeInfo.state === "ready"
                                    ? job.sizeInfo : window.backend && window.backend.installSizes
-                                   ? window.backend.installSizes[String(app.id).replace(/\.desktop$/, "")] || ({}) : ({})
+                                   ? window.backend.installSizes[window.appId(app)] || ({}) : ({})
     // Hide redundant displayed sizes, including differences lost to rounding.
     // Missing estimates are not equal sizes: keep their unavailable row.
     readonly property bool showDependencyTotal: !(sizeInfo.appSize && sizeInfo.totalSize
@@ -43,7 +43,7 @@ ColumnLayout {
         text: actions.awaitingRemovalConfirmation ? qsTr("Waiting for confirmation")
               : actions.pending ? qsTr("Pending…")
               : actions.running && actions.removing && !actions.job.failed ? qsTr("Uninstalling…")
-              : actions.job ? qsTranslate("AppCenter", actions.job.status || "") + (actions.job.error ? "\n" + window.jobError(actions.job) : "") : ""
+              : actions.job ? window.jobStatus(actions.job) + (actions.job.error ? "\n" + window.jobError(actions.job) : "") : ""
         textFormat: Text.PlainText; wrapMode: Text.Wrap
         font.bold: actions.pending
         color: actions.job && actions.job.failed ? window.accentTextColor : actions.pending ? window.textColor : window.mutedTextColor

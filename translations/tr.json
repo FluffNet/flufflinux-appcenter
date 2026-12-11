@@ -307,5 +307,15 @@
   "Working…": "Çalışıyor…",
   "Deleting sandbox data and resetting permissions…": "Korumalı alan verileri siliniyor ve izinler sıfırlanıyor…",
   "The Flatpak worker stopped unexpectedly": "Flatpak işçi süreci beklenmedik şekilde durdu",
-  "User": "Kullanıcı"
+  "User": "Kullanıcı",
+  "Cancel installing %1": "%1 kurulumunu iptal et",
+  "Cancel updating %1": "%1 güncellemesini iptal et",
+  "Cancel removing %1": "%1 kaldırılmasını iptal et",
+  "Do you want to cancel the installation of %1?": "%1 kurulumunu iptal etmek istiyor musunuz?",
+  "Do you want to cancel the update of %1?": "%1 güncellemesini iptal etmek istiyor musunuz?",
+  "Do you want to cancel the removal of %1?": "%1 kaldırılmasını iptal etmek istiyor musunuz?",
+  "Closing %1…": "%1 kapatılıyor…",
+  "Downloading… %1 received": "İndiriliyor… %1 alındı",
+  "App Extensions": "Uygulama Uzantıları",
+  "View extensions list": "Uzantı listesini görüntüle"
 }

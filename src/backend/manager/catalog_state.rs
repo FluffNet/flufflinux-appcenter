@@ -53,7 +53,7 @@ impl Manager {
         self.metadata = apps
             .iter()
             .enumerate()
-            .map(|(index, app)| (normalized_id(text(app, "id")).to_owned(), index))
+            .map(|(index, app)| (app_id(app).to_owned(), index))
             .collect();
         self.set("catalog", apps.into());
         self.publish_jobs();

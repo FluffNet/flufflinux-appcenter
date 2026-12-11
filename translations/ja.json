@@ -307,5 +307,15 @@
   "Working…": "処理中…",
   "Deleting sandbox data and resetting permissions…": "サンドボックスのデータを削除し、権限をリセット中…",
   "The Flatpak worker stopped unexpectedly": "Flatpak のワーカープロセスが予期せず停止しました",
-  "User": "ユーザー"
+  "User": "ユーザー",
+  "Cancel installing %1": "%1 のインストールをキャンセル",
+  "Cancel updating %1": "%1 の更新をキャンセル",
+  "Cancel removing %1": "%1 の削除をキャンセル",
+  "Do you want to cancel the installation of %1?": "%1 のインストールをキャンセルしますか？",
+  "Do you want to cancel the update of %1?": "%1 の更新をキャンセルしますか？",
+  "Do you want to cancel the removal of %1?": "%1 の削除をキャンセルしますか？",
+  "Closing %1…": "%1 を終了しています…",
+  "Downloading… %1 received": "ダウンロード中… %1 受信済み",
+  "App Extensions": "アプリの拡張機能",
+  "View extensions list": "拡張機能の一覧を表示"
 }

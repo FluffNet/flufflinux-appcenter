@@ -55,7 +55,7 @@ fn presentation(job: &Value) -> Value {
     let downloading =
         flag(job, "hasDownload") && !flag(job, "downloadComplete") && job["phase"] == "download";
     json!({"title":tr_format(verb(job,false), &[&numbered(job)]),"completionTitle":tr_format(verb(job,true), &[&numbered(job)]),
-        "message":if downloading{tr_format("%1 / %2 (%3)", &[text(job,"downloadedSize"),text(job,"downloadTotalSize"),text(job,"downloadSpeed")])}else{tr(text(job,"status"))},
+        "message":if downloading{tr_format("%1 / %2 (%3)", &[text(job,"downloadedSize"),text(job,"downloadTotalSize"),text(job,"downloadSpeed")])}else{crate::i18n::job_status(text(job,"status"))},
         "totalBytes":if indeterminate{0}else{number(job,"downloadTotalBytes")},"receivedBytes":if indeterminate{0}else{number(job,"receivedBytes")},"speed":if indeterminate{0}else{number(job,"downloadSpeedBytes")},
         "percent":if indeterminate{0}else{progress::percentage(job["progress"].as_f64().unwrap_or(0.0))},"indeterminate":indeterminate,"failed":flag(job,"failed"),"error":text(job,"error")})
 }

@@ -12,5 +12,15 @@
   "Total size with dependencies:": "Gesamtgrösse einschliesslich Abhängigkeiten:",
   "&Close": "Schliessen",
   "Access to hardware devices outside the sandbox.": "Zugriff auf Hardwaregeräte ausserhalb der Sandbox.",
-  "Locations available outside the app's private storage. Denied entries are exceptions to broader access.": "Verfügbare Orte ausserhalb des privaten Anwendungsspeichers. Verweigerte Einträge sind Ausnahmen von umfassenderen Zugriffsrechten."
+  "Locations available outside the app's private storage. Denied entries are exceptions to broader access.": "Verfügbare Orte ausserhalb des privaten Anwendungsspeichers. Verweigerte Einträge sind Ausnahmen von umfassenderen Zugriffsrechten.",
+  "Cancel installing %1": "Installation von %1 abbrechen",
+  "Cancel updating %1": "Aktualisierung von %1 abbrechen",
+  "Cancel removing %1": "Entfernen von %1 abbrechen",
+  "Do you want to cancel the installation of %1?": "Möchten Sie die Installation von %1 abbrechen?",
+  "Do you want to cancel the update of %1?": "Möchten Sie die Aktualisierung von %1 abbrechen?",
+  "Do you want to cancel the removal of %1?": "Möchten Sie das Entfernen von %1 abbrechen?",
+  "Closing %1…": "%1 wird geschlossen…",
+  "Downloading… %1 received": "Wird heruntergeladen… %1 empfangen",
+  "App Extensions": "Anwendungserweiterungen",
+  "View extensions list": "Erweiterungsliste anzeigen"
 }

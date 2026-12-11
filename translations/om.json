@@ -307,5 +307,15 @@
   "Working…": "Hojjechaa jira…",
   "Deleting sandbox data and resetting permissions…": "Deetaa naannoo adda baafamee haqaa fi hayyamoota deebisee qindeessaa jira…",
   "The Flatpak worker stopped unexpectedly": "Adeemsi hojii Flatpak osoo hin eegamin dhaabbate",
-  "User": "Fayyadamaa"
+  "User": "Fayyadamaa",
+  "Cancel installing %1": "%1 fe'uu haquu",
+  "Cancel updating %1": "%1 haaromsuu haquu",
+  "Cancel removing %1": "%1 balleessuu haquu",
+  "Do you want to cancel the installation of %1?": "%1 fe'uu haquu barbaaddaa?",
+  "Do you want to cancel the update of %1?": "%1 haaromsuu haquu barbaaddaa?",
+  "Do you want to cancel the removal of %1?": "%1 balleessuu haquu barbaaddaa?",
+  "Closing %1…": "%1 cufamaa jira…",
+  "Downloading… %1 received": "Buufamaa jira… %1 fudhatame",
+  "App Extensions": "Dabalatawwan appii",
+  "View extensions list": "Tarree dabalatawwanii ilaali"
 }

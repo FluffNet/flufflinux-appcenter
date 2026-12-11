@@ -307,5 +307,15 @@
   "Working…": "Обрада…",
   "Deleting sandbox data and resetting permissions…": "Брисање података изолованог окружења и враћање дозвола…",
   "The Flatpak worker stopped unexpectedly": "Радни процес Flatpak се неочекивано зауставио",
-  "User": "Корисник"
+  "User": "Корисник",
+  "Cancel installing %1": "Отказати инсталацију за %1",
+  "Cancel updating %1": "Отказати ажурирање за %1",
+  "Cancel removing %1": "Отказати уклањање за %1",
+  "Do you want to cancel the installation of %1?": "Желите ли да откажете инсталацију за %1?",
+  "Do you want to cancel the update of %1?": "Желите ли да откажете ажурирање за %1?",
+  "Do you want to cancel the removal of %1?": "Желите ли да откажете уклањање за %1?",
+  "Closing %1…": "Затварање %1…",
+  "Downloading… %1 received": "Преузимање… примљено %1",
+  "App Extensions": "Проширења апликација",
+  "View extensions list": "Прикажи списак проширења"
 }

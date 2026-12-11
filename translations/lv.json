@@ -307,5 +307,15 @@
   "Working…": "Strādā…",
   "Deleting sandbox data and resetting permissions…": "Dzēš smilškastes datus un atiestata atļaujas…",
   "The Flatpak worker stopped unexpectedly": "Flatpak darba process negaidīti apstājās",
-  "User": "Lietotājs"
+  "User": "Lietotājs",
+  "Cancel installing %1": "Atcelt %1 instalēšanu",
+  "Cancel updating %1": "Atcelt %1 atjaunināšanu",
+  "Cancel removing %1": "Atcelt %1 noņemšanu",
+  "Do you want to cancel the installation of %1?": "Vai vēlaties atcelt %1 instalēšanu?",
+  "Do you want to cancel the update of %1?": "Vai vēlaties atcelt %1 atjaunināšanu?",
+  "Do you want to cancel the removal of %1?": "Vai vēlaties atcelt %1 noņemšanu?",
+  "Closing %1…": "Aizver %1…",
+  "Downloading… %1 received": "Lejupielādē… saņemts %1",
+  "App Extensions": "Lietotņu paplašinājumi",
+  "View extensions list": "Skatīt paplašinājumu sarakstu"
 }

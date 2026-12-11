@@ -72,6 +72,7 @@ public:
     Q_INVOKABLE void changeAddon(QString reference, bool install) { dispatch("changeAddon", {reference, install}); }
     Q_INVOKABLE void checkForUpdates() { dispatch("checkForUpdates", {}); }
     Q_INVOKABLE void cancelUpdateCheck() { dispatch("cancelUpdateCheck", {}); }
+    Q_INVOKABLE void discardUpdateCheck() { dispatch("discardUpdateCheck", {}); }
     Q_INVOKABLE void selectUpdate(QString key, bool selected) { dispatch("selectUpdate", {key, selected}); }
     Q_INVOKABLE void selectAllUpdates(bool selected) { dispatch("selectAllUpdates", {selected}); }
     Q_INVOKABLE void installSelectedUpdates() { dispatch("installSelectedUpdates", {}); }
@@ -87,6 +88,7 @@ public:
     Q_INVOKABLE void cancelAll() { dispatch("cancelAll", {}); }
     Q_INVOKABLE void clearDownloadHistory() { dispatch("clearDownloadHistory", {}); }
     Q_INVOKABLE void clearFailedJob(int index) { dispatch("clearFailedJob", {index}); }
+    Q_INVOKABLE void clearFinishedJob(int index) { dispatch("clearFinishedJob", {index}); }
     Q_INVOKABLE void refreshInstalled() { dispatch("refreshInstalled", {}); }
     Q_INVOKABLE void launchApp(QVariantMap app) { dispatch("launchApp", {app}); }
     Q_INVOKABLE void refreshSources(bool refreshCatalogs = false) { dispatch("refreshSources", {refreshCatalogs}); }

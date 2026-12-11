@@ -307,5 +307,15 @@
   "Working…": "Dirbama…",
   "Deleting sandbox data and resetting permissions…": "Trinami izoliuotos aplinkos duomenys ir atkuriami leidimai…",
   "The Flatpak worker stopped unexpectedly": "Flatpak darbo procesas netikėtai sustojo",
-  "User": "Naudotojas"
+  "User": "Naudotojas",
+  "Cancel installing %1": "Atšaukti %1 diegimą",
+  "Cancel updating %1": "Atšaukti %1 atnaujinimą",
+  "Cancel removing %1": "Atšaukti %1 šalinimą",
+  "Do you want to cancel the installation of %1?": "Ar norite atšaukti %1 diegimą?",
+  "Do you want to cancel the update of %1?": "Ar norite atšaukti %1 atnaujinimą?",
+  "Do you want to cancel the removal of %1?": "Ar norite atšaukti %1 šalinimą?",
+  "Closing %1…": "Užveriama %1…",
+  "Downloading… %1 received": "Atsiunčiama… gauta %1",
+  "App Extensions": "Programų plėtiniai",
+  "View extensions list": "Rodyti plėtinių sąrašą"
 }

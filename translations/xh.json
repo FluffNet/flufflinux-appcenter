@@ -307,5 +307,15 @@
   "Working…": "Iyasebenza…",
   "Deleting sandbox data and resetting permissions…": "Kucinywa idatha yendawo evalelweyo kuze kusetwe kwakhona iimvume…",
   "The Flatpak worker stopped unexpectedly": "Inkqubo yomsebenzi yeFlatpak iyeke ngokungalindelekanga",
-  "User": "Umsebenzisi"
+  "User": "Umsebenzisi",
+  "Cancel installing %1": "Urhoxise ukufakwa kwe-%1",
+  "Cancel updating %1": "Urhoxise uhlaziyo lwe-%1",
+  "Cancel removing %1": "Urhoxise ukususwa kwe-%1",
+  "Do you want to cancel the installation of %1?": "Uyafuna ukurhoxisa ukufakwa kwe-%1?",
+  "Do you want to cancel the update of %1?": "Uyafuna ukurhoxisa uhlaziyo lwe-%1?",
+  "Do you want to cancel the removal of %1?": "Uyafuna ukurhoxisa ukususwa kwe-%1?",
+  "Closing %1…": "Kuvalwa i-%1…",
+  "Downloading… %1 received": "Kuyakhutshelwa… kwamkelwe i-%1",
+  "App Extensions": "Izandiso zee-app",
+  "View extensions list": "Jonga uluhlu lwezandiso"
 }

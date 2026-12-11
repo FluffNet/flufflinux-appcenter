@@ -307,5 +307,15 @@
   "Working…": "کام جاری ہے…",
   "Deleting sandbox data and resetting permissions…": "سینڈ باکس کا ڈیٹا حذف اور اجازتیں بحال کی جا رہی ہیں…",
   "The Flatpak worker stopped unexpectedly": "Flatpak کا عمل غیر متوقع طور پر رک گیا",
-  "User": "صارف"
+  "User": "صارف",
+  "Cancel installing %1": "%1 کی تنصیب منسوخ کریں",
+  "Cancel updating %1": "%1 کی تازہ کاری منسوخ کریں",
+  "Cancel removing %1": "%1 کو ہٹانا منسوخ کریں",
+  "Do you want to cancel the installation of %1?": "کیا آپ %1 کی تنصیب منسوخ کرنا چاہتے ہیں؟",
+  "Do you want to cancel the update of %1?": "کیا آپ %1 کی تازہ کاری منسوخ کرنا چاہتے ہیں؟",
+  "Do you want to cancel the removal of %1?": "کیا آپ %1 کو ہٹانا منسوخ کرنا چاہتے ہیں؟",
+  "Closing %1…": "%1 بند ہو رہا ہے…",
+  "Downloading… %1 received": "ڈاؤن لوڈ ہو رہا ہے… %1 موصول ہوئے",
+  "App Extensions": "ایپ کی توسیعات",
+  "View extensions list": "توسیعات کی فہرست دیکھیں"
 }

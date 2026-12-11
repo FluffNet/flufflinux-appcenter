@@ -307,5 +307,15 @@
   "Working…": "Przetwarzanie…",
   "Deleting sandbox data and resetting permissions…": "Usuwanie danych piaskownicy i przywracanie uprawnień…",
   "The Flatpak worker stopped unexpectedly": "Proces roboczy Flatpak nieoczekiwanie się zatrzymał",
-  "User": "Użytkownik"
+  "User": "Użytkownik",
+  "Cancel installing %1": "Anulować instalację %1",
+  "Cancel updating %1": "Anulować aktualizację %1",
+  "Cancel removing %1": "Anulować usuwanie %1",
+  "Do you want to cancel the installation of %1?": "Czy chcesz anulować instalację %1?",
+  "Do you want to cancel the update of %1?": "Czy chcesz anulować aktualizację %1?",
+  "Do you want to cancel the removal of %1?": "Czy chcesz anulować usuwanie %1?",
+  "Closing %1…": "Zamykanie %1…",
+  "Downloading… %1 received": "Pobieranie… odebrano %1",
+  "App Extensions": "Rozszerzenia aplikacji",
+  "View extensions list": "Wyświetl listę rozszerzeń"
 }

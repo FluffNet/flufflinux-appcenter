@@ -83,7 +83,11 @@ TestCase {
         verify(!button.downloadArrow)
         compare(button.icon.source.toString(), "")
         compare(button.icon.name, "dialog-cancel")
-        compare(button.text, "Cancel"); mouseClick(button); compare(backend.action.cancel, 3)
+        compare(button.text, "Cancel"); mouseClick(button)
+        const cancelDialog=findChild(main,"cancelJobDialog")
+        tryCompare(cancelDialog,"opened",true)
+        mouseClick(findChild(cancelDialog,"confirmCancelJobButton"))
+        compare(backend.action.cancel, 3)
     }
     function test_uninstalled_parent_cannot_change_addons_data() {
         return [{tag:"dark", background:"#202326", foreground:"#ffffff"},

@@ -6,6 +6,54 @@ TestCase {
     name: "Installed"
     when: main.visible
     AppCenter.Main { id: main; visible: true }
+    function test_all_metadata_fits_data() {
+        return [{tag:"narrow-ltr",width:720,rtl:false},{tag:"narrow-rtl",width:720,rtl:true},
+                {tag:"wide-ltr",width:1180,rtl:false},{tag:"wide-rtl",width:1180,rtl:true}]
+    }
+    function test_all_metadata_fits(data) {
+        main.width=data.width
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        try {
+            main.showCatalog()
+            const stack=findChild(main,"navigationStack")
+            tryCompare(stack,"busy",false)
+            main.selectedCategory="Installed"
+            main.installedApps=[{id:"org.mozilla.firefox",name:"Firefox",developer:"Mozilla",icon:"",installation:"system",
+                installedVersion:"162.0.123456789012345678901234567890",installedSize:"335.76 MiB",
+                installedOrigin:"flathub-source-with-a-long-repository-name",installedDate:"28 November 2026 19:07",updatedDate:"09 December 2026 11:20"}]
+            const view=findChild(stack.currentItem,"installedList")
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+            const card=view.itemAtIndex(0)
+            tryVerify(()=>card.height>=card.cardContentHeight)
+            waitForPolish(card);wait(30)
+            for(const name of ["installedVersionValue","installedSourceValue","installedDateCaption","installedDateValue","installedUpdatedDateCaption","installedUpdatedDateValue","uninstallButton"]) {
+                const field=findChild(card,name),point=field.mapToItem(card,0,0)
+                verify(field.visible,name+" is visible")
+                verify(point.x>=0 && point.x+field.width<=card.width+1,name+" fits horizontally")
+                verify(point.y>=0 && point.y+field.height<=card.height+1,name+" fits vertically")
+                if(field.contentWidth!==undefined) verify(field.contentWidth<=field.width+1,name+" wraps within its width")
+            }
+        } finally {
+            main.installedApps=[];main.selectedCategory="All Apps"
+            main.contentItem.LayoutMirroring.enabled=false
+        }
+    }
+    function test_missing_dates_keep_matching_card_heights() {
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.width=1180;main.selectedCategory="Installed"
+        const base={name:"App",developer:"Author",icon:"",installation:"user",installedVersion:"1.0",installedSize:"125 MiB",installedOrigin:"flathub"}
+        main.installedApps=[Object.assign({},base,{id:"org.example.WithDates",name:"A",installedDate:"28/11/2026 19:07",updatedDate:"09/12/2026 11:20"}),Object.assign({},base,{id:"org.example.NoDates",name:"B"})]
+        const view=findChild(stack.currentItem,"installedList")
+        tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(1))
+        const a=view.itemAtIndex(0),b=view.itemAtIndex(1)
+        tryVerify(()=>a.height>=a.cardContentHeight)
+        compare(a.height,b.height)
+        verify(!findChild(b,"installedDateValue").visible)
+        verify(!findChild(b,"installedUpdatedDateValue").visible)
+        main.installedApps=[];main.selectedCategory="All Apps"
+    }
     function test_detailed_list_error_is_plain_and_fits_narrow_page() {
         const previousWidth = main.width, previousHeight = main.height
         try {
@@ -49,7 +97,7 @@ TestCase {
             waitForPolish(row)
             compare(row.topPadding, 12); compare(row.bottomPadding, 12)
             compare(row.leftPadding, 16); compare(row.rightPadding, 16)
-            compare(row.height, Math.max(108, row.contentItem.implicitHeight + 24))
+            tryCompare(row, "height", Math.max(108, row.contentItem.implicitHeight + 24))
             const last = findChild(row, "installedUpdatedDateValue")
             verify(last.visible)
             verify(last.mapToItem(row, 0, last.height).y <= row.height - row.bottomPadding + 1)

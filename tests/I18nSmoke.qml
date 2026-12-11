@@ -39,7 +39,7 @@ I18nCapture {
             check(label.contentHeight <= label.height + 1, "text fits vertically: " + name + " / " + language)
         }
         if (scene.name === "updates") {
-            for (const name of ["appUpdatesTitle", "checkForUpdatesButton", "selectAllUpdates", "installUpdatesButton", "updatesDownloadSummary"]) {
+            for (const name of ["appUpdatesTitle", "updateActionButton", "selectAllUpdates", "updateActionButton", "updatesDownloadSummary"]) {
                 const item = findPage(name)
                 if (!item || !item.visible) continue
                 const bounds = item.mapToItem(contentItem, 0, 0)

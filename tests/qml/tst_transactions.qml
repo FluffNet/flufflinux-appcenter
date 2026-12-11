@@ -29,8 +29,124 @@ TestCase {
         function answerReview(token, accept) { acceptedToken = accept ? token : -token; review = ({}) }
         function cancelJob(index) { requested = "cancel:" + index }
         function retryJob(index) { requested = "retry:" + index }
+        function clearFinishedJob(index) { requested = "clear:" + index }
     }
     AppCenter.Main { id: main; backend: backend; visible: true }
+    function test_compact_installed_metadata_keeps_source_and_timestamps_whole_data() {
+        return [{tag:"english",rtl:false,german:false,fontSize:12},
+            {tag:"english-last-update-only",rtl:false,german:false,fontSize:16,onlyUpdated:true},
+            {tag:"german",rtl:false,german:true,fontSize:16},
+            {tag:"rtl",rtl:true,german:false,fontSize:16},
+            {tag:"albanian-date",rtl:false,german:false,fontSize:16,date:"28.10.26 12:59\u202fe paradites"},
+            {tag:"japanese-date",rtl:false,german:false,fontSize:16,date:"2026/01/28 11:59"},
+            {tag:"wrapped-system",rtl:false,german:false,fontSize:26,wrapped:true,date:"28.10.26 12:59 e paradites"},
+            {tag:"wrapped-user-rtl",rtl:true,german:false,fontSize:26,wrapped:true,user:true,date:"28.10.26 12:59 e paradites"}]
+    }
+    function test_compact_installed_metadata_keeps_source_and_timestamps_whole(data) {
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        const app={id:"org.example.Sober",name:"Sober",developer:"VinegarHQ & Sober contributors",icon:"",installation:"system",
+            installedRef:"app/org.example.Sober/x86_64/stable",installedBranch:"stable",installedVersion:"1.8.0",installedSize:"16.93 MiB",
+            installedOrigin:data.wrapped ? "communityrepo" : "flathub",installedDate:data.onlyUpdated ? "" : (data.date || "05/12/2026 23:53"),updatedDate:data.date || "05/12/2026 23:53"}
+        if(data.user) app.installation="user"
+        backend.jobs=[];backend.installedApps=[app,Object.assign({},app,{id:"org.example.WithoutDates",name:"Without recorded dates",
+            installedRef:"app/org.example.WithoutDates/x86_64/stable",installedDate:"",updatedDate:""})]
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.selectedCategory="Installed"
+        const view=findChild(stack.currentItem,"installedList")
+        tryVerify(()=>view.itemAtIndex(0)!==null)
+        const card=view.itemAtIndex(0)
+        card.font.pixelSize=data.fontSize
+        if(data.german) {
+            findChild(card,"installedVersionCaption").text="Version:"
+            findChild(card,"installedSizeCaption").text="Größe:"
+            findChild(card,"installedSourceCaption").text="Quelle:"
+            findChild(card,"installedDateCaption").text="Installiert am:"
+            findChild(card,"installedUpdatedDateCaption").text="Zuletzt aktualisiert:"
+        }
+        waitForPolish(card);wait(40)
+        for(const name of ["installedSourceValue","installedDateValue","installedUpdatedDateValue"]) {
+            const label=findChild(card,name)
+            if(!label.visible) { verify(data.onlyUpdated && name==="installedDateValue");continue }
+            compare(label.lineCount,data.wrapped ? 2 : 1,name+" must break only between complete parts")
+            if(data.wrapped) verify(label.text.indexOf("\n")>0)
+            verify(label.contentWidth<=label.width+1,name+" must not overflow")
+        }
+        verify(card.cardContentHeight<=card.height+1)
+        compare(card.width,main.appCardWidth)
+        tryVerify(()=>view.itemAtIndex(1)!==null)
+        compare(view.itemAtIndex(1).height,card.height,"Missing dates must not change the card height")
+        if(data.german) verify(findChild(card,"installedMetadataGrid").stacked)
+        main.contentItem.LayoutMirroring.enabled=false
+        backend.installedApps=[]
+    }
+    AppCenter.DownloadQueue { id: extensionQueue; groupExtensions: true }
+    function test_grouping_preserves_explicit_addon_installs() {
+        extensionQueue.jobs=[
+            {index:0,action:"update",active:true,flatpakRef:"runtime/org.example.Runtime/x86_64/stable"},
+            {index:1,action:"update",active:true,flatpakRef:"app/org.example.App/x86_64/stable"},
+            {index:2,action:"install",active:true,addon:true,flatpakRef:"runtime/org.example.App.Plugin/x86_64/stable"}]
+        compare(extensionQueue.activeCount,3)
+        compare(extensionQueue.displayActiveCount,2)
+        compare(extensionQueue.displayJobs.length,2)
+        compare(extensionQueue.displayJobs[1].index,2)
+        extensionQueue.jobs=[]
+    }
+    function test_completed_dependency_has_clear_instead_of_open() {
+        backend.jobs=[{index:12,id:"org.gnome.Platform",name:"GNOME Platform",flatpakRef:"runtime/org.gnome.Platform/x86_64/49",action:"update",active:false,failed:false,operations:[]}]
+        backend.installedApps=[]
+        main.showDownloads()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        const clear=findChild(stack.currentItem,"clearCompletedDownloadButton")
+        verify(clear.visible)
+        compare(clear.icon.name,"edit-clear-history")
+        const view=findChild(stack.currentItem,"downloadJobs")
+        const card=view.itemAtIndex(0)
+        compare(card.width,main.appCardWidth)
+        compare(card.height,main.appCardHeight)
+        fuzzyCompare(clear.mapToItem(card,clear.width/2,0).x,card.width/2,1)
+        verify(!findChild(stack.currentItem,"openDownloadButton").visible)
+        mouseClick(clear);compare(backend.requested,"clear:12")
+        backend.jobs=[];main.showCatalog();tryCompare(stack,"busy",false)
+    }
+    function test_telegram_keeps_canonical_identity_for_sizes_and_jobs() {
+        const app={id:"org.telegram.desktop",name:"Telegram",developer:"Telegram FZ-LLC",icon:"",description:"",summary:"",screenshots:[],
+            category:"Internet",license:"",homepage:"",flatpakRef:"app/org.telegram.desktop/x86_64/stable",remote:"flathub"}
+        backend.jobs=[];backend.installedApps=[]
+        main.catalog=[app]
+        compare(main.normalizedId(app.id),app.id)
+        compare(main.normalizedId("org.telegram.desktop.desktop"),app.id)
+        compare(main.normalizedId("org.mozilla.firefox.desktop"),"org.mozilla.firefox")
+        compare(main.appId({id:"org.example.App.desktop",flatpakRef:"app/org.example.App.desktop/x86_64/stable"}),"org.example.App.desktop")
+        compare(main.appId({id:"org.example.App.desktop",installedBranch:"stable"}),"org.example.App.desktop")
+        compare(main.catalogApp(app.id),app)
+        backend.installSizes={[app.id]:{state:"ready",appSize:"120.07 MiB",totalSize:"1.20 GiB"}}
+        main.openApp(app)
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        compare(findChild(stack.currentItem,"appDownloadSize").text,"120.07 MiB")
+        backend.jobs=[{id:app.id,name:app.name,index:44,action:"install",active:true,queued:false,operations:[]}]
+        compare(main.jobForApp(app).index,44)
+        verify(findChild(stack.currentItem,"cancelAppButton").visible)
+        const base=Object.assign({},app,{id:"org.example.App",flatpakRef:"app/org.example.App/x86_64/stable"})
+        const desktop=Object.assign({},app,{id:"org.example.App.desktop",flatpakRef:"app/org.example.App.desktop/x86_64/stable"})
+        main.catalog=[base,desktop]
+        backend.installedApps=[Object.assign({},base,{installation:"user",installedBranch:"stable",installedRef:base.flatpakRef})]
+        compare(main.findInstalled(desktop),null,"A distinct canonical .desktop app must not match its shorter neighbor")
+        backend.installedApps=backend.installedApps.concat([Object.assign({},desktop,{installation:"user",installedBranch:"stable",installedRef:desktop.flatpakRef})])
+        compare(main.findInstalled(desktop).id,desktop.id)
+        backend.installedApps=[]
+        backend.jobs=[];backend.installSizes={};main.catalog=[]
+        main.showCatalog();tryCompare(stack,"busy",false)
+    }
+    function confirmCancellation() {
+        const dialog=findChild(main,"cancelJobDialog")
+        tryCompare(dialog,"opened",true)
+        mouseClick(findChild(dialog,"confirmCancelJobButton"))
+        tryCompare(dialog,"visible",false)
+    }
     function initTestCase() {
         main.requestActivate()
         waitForRendering(main.contentItem)
@@ -194,6 +310,7 @@ TestCase {
         verify(cancel.width >= 176 && cancel.height >= 56, "Cancel must be touch-friendly")
         if (data.width === 720) captureTouchLayout(page, "narrow-progress")
         mouseClick(cancel)
+        confirmCancellation()
         compare(backend.requested, "cancel:0")
         backend.jobs = []
         main.showCatalog(); tryCompare(stack, "busy", false)
@@ -598,6 +715,7 @@ TestCase {
         tryCompare(stack, "busy", false)
         const page = stack.currentItem
         mouseClick(findChild(page, "cancelAppButton"))
+        confirmCancellation()
         compare(backend.requested, "cancel:5")
         // The backend removes a completed cancellation from its public list.
         backend.jobs = []
@@ -698,6 +816,7 @@ TestCase {
         verify(findChild(page, "downloadJobStatus").visible)
         compare(findChild(page, "downloadJobStatus").text, "Pending…")
         mouseClick(findChild(page, "cancelDownloadButton"))
+        confirmCancellation()
         compare(backend.requested, "cancel:3")
         backend.jobs = [started]
         verify(findChild(page, "overallInstallProgress").visible)

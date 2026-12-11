@@ -307,5 +307,15 @@
   "Working…": "Ag obair…",
   "Deleting sandbox data and resetting permissions…": "A' sguabadh às dàta na h-àrainneachd iomallaich is ag ath-shuidheachadh nan ceadan…",
   "The Flatpak worker stopped unexpectedly": "Stad pròiseas-obrach Flatpak gun dùil",
-  "User": "Cleachdaiche"
+  "User": "Cleachdaiche",
+  "Cancel installing %1": "Sguir de stàladh %1",
+  "Cancel updating %1": "Sguir de dh’ùrachadh %1",
+  "Cancel removing %1": "Sguir de thoirt air falbh %1",
+  "Do you want to cancel the installation of %1?": "A bheil thu airson sgur de stàladh %1?",
+  "Do you want to cancel the update of %1?": "A bheil thu airson sgur de dh’ùrachadh %1?",
+  "Do you want to cancel the removal of %1?": "A bheil thu airson sgur de thoirt air falbh %1?",
+  "Closing %1…": "A’ dùnadh %1…",
+  "Downloading… %1 received": "’Ga luchdadh a-nuas… %1 air fhaighinn",
+  "App Extensions": "Leudachain aplacaidean",
+  "View extensions list": "Seall liosta nan leudachan"
 }

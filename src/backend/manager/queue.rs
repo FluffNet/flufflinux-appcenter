@@ -1,5 +1,7 @@
 use super::*;
 
+use crate::i18n::job_status as localized_job_status;
+
 // Keep full requests/operation state in Rust. QML needs only plan identities
 // for matching updates and resolved transfer fields for shared download sizes.
 // Never copy permission trees and arbitrary worker metadata on every tick.
@@ -11,6 +13,7 @@ fn display_job(job: &Value) -> Value {
         .filter(|(key, _)| !matches!(key.as_str(), "permissions" | "plan" | "operations"))
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
+    shown.insert("localizedStatus".into(), localized_job_status(text(job,"status")).into());
     for (key, fields) in [
         ("plan", &["ref", "commit"][..]),
         (
@@ -101,6 +104,7 @@ impl Manager {
             "source",
             "sourceReviewed",
             "addon",
+            "extension",
             "oldCommit",
             "commit",
             "scanPlan",
@@ -144,7 +148,7 @@ impl Manager {
         let mut positions = HashMap::new();
         let mut visible = vec![];
         for job in &self.jobs {
-            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") {
+            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") && !flag(job,"extension") {
                 *totals.entry(number(job, "queueBatch")).or_insert(0u64) += 1;
             }
         }
@@ -154,13 +158,13 @@ impl Manager {
             }
             let batch = number(item, "queueBatch");
             let position = positions.entry(batch).or_insert(0u64);
-            *position += 1;
+            if !flag(item,"extension") { *position += 1; }
             if flag(item, "hidden") {
                 continue;
             }
             let mut job = display_job(item);
-            job["queuePosition"] = (*position).into();
-            job["queueTotal"] = totals[&batch].into();
+            job["queuePosition"] = if flag(item,"extension") { 0.into() } else { (*position).into() };
+            job["queueTotal"] = totals.get(&batch).copied().unwrap_or(0).into();
             if !flag(&job, "addon") {
                 job["icon"] = self
                     .catalog_app(text(&job, "id"))
@@ -261,14 +265,14 @@ impl Manager {
                 .collect::<Vec<_>>()
                 .into();
         }
-        let id = normalized_id(text(&request, "id")).to_owned();
+        let id = app_id(&request).to_owned();
         if request["action"] != "update" {
             request["id"] = id.clone().into();
         }
         if self.jobs.iter().any(|job| {
             flag(job, "active")
                 && ((!id.is_empty()
-                    && normalized_id(text(job, "id")) == id
+                    && app_id(job) == id
                     && (request["action"] != "update"
                         || job["action"] != "update"
                         || job["key"] == request["key"]))
@@ -568,7 +572,7 @@ impl Manager {
                             prepared["remote"] = op["remote"].clone();
                         }
                     }
-                    let mut app = if normalized_id(text(&message["app"], "id")) == id {
+                    let mut app = if app_id(&message["app"]) == id {
                         // A skipped operation (already installed) is absent from
                         // the download plan but still has resolved preview identity.
                         prepared["flatpakRef"] = message["app"]["flatpakRef"].clone();
@@ -603,7 +607,7 @@ impl Manager {
                     self.signal("appOpened", json!([app]));
                 }
                 if request["action"] != "uninstall"
-                    && id == normalized_id(text(&self.size_app, "id"))
+                    && id == app_id(&self.size_app)
                 {
                     self.cancel_reader("sizes");
                     self.set("installSizes", json!({id:message}));
@@ -772,7 +776,7 @@ impl Manager {
         }
     }
     fn apply_removal(&mut self, removed: &Value) {
-        let id = normalized_id(text(removed, "id"));
+        let id = app_id(removed);
         let reference = format!(
             "{}/{}/{}/{}",
             if flag(removed, "addon") {
@@ -787,7 +791,7 @@ impl Manager {
         for job in &mut self.jobs {
             if flag(job, "active")
                 || job["action"] == "uninstall"
-                || normalized_id(text(job, "id")) != id
+                || app_id(job) != id
                 || job["installation"] != removed["installation"]
             {
                 continue;
@@ -808,18 +812,18 @@ impl Manager {
         let apps: Vec<_> = rows(&self.properties["installedApps"])
             .iter()
             .filter(|app| {
-                !(normalized_id(text(app, "id")) == id
+                !(app_id(app) == id
                     && ["installation", "installedArch", "installedBranch"]
                         .iter()
                         .all(|key| app[*key] == removed[*key]))
             })
             .cloned()
             .collect();
-        let viewed_id = normalized_id(text(&self.size_app, "id")).to_owned();
+        let viewed_id = app_id(&self.size_app).to_owned();
         let refresh_sizes = !viewed_id.is_empty()
             && !apps
                 .iter()
-                .any(|app| normalized_id(text(app, "id")) == viewed_id);
+                .any(|app| app_id(app) == viewed_id);
         if refresh_sizes {
             // Removal changes dependency totals and can evict source summaries.
             // Publish the pending estimate before revealing install controls.
@@ -921,7 +925,7 @@ impl Manager {
                     && !flag(job, "cancelled")
                     && active_batches.contains(&number(job, "queueBatch"))
                 {
-                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"cancelled":flag(job,"cancelled")})
+                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"extension":flag(job,"extension"),"cancelled":flag(job,"cancelled")})
                 } else {
                     Value::Null
                 };
@@ -1263,6 +1267,38 @@ mod tests {
         assert_eq!(manager.properties["jobs"].as_array().unwrap().len(), 1);
         assert_eq!(manager.properties["jobs"][0]["queueTotal"], 3);
         assert!(manager.requests[1].is_null());
+    }
+    #[test]
+    fn dynamic_status_is_localized_without_mutating_worker_state_or_app_names() {
+        let job=json!({"id":"org.telegram.desktop","name":"Telegram %2 <Desktop>",
+            "status":"Closing Telegram %2 <Desktop>…","phase":"preparing"});
+        let shown=display_job(&job);
+        assert_eq!(shown["localizedStatus"],"Closing Telegram %2 <Desktop>…");
+        assert_eq!(shown["status"],job["status"]);
+        assert_eq!(shown["id"],job["id"]);
+        assert_eq!(shown["phase"],job["phase"]);
+        assert!(job.get("localizedStatus").is_none());
+        assert_eq!(localized_job_status("Dependency: org.gnome.Platform\nDownloading… 128 MiB received"),
+            "Dependency: org.gnome.Platform\nDownloading… 128 MiB received");
+        assert_eq!(localized_job_status("Native diagnostic: xyz"),"Native diagnostic: xyz");
+    }
+    #[test]
+    fn clearing_completed_dependency_only_removes_its_history() {
+        let mut manager = Manager::new(vec![]);
+        manager.jobs = vec![
+            json!({"index":0,"id":"org.gnome.Platform","action":"update","active":false,"runtime":true}),
+            json!({"index":1,"id":"a.b.App","action":"install","active":true}),
+            json!({"index":2,"id":"a.b.Other","action":"update","active":false}),
+        ];
+        manager.requests = vec![request("org.gnome.Platform"),request("a.b.App"),request("a.b.Other")];
+        manager.dispatch("clearFinishedJob", &json!([1]));
+        assert!(flag(&manager.jobs[1],"active"));
+        manager.dispatch("clearFinishedJob", &json!([0]));
+        assert!(manager.jobs[0].is_null() || manager.jobs[0].get("id").is_none());
+        assert!(manager.requests[0].is_null());
+        assert_eq!(manager.jobs[1]["id"],"a.b.App");
+        assert_eq!(manager.jobs[2]["id"],"a.b.Other");
+        assert!(manager.tasks.is_empty());
     }
     #[test]
     fn individual_clear_rejects_active_successful_removal_and_invalid_entries() {

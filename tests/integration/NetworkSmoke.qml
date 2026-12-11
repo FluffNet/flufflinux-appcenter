@@ -61,7 +61,7 @@ AppCenter.Main {
                 const icon = probe.findChild(probe.findChild(page, "catalogOfflineMessage"), "networkWarningIcon")
                 main.check(icon.status === Image.Ready, "KDE warning icon loaded")
             }
-            if (updates) main.check(probe.findChild(page, "checkForUpdatesButton").enabled === !offline, "Check action availability")
+            if (updates) main.check(probe.findChild(page, "updateActionButton").enabled === !offline, "Check action availability")
             main.capturing = true
             const accepted = stack.grabToImage(function(result) {
                 const filename = Qt.resolvedUrl("../../target/network-" + scene.name + ".png").toString().replace("file://", "")

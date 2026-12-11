@@ -307,5 +307,15 @@
   "Working…": "Ag obair…",
   "Deleting sandbox data and resetting permissions…": "Sonraí na timpeallachta leithlisithe á scriosadh agus ceadanna á n-athshocrú…",
   "The Flatpak worker stopped unexpectedly": "Stop próiseas oibre Flatpak gan choinne",
-  "User": "Úsáideoir"
+  "User": "Úsáideoir",
+  "Cancel installing %1": "Cealaigh suiteáil %1",
+  "Cancel updating %1": "Cealaigh nuashonrú %1",
+  "Cancel removing %1": "Cealaigh baint %1",
+  "Do you want to cancel the installation of %1?": "Ar mhaith leat suiteáil %1 a chealú?",
+  "Do you want to cancel the update of %1?": "Ar mhaith leat nuashonrú %1 a chealú?",
+  "Do you want to cancel the removal of %1?": "Ar mhaith leat baint %1 a chealú?",
+  "Closing %1…": "%1 á dhúnadh…",
+  "Downloading… %1 received": "Á íoslódáil… %1 faighte",
+  "App Extensions": "Eisínteachtaí aipeanna",
+  "View extensions list": "Féach ar liosta na n-eisínteachtaí"
 }

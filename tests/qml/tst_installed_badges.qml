@@ -54,7 +54,7 @@ TestCase {
         failOnWarning(/(ReferenceError|TypeError|Binding loop|Cannot assign)/)
         main.showHome(); tryCompare(stack(), "busy", false)
         main.width = 1320; main.height = 1000
-        main.catalog = [app("org.mozilla.firefox.desktop", "Firefox"),
+        main.catalog = [Object.assign(app("org.mozilla.firefox.desktop", "Firefox"),{flatpakRef:"app/org.mozilla.firefox/x86_64/stable"}),
             app("com.mojang.Minecraft", "Minecraft"), app("com.spotify.Client", "Spotify")]
         backend.installedApps = [installed("org.mozilla.firefox", "Firefox", "default"),
             installed("com.spotify.Client", "Spotify", "user")]

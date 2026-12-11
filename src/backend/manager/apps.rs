@@ -24,7 +24,7 @@ fn installed_columns(line: &str, line_number: usize) -> Result<[&str; 9], String
 
 impl Manager {
     pub(super) fn install_request(&self, app: &Value) -> Option<Value> {
-        let id = normalized_id(text(app, "id"));
+        let id = app_id(app);
         if !text(app, "localSource").is_empty() {
             let source = self.sources.get(id).filter(|source| {
                 source["source"] == app["localSource"]
@@ -71,12 +71,12 @@ impl Manager {
         if self.stopping || text(&app, "id").is_empty() {
             return;
         }
-        let id = normalized_id(text(&app, "id")).to_owned();
+        let id = app_id(&app).to_owned();
         self.size_app = app.clone();
         self.cancel_reader("sizes");
         if rows(&self.properties["installedApps"])
             .iter()
-            .any(|installed| normalized_id(text(installed, "id")) == id)
+            .any(|installed| app_id(installed) == id)
         {
             // Installed pages display deployment size, not a new-install estimate.
             // Keep size_app so removal completion can calculate it when needed.
@@ -126,7 +126,7 @@ impl Manager {
         rows(&self.properties["installedApps"])
             .iter()
             .find(|installed| {
-                normalized_id(text(installed, "id")) == normalized_id(text(app, "id"))
+                app_id(installed) == app_id(app)
                     && ["installation", "installedArch", "installedBranch"]
                         .iter()
                         .all(|key| installed[*key] == app[*key])
@@ -138,11 +138,11 @@ impl Manager {
             self.error("Please wait for software sources to finish updating.");
             return;
         }
-        let id = normalized_id(text(app, "id"));
+        let id = app_id(app);
         if id.is_empty()
             || rows(&self.properties["installedApps"])
                 .iter()
-                .any(|app| normalized_id(text(app, "id")) == id)
+                .any(|app| app_id(app) == id)
         {
             return;
         }
@@ -160,7 +160,7 @@ impl Manager {
             return;
         }
         if let Some(installed) = self.installed_match(app) {
-            self.enqueue(json!({"action":"uninstall","id":installed["id"],"name":installed["name"],"installation":installed["installation"],"installedBranch":installed["installedBranch"],"installedArch":installed["installedArch"]}));
+            self.enqueue(json!({"action":"uninstall","id":app_id(&installed),"name":installed["name"],"installation":installed["installation"],"installedBranch":installed["installedBranch"],"installedArch":installed["installedArch"]}));
         } else {
             self.error("That app is no longer installed. The list has been refreshed.");
             self.refresh_installed();
@@ -170,7 +170,7 @@ impl Manager {
         let installed = rows(&self.properties["installedApps"])
             .iter()
             .find(|installed| {
-                normalized_id(text(installed, "id")) == normalized_id(text(app, "id"))
+                app_id(installed) == app_id(app)
                     && (app.get("installation").is_none()
                         || ["installation", "installedBranch", "installedArch"]
                             .iter()
@@ -179,7 +179,7 @@ impl Manager {
             .cloned();
         if let Some(installed) = installed {
             self.command(json!({"command":"launch","program":"/usr/bin/flatpak","args":["run",scope_arg(text(&installed,"installation")),
-            format!("--branch={}",text(&installed,"installedBranch")),format!("--arch={}",text(&installed,"installedArch")),normalized_id(text(&installed,"id"))]}));
+            format!("--branch={}",text(&installed,"installedBranch")),format!("--arch={}",text(&installed,"installedArch")),app_id(&installed)]}));
         }
     }
     pub(super) fn refresh_installed(&mut self) {
@@ -247,7 +247,7 @@ impl Manager {
                 }
             };
             let mut app = self.metadata(columns[0]);
-            if !self.metadata.contains_key(normalized_id(columns[0])) {
+            if self.catalog_app(columns[0]).is_none() {
                 app["name"] = columns[1].into();
                 app["summary"] = columns[7].into();
                 app["description"] = columns[7].into();
@@ -374,12 +374,12 @@ impl Manager {
             return 0;
         }
         self.addons_token += 1;
-        let id = normalized_id(text(&app, "id"));
+        let id = app_id(&app);
         let mut parent = self.metadata(id);
         if let Some(installed) = rows(&self.properties["installedApps"])
             .iter()
             .find(|installed| {
-                normalized_id(text(installed, "id")) == id
+                app_id(installed) == id
                     && installed["installation"] == app["installation"]
                     && installed["installedRef"] == app["installedRef"]
             })
@@ -533,6 +533,29 @@ fn scope_arg(scope: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn telegram_install_request_and_worker_keep_the_canonical_id() {
+        for id in ["org.telegram.desktop", "org.example.App.desktop", "io.example.desktop.Tool"] {
+        let mut manager = Manager::new(vec![]);
+        let app = json!({"id":format!("{id}.desktop"),"name":"Desktop ID test","remote":"flathub",
+            "flatpakRef":format!("app/{id}/x86_64/stable"),"sourceUrl":"https://dl.flathub.org/repo/"});
+        let request=manager.install_request(&app).unwrap();
+        assert_eq!(request["id"],id);
+        assert!(crate::backend::valid_id(text(&request,"id")));
+        manager.enqueue(request);
+        assert_eq!(manager.jobs[0]["id"],id);
+        let installed=json!({"id":format!("{id}.desktop"),"installedRef":format!("app/{id}/x86_64/stable"),
+            "installation":"user","installedBranch":"stable","installedArch":"x86_64"});
+        manager.properties["installedApps"]=json!([installed.clone()]);
+        manager.launch_app(&installed);
+        assert!(manager.commands.iter().any(|command| command["command"]=="launch"
+            && rows(&command["args"]).iter().any(|arg| arg==id)));
+        manager.jobs[0]["active"]=false.into();
+        manager.uninstall_app(&installed);
+        assert_eq!(manager.jobs.last().unwrap()["action"],"uninstall");
+        assert_eq!(manager.jobs.last().unwrap()["id"],id);
+        }
+    }
 
     #[test]
     fn installed_list_accepts_missing_optional_trailing_metadata() {

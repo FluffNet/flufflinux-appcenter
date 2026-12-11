@@ -307,5 +307,15 @@
   "Working…": "ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ…",
   "Deleting sandbox data and resetting permissions…": "ਸੈਂਡਬਾਕਸ ਡਾਟਾ ਮਿਟਾ ਕੇ ਇਜਾਜ਼ਤਾਂ ਮੁੜ ਸੈੱਟ ਕੀਤੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…",
   "The Flatpak worker stopped unexpectedly": "Flatpak ਵਰਕਰ ਅਚਾਨਕ ਰੁਕ ਗਿਆ",
-  "User": "ਵਰਤੋਂਕਾਰ"
+  "User": "ਵਰਤੋਂਕਾਰ",
+  "Cancel installing %1": "%1 ਦੀ ਸਥਾਪਨਾ ਰੱਦ ਕਰੋ",
+  "Cancel updating %1": "%1 ਦਾ ਅੱਪਡੇਟ ਰੱਦ ਕਰੋ",
+  "Cancel removing %1": "%1 ਨੂੰ ਹਟਾਉਣਾ ਰੱਦ ਕਰੋ",
+  "Do you want to cancel the installation of %1?": "ਕੀ ਤੁਸੀਂ %1 ਦੀ ਸਥਾਪਨਾ ਰੱਦ ਕਰਨੀ ਚਾਹੁੰਦੇ ਹੋ?",
+  "Do you want to cancel the update of %1?": "ਕੀ ਤੁਸੀਂ %1 ਦਾ ਅੱਪਡੇਟ ਰੱਦ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?",
+  "Do you want to cancel the removal of %1?": "ਕੀ ਤੁਸੀਂ %1 ਨੂੰ ਹਟਾਉਣਾ ਰੱਦ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?",
+  "Closing %1…": "%1 ਬੰਦ ਹੋ ਰਿਹਾ ਹੈ…",
+  "Downloading… %1 received": "ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ… %1 ਪ੍ਰਾਪਤ ਹੋਇਆ",
+  "App Extensions": "ਐਪ ਐਕਸਟੈਂਸ਼ਨਾਂ",
+  "View extensions list": "ਐਕਸਟੈਂਸ਼ਨਾਂ ਦੀ ਸੂਚੀ ਵੇਖੋ"
 }

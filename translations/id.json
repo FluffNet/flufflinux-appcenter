@@ -307,5 +307,15 @@
   "Working…": "Memproses…",
   "Deleting sandbox data and resetting permissions…": "Menghapus data sandbox dan mengatur ulang izin…",
   "The Flatpak worker stopped unexpectedly": "Proses pekerja Flatpak berhenti secara tak terduga",
-  "User": "Pengguna"
+  "User": "Pengguna",
+  "Cancel installing %1": "Batalkan pemasangan %1",
+  "Cancel updating %1": "Batalkan pembaruan %1",
+  "Cancel removing %1": "Batalkan penghapusan %1",
+  "Do you want to cancel the installation of %1?": "Apakah Anda ingin membatalkan pemasangan %1?",
+  "Do you want to cancel the update of %1?": "Apakah Anda ingin membatalkan pembaruan %1?",
+  "Do you want to cancel the removal of %1?": "Apakah Anda ingin membatalkan penghapusan %1?",
+  "Closing %1…": "Menutup %1…",
+  "Downloading… %1 received": "Mengunduh… %1 diterima",
+  "App Extensions": "Ekstensi Aplikasi",
+  "View extensions list": "Lihat daftar ekstensi"
 }

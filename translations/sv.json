@@ -307,5 +307,15 @@
   "Working…": "Arbetar…",
   "Deleting sandbox data and resetting permissions…": "Raderar sandlådedata och återställer behörigheter…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-arbetsprocessen stoppades oväntat",
-  "User": "Användare"
+  "User": "Användare",
+  "Cancel installing %1": "Avbryt installationen av %1",
+  "Cancel updating %1": "Avbryt uppdateringen av %1",
+  "Cancel removing %1": "Avbryt borttagningen av %1",
+  "Do you want to cancel the installation of %1?": "Vill du avbryta installationen av %1?",
+  "Do you want to cancel the update of %1?": "Vill du avbryta uppdateringen av %1?",
+  "Do you want to cancel the removal of %1?": "Vill du avbryta borttagningen av %1?",
+  "Closing %1…": "Stänger %1…",
+  "Downloading… %1 received": "Hämtar… %1 mottaget",
+  "App Extensions": "Programtillägg",
+  "View extensions list": "Visa tilläggslista"
 }

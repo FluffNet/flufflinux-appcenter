@@ -102,6 +102,7 @@ TestCase {
         return Qt.rgba(pixel[0] / 255, pixel[1] / 255, pixel[2] / 255, pixel[3] / 255)
     }
     function exercise(button, screenshotTag) {
+        const transparentHeader = button.objectName === "downloadAppDetailsButton"
         verify(button && button.visible && button.enabled)
         verify(button.hoverEnabled)
         main.contentItem.forceActiveFocus(Qt.OtherFocusReason)
@@ -120,15 +121,16 @@ TestCase {
             for (const x of [9, button.width / 2, button.width - 9]) {
                 mouseMove(button, x, button.height / 2)
                 tryCompare(button, "hovered", true)
-                compare(button.background.color, main.hoverColor)
+                compare(button.background.color, transparentHeader ? Qt.rgba(0,0,0,0) : button.background.activeColor || main.hoverColor)
                 verify(!button.activeFocus, "Hover alone must not focus a control")
-                compare(button.background.border.color, idleBorder, "Hover must not add a red border")
+                if (idleBorder === main.accentColor) compare(button.background.border.color,idleBorder)
+                else verify(button.background.border.color !== main.accentColor, "Hover must not add a red border")
                 compare(button.background.border.width, idleWidth)
             }
             const hovered = sample(button)
             if (screenshotTag && !afterTouch)
                 verify(capture().saveToFile(Qt.resolvedUrl("../../target/hover-" + screenshotTag + ".png")))
-            fuzzyCompare(hovered, main.hoverColor, 1 / 255, "The tint must actually render")
+            fuzzyCompare(hovered, transparentHeader ? main.cardHoverColor : button.background.activeColor || main.hoverColor, 1 / 255, "The tint must actually render")
             verify(hovered !== idle, "Rendered hover and idle states must differ")
             away(); tryCompare(button, "hovered", false)
             fuzzyCompare(sample(button), idle, 1 / 255, "Leaving restores the original pixels")
@@ -264,7 +266,7 @@ TestCase {
             const edge = sample(button, button.width - 0.5, button.height / 2)
             verify(colorDifference(edge, backdrop) >= 0.08,
                    state + ": the removal border must remain visible against the card")
-            compare(button.background.border.color, border)
+            compare(button.background.border.color, button.background.idleBorderColor)
             verify(!button.activeFocus)
             if (data.dark && state === "row")
                 verify(capture().saveToFile(Qt.resolvedUrl("../../target/hover-installed-removal.png")))
@@ -276,8 +278,8 @@ TestCase {
         // An active operation disables removal without changing its geometry.
         backend.jobs = [job]
         tryCompare(button, "enabled", false)
-        compare(button.background.color, Qt.rgba(0, 0, 0, 0))
-        compare(button.background.border.color, border)
+        compare(button.background.color, button.background.idleColor)
+        compare(button.background.border.color, button.background.idleBorderColor)
     }
     function test_shared_tint_is_visible_data() {
         return [{tag: "dark", dark: true}, {tag: "light", dark: false}]

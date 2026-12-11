@@ -307,5 +307,15 @@
   "Working…": "Working…",
   "Deleting sandbox data and resetting permissions…": "Deleting sandbox data and resetting permissions…",
   "The Flatpak worker stopped unexpectedly": "The Flatpak worker stopped unexpectedly",
-  "User": "User"
+  "User": "User",
+  "Cancel installing %1": "Cancel installing %1",
+  "Cancel updating %1": "Cancel updating %1",
+  "Cancel removing %1": "Cancel removing %1",
+  "Do you want to cancel the installation of %1?": "Do you want to cancel the installation of %1?",
+  "Do you want to cancel the update of %1?": "Do you want to cancel the update of %1?",
+  "Do you want to cancel the removal of %1?": "Do you want to cancel the removal of %1?",
+  "Closing %1…": "Closing %1…",
+  "Downloading… %1 received": "Downloading… %1 received",
+  "App Extensions": "App Extensions",
+  "View extensions list": "View extensions list"
 }

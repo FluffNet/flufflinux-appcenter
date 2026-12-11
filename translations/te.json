@@ -307,5 +307,15 @@
   "Working…": "పనిచేస్తోంది…",
   "Deleting sandbox data and resetting permissions…": "సాండ్‌బాక్స్ డేటాను చెరిపివేసి అనుమతులను తిరిగి అమరుస్తోంది…",
   "The Flatpak worker stopped unexpectedly": "Flatpak పని ప్రక్రియ అనుకోకుండా ఆగిపోయింది",
-  "User": "వినియోగదారు"
+  "User": "వినియోగదారు",
+  "Cancel installing %1": "%1 ఇన్‌స్టాలేషన్‌ను రద్దు చేయి",
+  "Cancel updating %1": "%1 నవీకరణను రద్దు చేయి",
+  "Cancel removing %1": "%1 తొలగింపును రద్దు చేయి",
+  "Do you want to cancel the installation of %1?": "మీరు %1 ఇన్‌స్టాలేషన్‌ను రద్దు చేయాలనుకుంటున్నారా?",
+  "Do you want to cancel the update of %1?": "మీరు %1 నవీకరణను రద్దు చేయాలనుకుంటున్నారా?",
+  "Do you want to cancel the removal of %1?": "మీరు %1 తొలగింపును రద్దు చేయాలనుకుంటున్నారా?",
+  "Closing %1…": "%1 మూసివేస్తోంది…",
+  "Downloading… %1 received": "డౌన్‌లోడ్ అవుతోంది… %1 స్వీకరించబడింది",
+  "App Extensions": "యాప్ పొడిగింపులు",
+  "View extensions list": "పొడిగింపుల జాబితాను చూడండి"
 }

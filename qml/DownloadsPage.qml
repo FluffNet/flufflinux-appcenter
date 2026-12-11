@@ -1,4 +1,5 @@
 import QtQuick
+import "QueueText.js" as QueueText
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -8,9 +9,12 @@ Page {
     objectName: "downloadsPage"
     // Keep delegates alive while the backend replaces its progress snapshots.
     // Recreating a pressed card loses its mouse grab before release/click.
+    readonly property bool hasExtensionCard: window.downloadQueue.jobs.length > 0 && !!window.queueExtensionCard
+    onHasExtensionCardChanged: syncJobRows()
     ListModel { id: jobRows }
     function syncJobRows() {
-        const keys = window.downloadQueue.jobs.map(job => job.index)
+        const keys = window.downloadQueue.displayJobs.map(job => job.index)
+        if (hasExtensionCard) keys.push(-1000001)
         // Populate/clear in one model notification. Hundreds of individual
         // insertions/removals otherwise block navigation before the first frame.
         if (!keys.length) {
@@ -99,7 +103,7 @@ Page {
             }
         }
     }
-    ListView {
+    CardFlowView {
         id: scroll
         objectName: "downloadJobs"
         EmptySpaceFocus { parent: scroll }
@@ -110,8 +114,7 @@ Page {
         spacing: 16
         // Only visible cards and a small look-ahead are instantiated. A long
         // completed queue must not keep hundreds of controls/images alive.
-        cacheBuffer: 200
-        reuseItems: true
+        widthFor: function(model) { return window.appCardWidth }
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: PageScrollBar {
             objectName: "downloadsPageScrollBar"
@@ -123,13 +126,15 @@ Page {
             anchors.right: parent.right
             visible: page.visible && size < 1
         }
-        PageWheelScroll { scrollTarget: scroll }
         model: jobRows
         delegate: Pane {
             focusPolicy: Qt.ClickFocus
+            hoverEnabled: true
             id: downloadCard
-            required property int jobIndex
+            readonly property int jobIndex: parent && parent.cardModel ? parent.cardModel.jobIndex : -1
+            readonly property real cardContentHeight: implicitHeight
             readonly property var modelData: window.downloadQueue.jobsByIndex[jobIndex]
+                || (jobIndex === -1000001 ? window.queueExtensionCard : null)
                 || {id: "", name: "", active: false, operations: []}
             // Progress is not app identity. Keep catalog/publisher lookups
             // independent of a changing row's transfer/operation payload.
@@ -148,14 +153,17 @@ Page {
                 || Object.assign({summary: "", description: "", screenshots: [], developer: "", category: "", license: "", homepage: ""}, modelData)
             readonly property var appJob: window.jobForApp(installedApp)
             readonly property bool canOpen: !modelData.active && !modelData.failed
-                && !modelData.cancelled && !!installedApp && (!appJob || !appJob.active)
-            width: scroll.width
-            padding: 20
-            background: Rectangle { radius: window.cornerRadius; color: window.surfaceColor; border.color: window.borderColor }
+                && !modelData.cancelled && !modelData.runtime && !addon
+                && !String(modelData.flatpakRef || "").startsWith("runtime/")
+                && !!installedApp && (!appJob || !appJob.active)
+            padding: 12
+            background: Rectangle { radius: window.cornerRadius; color: downloadCard.hovered ? window.cardHoverColor : window.surfaceColor; border.color: window.borderColor }
             contentItem: ColumnLayout {
                 spacing: 10
-                RowLayout {
+                ColumnLayout {
                     Layout.fillWidth: true
+                    Layout.fillHeight: false
+                    Layout.alignment: Qt.AlignTop
                     spacing: 14
                     AbstractButton {
                         focusPolicy: Qt.TabFocus
@@ -167,12 +175,16 @@ Page {
                         enabled: !!downloadCard.detailsApp
                         Accessible.name: (modelData.addon ? qsTr("View parent app details for %1") : qsTr("View details for %1")).arg(modelData.name)
                         onClicked: window.openApp(downloadCard.detailsApp)
-                        background: FluffButtonBackground { idleColor: "transparent"; idleBorderColor: "transparent" }
+                        background: Rectangle {
+                            color: "transparent"; radius: window.cornerRadius
+                            border.color: detailsButton.visualFocus ? window.accentColor : "transparent"
+                            border.width: detailsButton.visualFocus ? 2 : 0
+                        }
                         contentItem: RowLayout {
                             spacing: 14
                             AppIcon {
                                 objectName: "downloadAppIcon"
-                                Layout.preferredWidth: 56; Layout.preferredHeight: 56
+                                Layout.preferredWidth: 40; Layout.preferredHeight: 40
                                 Layout.alignment: Qt.AlignVCenter
                                 sourceSize: Qt.size(64, 64)
                                 Accessible.ignored: true
@@ -181,11 +193,12 @@ Page {
                             ColumnLayout {
                                 objectName: "downloadAppText"
                                 Layout.fillWidth: true; spacing: 5
-                                Label { objectName: "downloadAppName"; text: modelData.name; textFormat: Text.PlainText; wrapMode: Text.Wrap; font.pixelSize: 20; font.bold: true; color: window.textColor; Layout.fillWidth: true }
+                                Label { objectName: "downloadAppName"; text: modelData.name; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; elide: Text.ElideRight; font.pixelSize: 16; font.bold: true; color: window.textColor; Layout.fillWidth: true; Layout.minimumWidth: 0 }
                                 AppPublisher { objectName: "downloadAppPublisher"; app: downloadCard.detailsApp; Layout.fillWidth: true }
                                 Label {
                                     objectName: "downloadJobAction"
                                     Layout.fillWidth: true
+                                    visible: !modelData.extensionGroup
                                     text: modelData.action === "uninstall" ? qsTr("Action: Remove")
                                         : modelData.action === "update" ? qsTr("Action: Update") : qsTr("Action: Install")
                                     color: window.textColor
@@ -195,22 +208,40 @@ Page {
                         }
                         HoverHandler { cursorShape: detailsButton.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
                     }
+                    FluffButton {
+                        visible: !!modelData.extensionGroup
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTranslate("AppCenter", "View extensions list")
+                        icon.name: "view-visible"
+                                contentItem: FluffButtonContent { monochromeIcon: true }
+                        onClicked: window.openExtensions(true)
+                    }
+                    Label {
+                        visible: !!modelData.extensionGroup
+                        Layout.alignment: Qt.AlignHCenter
+                        text: qsTranslate("AppCenter", "Size: %1").arg(window.formatDownloadBytes(modelData.downloadBytes))
+                        color: window.mutedTextColor
+                    }
                     AppActionButton {
                         objectName: "cancelDownloadButton"
+                        blendWithCard: true; cardSurface: downloadCard.background.color
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
-                        visible: modelData.active
+                        visible: modelData.active && !modelData.extensionGroup
                         text: qsTr("Cancel")
                         icon.name: "dialog-cancel"
-                        onClicked: if (window.backend) window.backend.cancelJob(modelData.index)
+                        onClicked: window.requestCancelJob(modelData.index)
                     }
                     ColumnLayout {
                         visible: modelData.failed === true && !modelData.active
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
                         Layout.preferredWidth: 176
                         Layout.maximumWidth: 176
                         spacing: 8
                         AppActionButton {
                             objectName: "retryDownloadButton"
+                            blendWithCard: true; cardSurface: downloadCard.background.color
                             visible: modelData.canRetry === true
                             enabled: !window.backend || !window.backend.sourcesBusy
                             text: qsTr("Retry")
@@ -219,6 +250,7 @@ Page {
                         }
                         AppActionButton {
                             objectName: "clearFailedDownloadButton"
+                            blendWithCard: true; cardSurface: downloadCard.background.color
                             Layout.fillWidth: false
                             visible: modelData.failed === true && !modelData.active
                             text: qsTr("Clear")
@@ -229,12 +261,24 @@ Page {
                     }
                     AppActionButton {
                         objectName: "openDownloadButton"
+                        blendWithCard: true; cardSurface: downloadCard.background.color
+                        Layout.alignment: Qt.AlignHCenter
                         Layout.fillWidth: false
                         visible: downloadCard.canOpen
                         text: qsTr("Open")
                         icon.name: "media-playback-start"
                         onClicked: if (window.backend && downloadCard.canOpen)
                             window.backend.launchApp(downloadCard.installedApp)
+                    }
+                    AppActionButton {
+                        objectName: "clearCompletedDownloadButton"
+                        blendWithCard: true; cardSurface: downloadCard.background.color
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: false
+                        visible: !modelData.extensionGroup && !modelData.active && !modelData.failed && !downloadCard.canOpen
+                        text: qsTr("Clear")
+                        icon.name: "edit-clear-history"
+                        onClicked: if (window.backend) window.backend.clearFinishedJob(modelData.index)
                     }
                 }
                 Label {
@@ -246,16 +290,18 @@ Page {
                           : !modelData.active ? ""
                           : modelData.cancelling ? qsTr("Cancelling…")
                           : window.backend && window.backend.review && window.backend.review.jobIndex === modelData.index ? qsTr("Waiting for confirmation")
-                          : modelData.queued ? qsTr("Pending…")
+                          : modelData.queued ? QueueText.pending(modelData, qsTr("Pending…"), window.rtl)
                           : !(modelData.operations || []).length ? qsTr("Preparing…") : ""
                     textFormat: Text.PlainText; wrapMode: Text.Wrap
+                    horizontalAlignment: modelData.queued ? Text.AlignHCenter : Text.AlignLeft
                     font.bold: modelData.active && modelData.queued === true
                     color: modelData.failed ? window.accentTextColor : font.bold ? window.textColor : window.mutedTextColor
                 }
+
                 InstallationProgress {
                     objectName: "downloadJobProgress"
                     Layout.fillWidth: true
-                    job: modelData
+                    job: modelData.extensionGroup ? null : modelData
                 }
                 Label {
                     objectName: "downloadJobError"

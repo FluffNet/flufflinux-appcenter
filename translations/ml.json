@@ -307,5 +307,15 @@
   "Working…": "പ്രവർത്തിക്കുന്നു…",
   "Deleting sandbox data and resetting permissions…": "സാൻഡ്ബോക്സ് ഡാറ്റ ഇല്ലാതാക്കി അനുമതികൾ പുനഃസജ്ജമാക്കുന്നു…",
   "The Flatpak worker stopped unexpectedly": "Flatpak പ്രവർത്തന പ്രക്രിയ അപ്രതീക്ഷിതമായി നിലച്ചു",
-  "User": "ഉപയോക്താവ്"
+  "User": "ഉപയോക്താവ്",
+  "Cancel installing %1": "%1 ഇൻസ്റ്റാൾ ചെയ്യുന്നത് റദ്ദാക്കുക",
+  "Cancel updating %1": "%1 അപ്‌ഡേറ്റ് ചെയ്യുന്നത് റദ്ദാക്കുക",
+  "Cancel removing %1": "%1 നീക്കം ചെയ്യുന്നത് റദ്ദാക്കുക",
+  "Do you want to cancel the installation of %1?": "%1 ഇൻസ്റ്റാൾ ചെയ്യുന്നത് റദ്ദാക്കാൻ ആഗ്രഹിക്കുന്നുണ്ടോ?",
+  "Do you want to cancel the update of %1?": "%1 അപ്‌ഡേറ്റ് ചെയ്യുന്നത് റദ്ദാക്കാൻ ആഗ്രഹിക്കുന്നുണ്ടോ?",
+  "Do you want to cancel the removal of %1?": "%1 നീക്കം ചെയ്യുന്നത് റദ്ദാക്കാൻ ആഗ്രഹിക്കുന്നുണ്ടോ?",
+  "Closing %1…": "%1 അടയ്ക്കുന്നു…",
+  "Downloading… %1 received": "ഡൗൺലോഡ് ചെയ്യുന്നു… %1 ലഭിച്ചു",
+  "App Extensions": "ആപ്പ് വിപുലീകരണങ്ങൾ",
+  "View extensions list": "വിപുലീകരണങ്ങളുടെ പട്ടിക കാണുക"
 }

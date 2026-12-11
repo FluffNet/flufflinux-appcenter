@@ -2,7 +2,7 @@
 //! uninstall; restore a missing summary for the selected registered source in
 //! this bounded worker. Never deploy apps, add sources or refresh AppStream.
 //! Missing dependency metadata stays unknown rather than inventing a total.
-use super::{bytes, normalized_id, process, sources, text};
+use super::{app_id, bytes, process, sources, text};
 use gio::prelude::*;
 use libflatpak::{prelude::*, Installation, QueryFlags, RefKind, RemoteRef};
 use serde_json::{json, Value};
@@ -264,7 +264,7 @@ impl Lookup {
     }
 }
 pub fn installed(app: &Value, installation: &Installation) -> Option<u64> {
-    let id = normalized_id(text(app, "id"));
+    let id = app_id(app);
     let arch = text(app, "installedArch");
     let branch = text(app, "installedBranch");
     if [id, arch, branch].iter().any(|s| s.is_empty()) {

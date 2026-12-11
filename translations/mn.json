@@ -307,5 +307,15 @@
   "Working…": "Ажиллаж байна…",
   "Deleting sandbox data and resetting permissions…": "Тусгаарлагдсан орчны өгөгдлийг устгаж, зөвшөөрлүүдийг дахин тохируулж байна…",
   "The Flatpak worker stopped unexpectedly": "Flatpak-ийн ажлын процесс гэнэт зогссон",
-  "User": "Хэрэглэгч"
+  "User": "Хэрэглэгч",
+  "Cancel installing %1": "%1 суулгахыг цуцлах",
+  "Cancel updating %1": "%1 шинэчлэхийг цуцлах",
+  "Cancel removing %1": "%1 устгахыг цуцлах",
+  "Do you want to cancel the installation of %1?": "Та %1 суулгахыг цуцлахыг хүсэж байна уу?",
+  "Do you want to cancel the update of %1?": "Та %1 шинэчлэхийг цуцлахыг хүсэж байна уу?",
+  "Do you want to cancel the removal of %1?": "Та %1 устгахыг цуцлахыг хүсэж байна уу?",
+  "Closing %1…": "%1 хааж байна…",
+  "Downloading… %1 received": "Татаж байна… %1 хүлээн авсан",
+  "App Extensions": "Аппын өргөтгөлүүд",
+  "View extensions list": "Өргөтгөлийн жагсаалтыг харах"
 }

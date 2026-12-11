@@ -125,16 +125,16 @@ TestCase {
             main.palette.highlight = colors[0]
             main.palette.link = colors[1]
             main.palette.highlightedText = colors[2]
-            compare(main.accentColor, colors[0])
+            compare(main.accentColor, "#820101")
             compare(main.accentTextColor, ThemeColors.readableText(main.palette.link,
                 [main.backgroundColor, main.surfaceColor], main.textColor))
             verify(ThemeColors.contrast(main.accentTextColor, main.surfaceColor) >= 4.49)
-            compare(main.accentForegroundColor, colors[2])
+            compare(main.accentForegroundColor, "#ffffff")
             const search = findChild(main, "searchField")
             main.requestActivate()
             search.forceActiveFocus()
             tryCompare(search, "activeFocus", true)
-            compare(search.background.border.color, colors[0])
+            compare(search.background.border.color, "#820101")
         }
         main.palette.highlight = oldHighlight
         main.palette.link = oldLink

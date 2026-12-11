@@ -307,5 +307,15 @@
   "Working…": "Duke punuar…",
   "Deleting sandbox data and resetting permissions…": "Duke fshirë të dhënat e mjedisit të izoluar dhe rivendosur lejet…",
   "The Flatpak worker stopped unexpectedly": "Procesi i punës Flatpak u ndal papritur",
-  "User": "Përdoruesi"
+  "User": "Përdoruesi",
+  "Cancel installing %1": "Anulo instalimin e %1",
+  "Cancel updating %1": "Anulo përditësimin e %1",
+  "Cancel removing %1": "Anulo heqjen e %1",
+  "Do you want to cancel the installation of %1?": "Dëshironi të anuloni instalimin e %1?",
+  "Do you want to cancel the update of %1?": "Dëshironi të anuloni përditësimin e %1?",
+  "Do you want to cancel the removal of %1?": "Dëshironi të anuloni heqjen e %1?",
+  "Closing %1…": "Duke mbyllur %1…",
+  "Downloading… %1 received": "Duke shkarkuar… u morën %1",
+  "App Extensions": "Shtesat e aplikacioneve",
+  "View extensions list": "Shiko listën e shtesave"
 }

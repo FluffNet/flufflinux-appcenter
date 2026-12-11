@@ -45,7 +45,28 @@ pub fn rows(value: &Value) -> &[Value] {
     value.as_array().map(Vec::as_slice).unwrap_or(&[])
 }
 pub fn normalized_id(id: &str) -> &str {
-    id.strip_suffix(".desktop").unwrap_or(id)
+    // Some canonical Flatpak IDs, notably org.telegram.desktop, end in
+    // .desktop. Only treat it as a launcher suffix if a valid ID remains.
+    id.strip_suffix(".desktop")
+        .filter(|candidate| valid_id(candidate))
+        .unwrap_or(id)
+}
+pub fn ref_id(reference: &str) -> Option<&str> {
+    let mut parts = reference.split('/');
+    let kind = parts.next()?;
+    let id = parts.next()?;
+    let arch = parts.next()?;
+    let branch = parts.next()?;
+    (parts.next().is_none() && matches!(kind, "app" | "runtime")
+        && valid_id(id) && !arch.is_empty() && !branch.is_empty()).then_some(id)
+}
+pub fn app_id(app: &Value) -> &str {
+    for field in ["installedRef", "flatpakRef"] {
+        if let Some(id) = ref_id(text(app, field)) { return id; }
+    }
+    let id = text(app, "id");
+    if !text(app, "installedBranch").is_empty() && valid_id(id) { id }
+    else { normalized_id(id) }
 }
 pub fn bytes(value: u64) -> String {
     let (divisor, unit) = if value >= 1073741824 {
@@ -82,6 +103,25 @@ pub fn network_state(state: u32, connectivity: u32) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn desktop_suffix_does_not_truncate_telegram_id() {
+        assert_eq!(normalized_id("org.telegram.desktop"), "org.telegram.desktop");
+        assert_eq!(normalized_id("org.telegram.desktop.desktop"), "org.telegram.desktop");
+        assert_eq!(normalized_id("org.mozilla.firefox.desktop"), "org.mozilla.firefox");
+        assert!(valid_id(normalized_id("org.telegram.desktop")));
+        assert!(!valid_id("org.telegram"));
+    }
+    #[test]
+    fn canonical_references_preserve_desktop_as_part_of_any_app_id() {
+        for id in ["org.telegram.desktop", "org.example.App.desktop", "io.example.desktop.Tool"] {
+            let app=serde_json::json!({"id":format!("{id}.desktop"),"flatpakRef":format!("app/{id}/x86_64/stable")});
+            assert_eq!(app_id(&app),id);
+            let installed=serde_json::json!({"id":id,"installation":"user","installedBranch":"stable"});
+            assert_eq!(app_id(&installed),id);
+        }
+        assert!(ref_id("app/org.telegram.desktop/x86_64/stable/extra").is_none());
+        assert!(ref_id("app/not-valid/x86_64/stable").is_none());
+    }
     #[test]
     fn lan_is_not_offline() {
         assert_eq!(network_state(50, 1), "local");

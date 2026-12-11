@@ -9,6 +9,8 @@ Button {
     PointerFocusHandler {}
     id: control
     property bool downloadArrow: false
+    property bool blendWithCard: false
+    property color cardSurface: window.surfaceColor
     readonly property bool queueActionIcon: icon.name === "view-refresh" || icon.name === "edit-clear-history"
     hoverEnabled: true
     Layout.fillWidth: true
@@ -20,6 +22,9 @@ Button {
     icon.width: 24; icon.height: 24
     background: FluffButtonBackground {
         implicitWidth: 176; implicitHeight: 56
+        idleColor: control.blendWithCard ? Qt.tint(control.cardSurface,Qt.rgba(window.textColor.r,window.textColor.g,window.textColor.b,0.012)) : window.raisedSurfaceColor
+        activeColor: control.blendWithCard ? Qt.tint(control.cardSurface,Qt.rgba(window.textColor.r,window.textColor.g,window.textColor.b,0.05)) : window.hoverColor
+        idleBorderColor: control.blendWithCard ? Qt.tint(control.cardSurface,Qt.rgba(window.textColor.r,window.textColor.g,window.textColor.b,0.16)) : window.borderColor
     }
     contentItem: Item {
         implicitWidth: buttonContent.implicitWidth

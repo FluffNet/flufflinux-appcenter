@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtTest
 import "../../qml" as AppCenter
+import "../../qml/ThemeColors.js" as ThemeColors
 
 TestCase {
     name: "Updates"
@@ -23,6 +24,10 @@ TestCase {
         property var submitted: []
         function checkForUpdates() { checks++; updates = {state:"checking", items:[], status:"Checking fixture…"}; busy = true }
         function cancelUpdateCheck() { busy = false; updates = {state:"cancelled", items:[]} }
+        function discardUpdateCheck() {
+            if (jobs.some(job => job.action === "update" && job.active)) return
+            busy = false; updates = {state:"idle", items:[]}
+        }
         function selectUpdate(key, selected) { updates = Object.assign({}, updates, {items:updates.items.map(row => row.key === key ? Object.assign({}, row, {selected:selected}) : row)}) }
         function selectAllUpdates(selected) { updates = Object.assign({}, updates, {items:updates.items.map(row => Object.assign({}, row, {selected:selected}))}) }
         function installSelectedUpdates() { submitted = updates.items.filter(row => row.selected).map(row => row.key) }
@@ -69,7 +74,7 @@ TestCase {
         tryVerify(() => root().updatesView)
         compare(backend.checks, 0, "Enabling navigation must not start an update check")
     }
-    function test_hidden_updates_release_rows_and_restore_scroll() {
+    function test_leaving_unused_scan_requires_a_fresh_check() {
         open()
         const items = []
         for (let i = 0; i < 30; ++i) items.push(row("App " + i, "user"))
@@ -82,8 +87,9 @@ TestCase {
         main.showDownloads(); tryCompare(stack(), "busy", false)
         compare(list.count, 0)
         main.showCatalog(); tryCompare(stack(), "busy", false)
-        tryCompare(list, "count", 30)
-        tryVerify(() => Math.abs(list.contentY - 400) < 1)
+        tryCompare(list, "count", 0)
+        compare(backend.updates.state, "idle")
+        compare(findChild(page(), "updateActionButton").text, "Check for App Updates")
     }
     function test_status_selection_and_completion_preserve_surviving_delegates() {
         open(); ready()
@@ -137,7 +143,7 @@ TestCase {
         verify(label.visible)
         compare(label.textFormat, Text.PlainText)
         compare(label.ToolTip.text, message)
-        verify(findChild(page(), "installUpdatesButton").enabled,
+        verify(findChild(page(), "updateActionButton").enabled,
                "One unsupported plan must not prevent other selected updates")
     }
     SignalSpy { id: updateCountSpy; signalName: "countChanged" }
@@ -176,17 +182,17 @@ TestCase {
             const navigation = findChild(root(), "updatesNavigationIcon")
             compare(navigation.source.toString(), "system-upgrade")
             for (const icon of [navigation,
-                    findChild(findChild(page(), "checkForUpdatesButton"), "fluffButtonMonochromeIcon"),
-                    findChild(findChild(page(), "installUpdatesButton"), "fluffButtonMonochromeIcon")]) {
+                    findChild(findChild(page(), "updateActionButton"), "fluffButtonMonochromeIcon"),
+                    findChild(findChild(page(), "updateActionButton"), "fluffButtonMonochromeIcon")]) {
                 verify(icon.visible && icon.isMask); compare(icon.color, main.textColor)
                 tryCompare(icon, "status", 1) // Kirigami.Icon.Ready; native KDE captures verify rendered colors.
             }
             backend.checkForUpdates(); waitForPolish(page())
-            const cancel = findChild(findChild(page(), "cancelUpdateCheckButton"), "fluffButtonMonochromeIcon")
+            const cancel = findChild(findChild(page(), "updateActionButton"), "fluffButtonMonochromeIcon")
             verify(cancel.visible && cancel.isMask); compare(cancel.color, main.textColor)
             tryCompare(cancel, "status", 1)
             ready(); backend.busy = true
-            const install = findChild(page(), "installUpdatesButton")
+            const install = findChild(page(), "updateActionButton")
             verify(!install.enabled); compare(install.contentItem.opacity, 0.45)
             compare(findChild(install, "fluffButtonMonochromeIcon").color, main.textColor)
             main.networkStatus = {state:"offline", ready:true}
@@ -204,7 +210,7 @@ TestCase {
         open()
         compare(findChild(root(), "updatesButton").text, "App Updates")
         compare(findChild(page(), "appUpdatesTitle").text, "App Updates")
-        compare(findChild(page(), "checkForUpdatesButton").text, "Check for App Updates")
+        compare(findChild(page(), "updateActionButton").text, "Check for App Updates")
         compare(findChild(page(), "updateDates").text, "Apps were last updated: Not recorded")
         verify(!findChild(page(), "updatesEmpty").visible)
         backend.updates = {state:"idle", items:[], lastUpdated:"24/09/2026 12:39", lastChecked:"24/09/2026 13:00"}
@@ -232,9 +238,8 @@ TestCase {
         open(); ready()
         const replacements = [
             ["appUpdatesTitle", "செயலி புதுப்பிப்புகள்"],
-            ["checkForUpdatesButton", "செயலி புதுப்பிப்புகளைச் சரிபார்"],
             ["selectAllUpdates", "அனைத்தையும் தேர்ந்தெடு"],
-            ["installUpdatesButton", "அனைத்துச் செயலிகளையும் புதுப்பி"],
+            ["updateActionButton", "அனைத்துச் செயலிகளையும் புதுப்பி"],
             ["updatesDownloadSummary", "2 தேர்ந்தெடுக்கப்பட்டது - மொத்த அளவு: 256.00 MiB"]
         ]
         const overrides = []
@@ -257,17 +262,17 @@ TestCase {
         verify(page().visible); compare(stack().depth, 1); compare(backend.checks, 0)
         mouseClick(findChild(root(), "installedButton")); verify(!page().visible)
         open(); compare(backend.checks, 0)
-        mouseClick(findChild(page(), "checkForUpdatesButton")); compare(backend.checks, 1)
-        verify(page().checking); verify(!findChild(page(), "checkForUpdatesButton").enabled)
+        mouseClick(findChild(page(), "updateActionButton")); compare(backend.checks, 1)
+        verify(page().checking); verify(findChild(page(), "updateActionButton").enabled)
         waitForPolish(page()); waitForRendering(page()) // Click the rendered Cancel button, not its pre-layout position.
-        mouseClick(findChild(page(), "cancelUpdateCheckButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         verify(findChild(page(), "updatesEmpty").text.indexOf("cancelled") >= 0)
     }
     function test_single_checking_message_for_all_sources() {
         open()
         const label = findChild(page(), "updateCheckStatus")
         verify(!label.visible)
-        mouseClick(findChild(page(), "checkForUpdatesButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         for (const status of ["", "Checking user updates…", "Checking system updates…",
                 "Checking extra updates…", "Checking flathub-beta system updates…",
                 "Adding flathub for existing system apps… Authorization may be required."]) {
@@ -276,10 +281,84 @@ TestCase {
             compare(label.text, "Checking for app updates…")
         }
         waitForPolish(page()); waitForRendering(page())
-        mouseClick(findChild(page(), "cancelUpdateCheckButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         verify(!label.visible)
         ready()
         verify(!label.visible)
+    }
+    FontInfo { id: baseFont; font: main.font }
+    function test_extensions_group_has_no_checkbox_and_size_is_counted_once() {
+        open()
+        const alpha=row("Alpha","user"), beta=row("Beta","user")
+        const group=Object.assign({},row("Extensions","user"),{extensionGroup:true,runtime:true,
+            plan:[{ref:"shared",commit:"b",downloadBytes:200}]})
+        backend.updates={state:"ready",items:[alpha,beta,group]}
+        waitForPolish(page());wait(50)
+        compare(page().selectedApps.length,2)
+        compare(page().selectedBytes,400)
+        verify(page().allSelected)
+        const card=findChild(page(),"updatesList").itemAtIndex(2)
+        verify(!findChild(card,"selectUpdate-"+group.key).visible)
+        backend.updates={state:"ready",items:[alpha,Object.assign({},beta,{selected:false}),group]}
+        compare(page().selectedApps.length,1)
+        compare(page().selectedBytes,300)
+        verify(!page().allSelected)
+    }
+    function test_checking_text_scale() {
+        open()
+        backend.updates={state:"checking",items:[],progress:67,phase:"source",target:"flathub"}
+        waitForPolish(page())
+        for (const name of ["updateCheckStatus","updateCheckPercentage","updateCheckTarget"])
+            fuzzyCompare(findChild(page(),name).font.pointSize,baseFont.pointSize*1.25,0.01)
+        compare(findChild(page(),"updateCheckProgress").height,10)
+        compare(findChild(page(),"updateCheckSpinner").width,30)
+    }
+    function test_installed_height_does_not_change_update_cards() {
+        open(); ready(); waitForPolish(page())
+        const list=findChild(page(),"updatesList")
+        const before=list.uniformCardHeight
+        main.fitInstalledCardHeight(420)
+        wait(50); waitForPolish(page())
+        compare(list.uniformCardHeight,before)
+        compare(main.installedCardHeight,420)
+        main.installedCardHeight=264
+    }
+    function test_checking_progress_and_target_follow_layout_data() {
+        return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
+    }
+    function test_checking_progress_and_target_follow_layout(data) {
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        open()
+        const bar=findChild(page(),"updateCheckProgress")
+        const percent=findChild(page(),"updateCheckPercentage")
+        const target=findChild(page(),"updateCheckTarget")
+        for (const value of [0,25,45,80,99]) {
+            backend.updates={state:"checking",items:[],progress:value,phase:"source",target:"flathub"}
+            waitForPolish(page())
+            verify(bar.visible)
+            compare(bar.indeterminate,false)
+            compare(bar.value,value)
+            compare(percent.text,value+"%")
+            verify(target.text.indexOf("Source:")>=0 && target.text.indexOf("flathub")>=0)
+            const fill=findChild(bar,"progressFill")
+            const start=fill.mapToItem(bar,0,0).x
+            const end=fill.mapToItem(bar,fill.width,0).x
+            fuzzyCompare(Math.min(start,end),data.rtl ? bar.width*(1-value/100) : 0,0.1)
+            fuzzyCompare(Math.abs(end-start),bar.width*value/100,0.1)
+        }
+        // Waiting on a slow source must not advance on a timer.
+        wait(200)
+        compare(bar.value,99)
+        backend.updates={state:"checking",items:[],progress:99,phase:"plan",target:"Untranslated App Name"}
+        compare(target.text,"Untranslated App Name")
+        backend.updates={state:"cancelled",items:[],progress:99}
+        verify(!bar.visible)
+        backend.updates={state:"checking",items:[],progress:0,phase:"inventory",target:""}
+        compare(bar.value,0)
+        verify(!target.visible)
+        ready()
+        verify(!bar.visible)
+        main.contentItem.LayoutMirroring.enabled=false
     }
     function test_main_navigation_and_disabled_search() {
         const search = findChild(root(), "searchField")
@@ -292,7 +371,7 @@ TestCase {
         compare(stack().currentItem, root()); compare(stack().depth, 1)
         verify(sidebar.visible); verify(brand.visible); verify(search.visible)
         compare(findChild(root(), "updatesButton").icon.name, "system-upgrade")
-        compare(findChild(page(), "installUpdatesButton").icon.name, "system-upgrade")
+        compare(findChild(page(), "updateActionButton").icon.name, "view-refresh")
         compare(sidebar.width, sidebarWidth)
         compare(search.mapToItem(main.contentItem, 0, 0), searchPosition)
         verify(!search.enabled); verify(search.opacity < 0.6); verify(!search.activeFocus)
@@ -312,12 +391,12 @@ TestCase {
         backend.selectUpdate("user:Alpha", false)
         mouseClick(findChild(root(), "categoryButton-Internet"))
         compare(main.selectedCategory, "Internet"); verify(search.enabled); verify(!page().visible)
-        open(); compare(page().selected.length, 1); compare(backend.checks, 0)
+        open(); compare(page().selected.length, 0); compare(backend.updates.state, "idle")
     }
     function test_check_indicator_centered_data() { return test_layout_data() }
     function test_check_indicator_centered(data) {
         main.width = data.width; main.height = data.height; open()
-        mouseClick(findChild(page(), "checkForUpdatesButton"))
+        mouseClick(findChild(page(), "updateActionButton"))
         waitForPolish(page()); wait(30)
         const area = findChild(page(), "updatesContentArea")
         const indicator = findChild(page(), "updateCheckIndicator")
@@ -330,16 +409,19 @@ TestCase {
         verify(label.x >= spinner.x + spinner.width)
         verify(!label.truncated && label.contentWidth <= label.width + 1)
         verify(!findChild(page(), "updatesList").visible)
-        verify(findChild(page(), "cancelUpdateCheckButton").enabled)
+        verify(findChild(page(), "updateActionButton").enabled)
         root().openCategory("Installed"); verify(!spinner.running)
-        open(); verify(spinner.running); compare(backend.checks, 1)
-        mouseClick(findChild(page(), "cancelUpdateCheckButton"))
+        open(); verify(!spinner.running); compare(backend.checks, 1)
+        mouseClick(findChild(page(), "updateActionButton"))
+        verify(spinner.running); compare(backend.checks, 2)
+        mouseClick(findChild(page(), "updateActionButton"))
         verify(!indicator.visible && !spinner.running)
         ready(); verify(!indicator.visible && findChild(page(), "updatesList").visible)
     }
     function test_return_from_queue_and_settings() {
         open(); ready()
         for (const destination of ["showDownloads", "showSettings"]) {
+            ready()
             main[destination](); tryCompare(stack(), "busy", false)
             compare(stack().depth, 2)
             main.goBack(); tryCompare(stack(), "busy", false)
@@ -347,12 +429,12 @@ TestCase {
             compare(main.selectedCategory, "Updates")
             const search = findChild(root(), "searchField")
             verify(!search.enabled); verify(!search.activeFocus)
-            compare(page().selected.length, 2); compare(backend.checks, 0)
+            compare(page().selected.length, 0); compare(backend.updates.state, "idle")
         }
     }
     function test_defaults_selection_and_shared_downloads() {
         open(); ready()
-        const button = findChild(page(), "installUpdatesButton")
+        const button = findChild(page(), "updateActionButton")
         compare(button.text, "Update All Apps")
         compare(page().selected.length, 2); compare(page().selectedBytes, 400)
         compare(findChild(page(), "updatesDownloadSummary").text, "2 selected - Total size: 400 B")
@@ -368,24 +450,24 @@ TestCase {
         compare(button.text, "Update All Apps")
         mouseClick(all); compare(page().selected.length, 0)
         compare(button.text, "Update selected apps")
-        verify(!findChild(page(), "installUpdatesButton").enabled)
-        mouseClick(all); mouseClick(findChild(page(), "installUpdatesButton"))
+        verify(!findChild(page(), "updateActionButton").enabled)
+        mouseClick(all); mouseClick(findChild(page(), "updateActionButton"))
         compare(backend.submitted, ["user:Alpha", "user:Beta"])
-        verify(!findChild(page(), "installUpdatesButton").activeFocus)
+        verify(!findChild(page(), "updateActionButton").activeFocus)
     }
     function test_single_update_all_label() {
         open()
         backend.updates = {state:"ready", items:[row("Alpha", "user")]}
-        const button = findChild(page(), "installUpdatesButton")
-        compare(button.text, "Update All Apps")
+        const button = findChild(page(), "updateActionButton")
+        tryCompare(button, "text", "Update All Apps")
         backend.selectAllUpdates(false)
         compare(button.text, "Update selected apps"); verify(!button.enabled)
         backend.selectAllUpdates(true)
         compare(button.text, "Update All Apps"); verify(button.enabled)
     }
     function test_version_labels_data() {
-        return [{tag:"refresh804", oldVersion:"8.0.4", newVersion:"8.0.4", text:"8.0.4 → 8.0.4 (Refresh)"},
-            {tag:"refresh171", oldVersion:"1.7.1", newVersion:"1.7.1", text:"1.7.1 → 1.7.1 (Refresh)"},
+        return [{tag:"refresh804", oldVersion:"8.0.4", newVersion:"8.0.4", text:"8.0.4 (Refresh)"},
+            {tag:"refresh171", oldVersion:"1.7.1", newVersion:"1.7.1", text:"1.7.1 (Refresh)"},
             {tag:"new", oldVersion:"1.7.1", newVersion:"1.7.2", text:"1.7.1 → 1.7.2"},
             {tag:"revisions", oldVersion:"Revision abc123", newVersion:"Revision def456", text:"Revision abc123 → Revision def456"},
             {tag:"missing", oldVersion:"", newVersion:"", text:" → "}]
@@ -395,7 +477,141 @@ TestCase {
         backend.updates = {state:"ready", items:[Object.assign(row("Alpha", "user"), data)]}
         const list = findChild(page(), "updatesList")
         tryVerify(function() { return list.itemAtIndex(0) !== null })
-        compare(findChild(list.itemAtIndex(0), "updateVersion").text, data.text)
+        const label = findChild(list.itemAtIndex(0), "updateVersion")
+        compare(label.Accessible.name, data.text)
+        compare(label.textFormat, Text.RichText)
+        verify(label.text.indexOf('<font color=') >= 0)
+        if (data.oldVersion && data.oldVersion === data.newVersion) {
+            compare(label.text.split('<font color=').length - 1, 1)
+            verify(label.text.indexOf("→") < 0)
+        } else {
+            verify(label.text.indexOf("<br/>↓<br/>")>=0)
+            verify(label.text.indexOf("→")<0)
+        }
+    }
+    function test_long_headers_keep_compact_cards_data() {
+        return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
+    }
+    function test_cards_share_compact_size_and_preserve_scan_order() {
+        main.width = 1180
+        open()
+        const shortApp = Object.assign(row("Firefox", "user"), {developer:"Mozilla"})
+        const longApp = row("org.mozilla.firefox.Locale", "user")
+        backend.updates = {state:"ready",items:[longApp,shortApp]}
+        const view = findChild(page(), "updatesList")
+        tryVerify(() => view.itemAtIndex(0) && view.itemAtIndex(1))
+        waitForPolish(view);wait(50)
+        const longCard = view.itemAtIndex(0), shortCard = view.itemAtIndex(1)
+        compare(shortCard.modelData.key, shortApp.key)
+        compare(longCard.modelData.key, longApp.key)
+        compare(shortCard.width, page().cardWidth(shortApp))
+        compare(longCard.width, page().cardWidth(longApp))
+        compare(longCard.width, shortCard.width)
+        compare(shortCard.width,main.appCardWidth)
+        compare(shortCard.height, longCard.height)
+        const shortWidth = shortCard.width
+        backend.updates = {state:"ready",items:[shortApp]}
+        waitForPolish(view);wait(30)
+        compare(view.itemAtIndex(0).width, shortWidth)
+    }
+    function test_unqueued_scan_order_stays_stable_with_many_cards() {
+        open()
+        const items=Array.from({length:50},(_,index)=>row("App"+index,"user"))
+        backend.updates={state:"ready",items:items}
+        const view=findChild(page(),"updatesList")
+        tryCompare(view,"count",50)
+        for(let index=0;index<6;index++) {
+            tryVerify(()=>view.itemAtIndex(index)!==null)
+            compare(view.itemAtIndex(index).modelData.key,items[index].key)
+        }
+    }
+    function test_queue_order_overrides_scan_order() {
+        open()
+        const alpha=row("Alpha","user"),beta=row("Beta","user")
+        backend.updates={state:"ready",items:[alpha,beta]}
+        backend.jobs=[Object.assign({},beta,{index:0,action:"update",active:true,queued:false,queuePosition:1}),
+            Object.assign({},alpha,{index:1,action:"update",active:true,queued:true,queuePosition:2})]
+        const view=findChild(page(),"updatesList")
+        tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).modelData.key===beta.key)
+        waitForPolish(view);wait(30)
+        const first=view.itemAtIndex(0).mapToItem(view.contentItem,0,0)
+        compare(first.y,0)
+        compare(first.x,0)
+        compare(view.itemAtIndex(1).modelData.key,alpha.key)
+        backend.jobs=backend.jobs.map(job=>Object.assign({},job,{progress:0.5}))
+        compare(view.itemAtIndex(0).modelData.key,beta.key)
+    }
+    function test_independent_cards_virtualize_and_scroll_data() {
+        return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
+    }
+    function test_independent_cards_virtualize_and_scroll(data) {
+        main.width=1180; main.height=760
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        try {
+            open()
+            backend.updates={state:"ready",items:Array.from({length:200},(_,i)=>row(i%2 ? "org.mozilla.firefox.Locale "+i : "Firefox "+i,"user"))}
+            const view=findChild(page(),"updatesList")
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+            wait(100)
+            let loaded=0
+            for(let i=0;i<200;i++) if(view.itemAtIndex(i)) loaded++
+            verify(loaded<30,"Only nearby cards should instantiate controls")
+            const a=view.itemAtIndex(0),b=view.itemAtIndex(1)
+            const ap=a.mapToItem(view.contentItem,0,0),bp=b.mapToItem(view.contentItem,0,0)
+            verify(ap.x+a.width<=bp.x || bp.x+b.width<=ap.x || ap.y+a.height<=bp.y || bp.y+b.height<=ap.y)
+            view.contentY=view.contentHeight-view.height
+            tryVerify(()=>view.itemAtIndex(199)!==null)
+            tryVerify(()=>view.itemAtIndex(0)===null)
+            view.contentY=0
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+        } finally { main.contentItem.LayoutMirroring.enabled=false }
+    }
+    function test_long_headers_keep_compact_cards(data) {
+        main.width = 980
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        try {
+            open()
+            const app = Object.assign(row("org.mozilla.firefox.Locale", "user"),
+                {developer:"A publisher with a longer name", oldVersion:"<old&>", newVersion:"<new&>"})
+            backend.updates = {state:"ready",items:[app]}
+            const grid = findChild(page(), "updatesList")
+            tryVerify(() => grid.itemAtIndex(0) !== null)
+            waitForPolish(grid); wait(50)
+            const card = grid.itemAtIndex(0)
+            const title = findChild(card, "updateAppName")
+            const author = findChild(card, "updateAppPublisher")
+            verify(title.lineCount <= 2)
+            verify(author.lineCount <= 2)
+            compare(card.width,main.appCardWidth)
+            verify(card.height >= card.cardContentHeight)
+            const version = findChild(card, "updateVersion")
+            verify(version.text.indexOf("&lt;old&amp;&gt;") >= 0)
+            verify(version.text.indexOf("&lt;new&amp;&gt;") >= 0)
+        } finally { main.contentItem.LayoutMirroring.enabled = false }
+    }
+    function test_changed_permissions_orange_contrast_data() {
+        return [{tag:"dark-ltr",background:"#202326",foreground:"#ffffff",rtl:false},
+            {tag:"dark-rtl",background:"#202326",foreground:"#ffffff",rtl:true},
+            {tag:"light-ltr",background:"#eff0f1",foreground:"#202326",rtl:false},
+            {tag:"light-rtl",background:"#eff0f1",foreground:"#202326",rtl:true}]
+    }
+    function test_changed_permissions_orange_contrast(data) {
+        const oldBackground=main.palette.window,oldForeground=main.palette.windowText
+        try {
+            main.palette.window=data.background;main.palette.windowText=data.foreground
+            main.contentItem.LayoutMirroring.enabled=data.rtl
+            open()
+            backend.updates={state:"ready",items:[Object.assign(row("Alpha","user"),{permissions:{state:"changed",groups:[]}})]}
+            const view=findChild(page(),"updatesList")
+            tryVerify(()=>view.itemAtIndex(0)!==null)
+            const card=view.itemAtIndex(0),label=findChild(card,"updatePermissionsStatus")
+            verify(label.visible)
+            verify(label.color.r>label.color.g && label.color.g>label.color.b)
+            verify(ThemeColors.contrast(label.color,card.color)>=4.5)
+        } finally {
+            main.palette.window=oldBackground;main.palette.windowText=oldForeground
+            main.contentItem.LayoutMirroring.enabled=false
+        }
     }
     function test_permission_status_data() {
         return [{tag:"unchanged", state:"unchanged", runtime:false, visible:false, text:""},
@@ -435,11 +651,17 @@ TestCase {
             const list = findChild(page(), "updatesList")
             tryVerify(() => list.itemAtIndex(0) && list.itemAtIndex(1))
             const first = list.itemAtIndex(0), second = list.itemAtIndex(1)
+            compare(findChild(first, "updateVersion").font.pixelSize, 13)
+            compare(findChild(second, "updateVersion").font.pixelSize, 16)
             const permissionButton = findChild(first, "viewUpdatePermissionChanges")
             verify(permissionButton.visible)
             verify(!findChild(second, "updatePermissionsStatus").visible)
             verify(!findChild(second, "viewUpdatePermissionChanges").visible)
             waitForPolish(page()); waitForRendering(permissionButton)
+            const icon = findChild(first, "updateAppIcon")
+            const title = findChild(first, "updateAppName")
+            const iconPosition = icon.mapToItem(first, 0, 0)
+            const titlePosition = title.mapToItem(first, data.rtl ? title.width : 0, 0)
             mouseClick(permissionButton)
             const dialog = findChild(page(), "appPermissionsDialog")
             tryCompare(dialog, "opened", true)
@@ -447,10 +669,21 @@ TestCase {
             backend.jobs = [
                 {index:0, key:alpha.key, action:"update", active:true, queued:false, progress:0.4,
                     status:"Downloading…", phase:"download", operations:[{ref:"Alpha", commit:"a"}]},
-                {index:1, key:beta.key, action:"update", active:true, queued:true, status:"Queued"}]
+                {index:1, key:beta.key, action:"update", active:true, queued:true, status:"Queued", queuePosition:2, queueTotal:2}]
             verify(page().updating)
+            compare(findChild(second, "updateVersion").font.pixelSize, 13)
             tryCompare(dialog, "visible", false)
-            for (const control of ["selectAllUpdates", "updatesDownloadSummary", "installUpdatesButton"])
+            waitForPolish(page())
+            const runningIcon=icon.mapToItem(first,0,0)
+            const runningTitle=title.mapToItem(first,data.rtl ? title.width : 0,0)
+            fuzzyCompare(data.rtl ? runningIcon.x+icon.width : runningIcon.x,
+                data.rtl ? first.width-12 : 12,1)
+            verify(data.rtl ? runningIcon.x>iconPosition.x : runningIcon.x<iconPosition.x)
+            verify(data.rtl ? runningTitle.x>titlePosition.x : runningTitle.x<titlePosition.x)
+            const labelAfter=title.mapToItem(first,0,0)
+            fuzzyCompare(data.rtl ? runningIcon.x-(labelAfter.x+title.width)
+                : labelAfter.x-(runningIcon.x+icon.width),14,1)
+            for (const control of ["selectAllUpdates", "updatesDownloadSummary"])
                 verify(!findChild(page(), control).visible, control + " hidden")
             for (const card of [first, second]) {
                 verify(!findChild(card, "selectUpdate-" + card.modelData.key).visible)
@@ -458,8 +691,15 @@ TestCase {
                 verify(!findChild(card, "viewUpdatePermissionChanges").visible)
             }
             verify(findChild(first, "updateJobProgress").visible)
-            compare(findChild(second, "updateJobStatus").text, "Queued…")
+            compare(findChild(second, "updateJobStatus").text, data.rtl ? "Pending… \u20662/2\u2069" : "Pending… 2/2")
             verify(findChild(second, "updateJobStatus").visible)
+            verify(findChild(second, "queuedPositionLabel")===null)
+            wait(60)
+            const queued = findChild(second, "updateJobStatus")
+            const bar = findChild(first, "overallInstallProgress")
+            fuzzyCompare(queued.mapToItem(second, queued.width / 2, queued.height / 2).x, second.width / 2, 1)
+            fuzzyCompare(queued.mapToItem(second, 0, queued.height / 2).y,
+                         bar.mapToItem(first, 0, bar.height / 2).y, 1)
             backend.updates = Object.assign({}, backend.updates, {items:[beta]})
             backend.jobs = [
                 Object.assign({}, backend.jobs[0], {active:false, status:"Complete"}),
@@ -490,20 +730,25 @@ TestCase {
         open(); ready()
         const list = findChild(page(), "updatesList")
         const card = list.itemAtIndex(0), other = list.itemAtIndex(1)
-        const label = findChild(card, "updateJobStatus"), progress = findChild(card, "updateJobProgress")
+        let label = findChild(card, "updateJobStatus")
+        const progress = findChild(card, "updateJobProgress")
         const bar = findChild(progress, "overallInstallProgress")
         const queued = {key:"user:Alpha", action:"update", active:true, queued:true, progress:data.progress, status:"Queued"}
         backend.jobs = [queued]
-        verify(label.visible); compare(label.text, "Queued…"); verify(!progress.visible && !bar.visible)
+        label = findChild(card, "updateJobStatus")
+        verify(label.visible); compare(label.text, "Pending…"); verify(!progress.visible && !bar.visible)
         verify(label.font.bold); compare(label.color, main.textColor)
         verify(!findChild(other, "updateJobStatus").visible)
         backend.jobs = [Object.assign({}, queued, {queued:false, progress:0.5, status:"Updating…"})]
+        label = findChild(card, "updateJobStatus")
         verify(progress.visible); compare(bar.value, 0.5); compare(label.text, "Updating…")
         verify(!label.font.bold); compare(label.color, main.mutedTextColor)
         backend.jobs = [queued]
-        verify(!progress.visible); compare(label.text, "Queued…")
+        label = findChild(card, "updateJobStatus")
+        verify(!progress.visible); compare(label.text, "Pending…")
         verify(label.font.bold); compare(label.color, main.textColor)
         backend.jobs = [Object.assign({}, queued, {cancelling:true, status:"Cancelling…"})]
+        label = findChild(card, "updateJobStatus")
         compare(label.text, "Cancelling…"); verify(!progress.visible)
         verify(!label.font.bold); compare(label.color, main.mutedTextColor)
         backend.jobs = [Object.assign({}, queued, {active:false, queued:false, failed:true, status:"Failed", error:"Connection lost"})]
@@ -531,7 +776,7 @@ TestCase {
             status:"Dependency: shared\nDownloading…", operations:[{ref:"Alpha", commit:"a", downloadBytes:100}]}
         backend.jobs = [job]; waitForPolish(page()); wait(30)
         verify(progress.visible && bar.visible && !bar.indeterminate)
-        compare(findChild(progress, "queuePositionLabel").text, "App 2/5")
+        compare(findChild(progress, "queuePositionLabel").text, data.rtl ? "\u20662/5\u2069" : "2/5")
         verify(findChild(progress, "queuePositionLabel").visible)
         compare(bar.value, 0.5); compare(findChild(bar,"progressActivity"), null)
         compare(bytes.text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)"); verify(bytes.visible)
@@ -665,13 +910,29 @@ TestCase {
         compare(findChild(page(), "updateDates").text,
             "Apps were last updated: 22/09/2026 11:00")
     }
+    function test_centered_status_text_is_larger_data() {
+        return [
+            {tag:"up-to-date",state:"ready",error:"",skipped:[]},
+            {tag:"unavailable-sources",state:"ready",error:"",skipped:[{name:"Unavailable source"}]},
+            {tag:"cancelled",state:"cancelled",error:"",skipped:[]},
+            {tag:"error",state:"error",error:"Fixture error",skipped:[]}]
+    }
+    function test_centered_status_text_is_larger(data) {
+        main.width=720;open()
+        backend.updates={state:data.state,items:[],error:data.error,skipped:data.skipped}
+        const label=findChild(page(),"updatesEmpty")
+        waitForPolish(page())
+        verify(label.visible)
+        fuzzyCompare(label.font.pointSize,baseFont.pointSize*1.25,0.01)
+        verify(label.contentWidth<=label.width+1)
+    }
     function test_empty_error_and_busy() {
         open(); backend.updates = {state:"ready", items:[], error:"Offline source"}
         verify(findChild(page(), "updatesEmpty").text.indexOf("up to date") < 0)
         backend.updates = {state:"ready", items:[]}
         compare(findChild(page(), "updatesEmpty").text, "Your apps are up to date.")
         ready(); backend.busy = true
-        verify(!findChild(page(), "installUpdatesButton").enabled)
+        verify(!findChild(page(), "updateActionButton").enabled)
         verify(!findChild(page(), "selectAllUpdates").enabled)
     }
     function test_unavailable_sources_are_not_offered() {
@@ -681,10 +942,9 @@ TestCase {
         verify(findChild(page(), "updatesSkipped").text.indexOf("Firefox") >= 0)
         verify(!findChild(page(), "updatesError").visible)
         verify(findChild(page(), "updatesEmpty").text.indexOf("Your apps are up to date") < 0)
-        verify(!findChild(page(), "installUpdatesButton").enabled)
         backend.updates = Object.assign({}, backend.updates, {items:[row("Available app", "user")]})
         compare(page().selected.length, 1)
-        verify(findChild(page(), "installUpdatesButton").enabled)
+        verify(findChild(page(), "updateActionButton").enabled)
     }
     function test_layout_data() { return [{tag:"small", width:720, height:520}, {tag:"normal", width:1180, height:760}, {tag:"large", width:1920, height:1080}] }
     function test_layout(data) {
@@ -692,19 +952,19 @@ TestCase {
         const list = findChild(page(), "updatesList")
         verify(list.width > 0 && list.height >= 100, "Leave room for update cards")
         verify(page().width < main.width)
-        const title = findChild(page(), "appUpdatesTitle"), check = findChild(page(), "checkForUpdatesButton")
+        const title = findChild(page(), "appUpdatesTitle"), check = findChild(page(), "updateActionButton")
         verify(title.contentWidth <= title.width + 1, "App Updates title fits")
         const titlePoint = title.mapToItem(page(), 0, 0), checkPoint = check.mapToItem(page(), 0, 0)
         verify(checkPoint.x >= titlePoint.x + title.width || checkPoint.y >= titlePoint.y + title.height,
             "Longer title and check button must not overlap")
-        for (const name of ["checkForUpdatesButton", "selectAllUpdates", "installUpdatesButton"]) {
+        for (const name of ["updateActionButton", "selectAllUpdates", "updateActionButton"]) {
             const button = findChild(page(), name)
             const point = button.mapToItem(page(), 0, 0)
             verify(point.x >= 0 && point.x + button.width <= page().width, name + " must fit beside the sidebar")
         }
         backend.selectUpdate("user:Alpha", false)
         waitForPolish(page())
-        const selectedButton = findChild(page(), "installUpdatesButton")
+        const selectedButton = findChild(page(), "updateActionButton")
         compare(selectedButton.text, "Update selected apps")
         const selectedPoint = selectedButton.mapToItem(page(), 0, 0)
         verify(selectedPoint.x >= 0 && selectedPoint.x + selectedButton.width <= page().width,

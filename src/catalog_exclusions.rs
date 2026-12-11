@@ -35,7 +35,8 @@ impl Exclusions {
             && !parts[2].is_empty() && !parts[3].is_empty()).then(|| parts[1]);
         let excluded = self.matches_id(appstream_id)
             || bundle_id.is_some_and(|id| self.matches_id(id));
-        excluded && !is_installed(normalize(bundle_id.unwrap_or(appstream_id)))
+        let identity = bundle_id.unwrap_or(appstream_id);
+        excluded && !is_installed(identity) && !is_installed(normalize(identity))
     }
 }
 

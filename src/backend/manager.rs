@@ -1,13 +1,14 @@
 //! Desktop state machine. Qt executes transport commands and renders properties;
 //! it does not choose sources, plan jobs, validate requests, or manage the cache.
 mod apps;
+mod extensions;
 mod catalog_state;
 mod images;
 mod navigation;
 mod queue;
 mod recovery_state;
 mod update_state;
-use super::{bytes, flag, normalized_id, number, progress, rows, storage, text};
+use super::{app_id, bytes, flag, normalized_id, number, progress, rows, storage, text};
 use serde_json::{json, Map, Value};
 use std::{
     collections::{HashMap, VecDeque},
@@ -88,7 +89,7 @@ impl Manager {
         let properties = json!({"jobs":[],"review":{},"recovery":{"items":[],"error":"","checking":false,"saving":false,"notice":0},"busy":false,"backgroundWorkPending":false,
             "installedApps":[],"installedLoading":true,"installedError":"","iconRevision":0,
             "installSizes":{},"appPermissions":{},"appAddons":{},"screenshotFiles":{},
-            "updates":{"state":"idle","status":"","skipped":[],"error":"","lastChecked":"","lastUpdated":""},"updateItems":[],
+            "updates":{"state":"idle","progress":0,"phase":"","target":"","status":"","skipped":[],"error":"","lastChecked":"","lastUpdated":""},"updateItems":[],
             "catalog":[],"catalogLoading":false,"catalogProgress":0,"catalogSourcesUnavailable":false,
             "repositories":[],"sourcesBusy":false,"sourceInputStatus":"","sourcesError":"","popularity":super::popularity::cached()});
         let mut manager = Self {
@@ -326,7 +327,7 @@ impl Manager {
     }
     fn catalog_app(&self, id: &str) -> Option<&Value> {
         self.metadata
-            .get(normalized_id(id))
+            .get(id).or_else(|| self.metadata.get(normalized_id(id)))
             .and_then(|index| self.properties["catalog"].get(*index))
     }
     fn finish_envelope(&mut self, result: Value) -> Value {
@@ -445,6 +446,7 @@ impl Manager {
             "changeAddon" => self.change_addon(arg(0).as_str().unwrap_or(""), arg(1) == true),
             "checkForUpdates" => self.check_updates(),
             "cancelUpdateCheck" => self.cancel_updates(),
+            "discardUpdateCheck" => self.discard_updates(),
             "selectUpdate" => {
                 self.select_update(Some(arg(0).as_str().unwrap_or("")), arg(1) == true)
             }
@@ -470,13 +472,14 @@ impl Manager {
                 }
             }
             "cancelAll" => self.cancel_all(),
-            "clearFailedJob" => {
+            "clearFailedJob" | "clearFinishedJob" => {
                 if let Some(index) = arg(0)
                     .as_u64()
                     .and_then(|index| usize::try_from(index).ok())
                 {
                     if let Some(job) = self.jobs.get_mut(index) {
-                        if flag(job, "failed")
+                        if (action == "clearFinishedJob" || flag(job, "failed"))
+                            && !job.is_null()
                             && !flag(job, "active")
                             && text(job, "action") != "uninstall"
                         {

@@ -101,7 +101,7 @@ Page {
     }
     function catalogId(app) {
         const ref = String(app.flatpakRef || "").split("/")
-        return ref.length === 4 ? ref[1] : String(app.id).replace(/\.desktop$/, "")
+        return ref.length === 4 ? ref[1] : window.appId(app)
     }
     readonly property var recommendedApps: {
         const available = {}
@@ -502,7 +502,7 @@ Page {
                     text: "×"
                     font.pixelSize: 20
                     focusPolicy: Qt.NoFocus
-                    palette.buttonText: window.mutedTextColor
+                    palette.buttonText: "#e53935"
                     Accessible.name: qsTr("Clear search and return home")
                     onClicked: {
                         page.openCategory("All Apps")
@@ -955,8 +955,9 @@ Page {
                         onClicked: window.openApp(app)
                     }
                 }
-                ListView {
+                CardFlowView {
                     id: installedList
+                    installedCards: true
                     EmptySpaceFocus { parent: installedList }
                     objectName: "installedList"
                     visible: page.installedView
@@ -978,8 +979,7 @@ Page {
                             installedList.restoringScroll = false
                         })
                     }
-                    reuseItems: true
-                    cacheBuffer: 200
+                    widthFor: function(model) { return window.appCardWidth }
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: PageScrollBar {
                         objectName: "installedPageScrollBar"
@@ -987,11 +987,8 @@ Page {
                         anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.right: parent.right
                         visible: installedList.visible && size < 1
                     }
-                    PageWheelScroll { scrollTarget: installedList }
                     delegate: InstalledRow {
-                        required property var modelData
-                        width: ListView.view.width
-                        app: modelData
+                        app: parent && parent.cardModel ? parent.cardModel.modelData || ({}) : ({})
                         onClicked: window.openApp(app)
                     }
                 }
@@ -1011,13 +1008,22 @@ Page {
                 retryEnabled: !!window.backend && !window.backend.busy
                 onRetryRequested: window.backend.refreshSources(true)
             }
+            LoadingStatus {
+                objectName: "catalogLoadingIndicator"
+                anchors.centerIn: parent
+                width: Math.min(600, parent.width-48)
+                visible: !page.installedView && !page.catalogBlocked && window.catalog.length===0 && page.catalogListLoading
+                text: qsTr("Loading...")
+                value: window.catalogProgress
+                progressObjectName: "catalogLoadingProgress"
+            }
             PageStatusLabel {
                 objectName: "catalogEmptyMessage"
                 textFormat: Text.PlainText
                 anchors.centerIn: parent
                 width: parent.width - 48
                 wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter
-                visible: !page.catalogBlocked && (page.installedView ? !window.installedLoading && (window.installedError || page.installedMatches.length === 0)
+                visible: !page.catalogBlocked && !( !page.installedView && window.catalog.length===0 && page.catalogListLoading) && (page.installedView ? !window.installedLoading && (window.installedError || page.installedMatches.length === 0)
                                             : page.visibleApps.length === 0)
                 text: page.installedView && window.installedError ? window.installedError
                       : !page.installedView && window.catalog.length === 0

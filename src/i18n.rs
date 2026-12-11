@@ -45,6 +45,21 @@ pub fn format(source: &str, arguments: &[&str]) -> String {
     substitute(&translate(source), arguments, TRANSLATIONS.get().is_some_and(|data| data.rtl))
 }
 
+// Format presentation text without changing canonical worker state or app IDs.
+pub fn job_status(status: &str) -> String {
+    if let Some((dependency, rest)) = status.strip_prefix("Dependency: ").and_then(|s| s.split_once('\n')) {
+        return format!("{}{}\n{}", translate("Dependency: "),
+            format("%1", &[dependency]), job_status(rest));
+    }
+    if let Some(name) = status.strip_prefix("Closing ").and_then(|s| s.strip_suffix('…')) {
+        return format("Closing %1…", &[name]);
+    }
+    if let Some(size) = status.strip_prefix("Downloading… ").and_then(|s| s.strip_suffix(" received")) {
+        return format("Downloading… %1 received", &[size]);
+    }
+    translate(status)
+}
+
 fn substitute(template: &str, arguments: &[&str], rtl: bool) -> String {
     let mut result = String::new();
     let mut remaining = template;
@@ -116,6 +131,7 @@ mod tests {
         let english: HashMap<String, String> = serde_json::from_slice(&std::fs::read(root.join("en.json")).unwrap()).unwrap();
         for entry in std::fs::read_dir(root).unwrap() {
             let path = entry.unwrap().path();
+            if path.file_name().is_some_and(|name| name.to_string_lossy().starts_with("._")) { continue; }
             if path.extension().is_none_or(|extension| extension != "json") { continue; }
             let entries: HashMap<String, String> = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
             let name = path.file_stem().unwrap().to_str().unwrap();

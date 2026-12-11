@@ -307,5 +307,15 @@
   "Working…": "در حال کار…",
   "Deleting sandbox data and resetting permissions…": "در حال حذف داده‌های محیط ایزوله و بازنشانی مجوزها…",
   "The Flatpak worker stopped unexpectedly": "فرایند Flatpak به‌طور غیرمنتظره متوقف شد",
-  "User": "کاربر"
+  "User": "کاربر",
+  "Cancel installing %1": "نصب %1 لغو شود",
+  "Cancel updating %1": "به‌روزرسانی %1 لغو شود",
+  "Cancel removing %1": "حذف %1 لغو شود",
+  "Do you want to cancel the installation of %1?": "آیا می‌خواهید نصب %1 را لغو کنید؟",
+  "Do you want to cancel the update of %1?": "آیا می‌خواهید به‌روزرسانی %1 را لغو کنید؟",
+  "Do you want to cancel the removal of %1?": "آیا می‌خواهید حذف %1 را لغو کنید؟",
+  "Closing %1…": "در حال بستن %1…",
+  "Downloading… %1 received": "در حال بارگیری… %1 دریافت شد",
+  "App Extensions": "افزونه‌های برنامه‌ها",
+  "View extensions list": "نمایش فهرست افزونه‌ها"
 }

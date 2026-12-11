@@ -119,6 +119,6 @@ GridLayout {
         visible: buttons.actions.running && !buttons.actions.removing
         text: qsTr("Cancel")
         icon.name: "dialog-cancel"
-        onClicked: window.backend.cancelJob(buttons.actions.job.index)
+        onClicked: window.requestCancelJob(buttons.actions.job.index)
     }
 }

@@ -307,5 +307,15 @@
   "Working…": "Виконання…",
   "Deleting sandbox data and resetting permissions…": "Видалення даних пісочниці й скидання дозволів…",
   "The Flatpak worker stopped unexpectedly": "Робочий процес Flatpak несподівано завершився",
-  "User": "Користувач"
+  "User": "Користувач",
+  "Cancel installing %1": "Скасувати встановлення %1",
+  "Cancel updating %1": "Скасувати оновлення %1",
+  "Cancel removing %1": "Скасувати видалення %1",
+  "Do you want to cancel the installation of %1?": "Ви хочете скасувати встановлення %1?",
+  "Do you want to cancel the update of %1?": "Ви хочете скасувати оновлення %1?",
+  "Do you want to cancel the removal of %1?": "Ви хочете скасувати видалення %1?",
+  "Closing %1…": "Закриття %1…",
+  "Downloading… %1 received": "Завантаження… отримано %1",
+  "App Extensions": "Розширення застосунків",
+  "View extensions list": "Переглянути список розширень"
 }
