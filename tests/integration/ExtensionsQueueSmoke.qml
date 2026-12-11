@@ -37,12 +37,14 @@ AppCenter.Main {
    }else if(main.stage===4){
     if(!main.backendJobs.length)return
     main.check(main.downloadQueue.displayJobs.length===main.appCount,"extensions excluded from visible jobs")
+    main.check(!!main.extensionProgress && main.extensionProgress.total===4,"extension denominator includes all four runtimes")
     const view=probe.findChild(main,"downloadJobs")
     if(view) view.contentY=(main.ticks%10<5) ? 0 : Math.max(0,view.contentHeight-view.height)
     if(main.backendJobs.some(job=>job.failed)){main.check(false,JSON.stringify(main.backendJobs.filter(job=>job.failed)));Qt.exit(3);return}
     if(main.backendJobs.some(job=>job.active))return
     main.check(main.backendJobs.filter(job=>job.extension).length===1,"only independent runtime got an internal job")
     main.check(main.backendJobs.filter(job=>!job.extension).every(job=>job.queueTotal===main.appCount),"visible queue denominator")
+    main.check(main.extensionProgress.completed===4,"all four extensions completed")
     main.check(main.updateItems.length===0,"completed update rows removed")
     main.check(main.updateExtensionCard===null,"no leftover informational update card")
     main.check(!!main.queueExtensionCard,"queue retains extension history")
