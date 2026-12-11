@@ -9,6 +9,7 @@ TestCase {
     QtObject {
         id: backend
         property var jobs: []
+        property var updates: ({})
         property var review: ({})
         property var installedApps: []
         property bool installedLoading: false
@@ -82,16 +83,68 @@ TestCase {
         backend.installedApps=[]
     }
     AppCenter.DownloadQueue { id: extensionQueue; groupExtensions: true }
+    function test_extension_queue_versions_survive_a_new_scan(){
+        const reference="runtime/org.example.Shared/x86_64/stable"
+        const saved={installation:"user",flatpakRef:reference,name:"Shared",oldVersion:"1.0",newVersion:"2.0",downloadBytes:100}
+        backend.jobs=[{index:0,id:"org.example.App",action:"update",installation:"user",active:false,
+            extensionVersions:[saved],operations:[{ref:reference,commit:"new"}]}]
+        backend.updates={extensions:[Object.assign({},saved,{oldVersion:"99",newVersion:"100"})]}
+        compare(main.queueExtensions[0].oldVersion,"1.0")
+        compare(main.queueExtensions[0].newVersion,"2.0")
+        backend.updates={}
+        compare(main.queueExtensions[0].oldVersion,"1.0")
+        backend.jobs=[]
+    }
     function test_grouping_preserves_explicit_addon_installs() {
         extensionQueue.jobs=[
             {index:0,action:"update",active:true,flatpakRef:"runtime/org.example.Runtime/x86_64/stable"},
             {index:1,action:"update",active:true,flatpakRef:"app/org.example.App/x86_64/stable"},
             {index:2,action:"install",active:true,addon:true,flatpakRef:"runtime/org.example.App.Plugin/x86_64/stable"}]
-        compare(extensionQueue.activeCount,3)
+        compare(extensionQueue.allActiveCount,3)
+        compare(extensionQueue.activeCount,2)
         compare(extensionQueue.displayActiveCount,2)
         compare(extensionQueue.displayJobs.length,2)
         compare(extensionQueue.displayJobs[1].index,2)
         extensionQueue.jobs=[]
+    }
+    function test_extensions_do_not_change_app_queue_progress(){
+        extensionQueue.jobs=[
+            {index:0,action:"update",active:false,queueBatch:2,flatpakRef:"app/org.example.App/x86_64/stable"},
+            {index:1,action:"update",active:true,queued:false,progress:0.25,queueBatch:2,flatpakRef:"runtime/org.example.Runtime/x86_64/stable"}]
+        compare(extensionQueue.activeCount,0)
+        compare(extensionQueue.allActiveCount,1)
+        compare(extensionQueue.runningCount,0)
+        compare(extensionQueue.batchJobs.length,1)
+        compare(extensionQueue.progress,1)
+        extensionQueue.completionSeen=false;extensionQueue.markViewed()
+        verify(!extensionQueue.completionSeen,"Extension work must not announce premature queue completion")
+        extensionQueue.jobs=[]
+    }
+    function test_queue_version_details_data(){
+        return [{tag:"update",action:"update",oldVersion:"1.0",newVersion:"2.0",refresh:false,visible:true},
+            {tag:"refresh",action:"update",oldVersion:"1.0",newVersion:"1.0",refresh:true,visible:true},
+            {tag:"addition",action:"update",oldVersion:"",newVersion:"2.0",refresh:false,visible:true},
+            {tag:"install",action:"install",oldVersion:"1.0",newVersion:"2.0",refresh:false,visible:false}]
+    }
+    function test_queue_version_details(data){
+        backend.jobs=[{index:41,id:"org.example.Version",name:"Version test",flatpakRef:"app/org.example.Version/x86_64/stable",
+            active:false,action:data.action,oldVersion:data.oldVersion,newVersion:data.newVersion}]
+        main.showDownloads();const stack=findChild(main,"navigationStack");tryCompare(stack,"busy",false)
+        const label=findChild(stack.currentItem,"downloadJobVersion")
+        compare(label.visible,data.visible)
+        compare(label.text.indexOf("(Refresh)")>=0,data.refresh)
+        compare(label.text.indexOf("↓")>=0,!!data.oldVersion && !data.refresh)
+        backend.jobs=[]
+    }
+    function test_finished_extension_card_hides_size(){
+        backend.jobs=[{index:42,id:"org.example.Runtime",name:"Runtime",flatpakRef:"runtime/org.example.Runtime/x86_64/stable",
+            action:"update",extension:true,active:false,oldVersion:"1.0",newVersion:"2.0",downloadBytes:100}]
+        main.showDownloads();const stack=findChild(main,"navigationStack");tryCompare(stack,"busy",false)
+        const label=findChild(stack.currentItem,"queueExtensionsSize")
+        verify(!!label);verify(!label.visible)
+        main.extensionProgressOverride={active:true,queued:true,total:1,completed:0,progress:0}
+        verify(label.visible)
+        main.extensionProgressOverride=null;backend.jobs=[]
     }
     function test_completed_dependency_has_clear_instead_of_open() {
         backend.jobs=[{index:12,id:"org.gnome.Platform",name:"GNOME Platform",flatpakRef:"runtime/org.gnome.Platform/x86_64/49",action:"update",active:false,failed:false,operations:[]}]
@@ -846,7 +899,7 @@ TestCase {
         compare(findChild(page, "completedOperationsLabel"), null)
         compare(findChild(page, "downloadBytesLabel").color, main.textColor)
         compare(findChild(page, "overallPercentageLabel").color, main.textColor)
-        compare(findChild(page, "downloadBytesLabel").text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
+        compare(findChild(page, "downloadBytesLabel").text.replace(/\n/g," "), "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
         verify(findChild(page, "downloadBytesLabel").visible)
         verify(!findChild(page, "appJobStatus").visible)
         verifyProgressHeader(page)
@@ -897,7 +950,7 @@ TestCase {
         backend.jobs = [Object.assign({}, job, {action: "source"})]
         card = findChild(stack.currentItem, "downloadJobProgress")
         verify(findChild(card, "downloadBytesLabel").visible)
-        compare(findChild(card, "downloadBytesLabel").text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
+        compare(findChild(card, "downloadBytesLabel").text.replace(/\n/g," "), "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
         backend.jobs = [Object.assign({}, deployment, {action: "source"})]
         card = findChild(stack.currentItem, "downloadJobProgress")
         verify(!findChild(card, "downloadBytesLabel").visible)
@@ -927,7 +980,7 @@ TestCase {
         waitForRendering(stack.currentItem)
         let label = findChild(stack.currentItem, "downloadBytesLabel")
         const expected = data.received + " / " + data.total + " (" + data.speed + ")"
-        compare(label.text, expected)
+        compare(label.text.replace(/\n/g," "), expected)
         compare(findChild(stack.currentItem, "appDownloadSize").text, data.total)
         verify(!findChild(stack.currentItem, "totalDownloadSize").visible)
         compare(findChild(stack.currentItem, "completedOperationsLabel"), null)
@@ -945,7 +998,7 @@ TestCase {
         }
         main.showDownloads(); tryCompare(stack, "busy", false)
         label = findChild(stack.currentItem, "downloadBytesLabel")
-        compare(label.text, expected)
+        compare(label.text.replace(/\n/g," "), expected)
         main.width = previousWidth
         main.showCatalog(); tryCompare(stack, "busy", false)
         backend.jobs = []

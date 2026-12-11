@@ -158,7 +158,9 @@ Page {
     function versionLabel(row) {
         const oldVersion = String(row.oldVersion || "").trim()
         const newVersion = String(row.newVersion || "").trim()
-        return oldVersion && oldVersion === newVersion
+        if (!oldVersion) return newVersion + (newVersion && row.refresh === true ? " ("+qsTr("Refresh")+")" : "")
+        if (!newVersion) return oldVersion
+        return oldVersion === newVersion
             ? newVersion + " (" + qsTr("Refresh") + ")"
             : qsTr("%1 → %2").arg(oldVersion).arg(newVersion)
     }
@@ -465,6 +467,10 @@ Page {
                                 objectName: "updateJobProgress"
                                 Layout.fillWidth: true
                                 job: updateRow.job
+                            }
+                            ExtensionProgress {
+                                Layout.fillWidth: true
+                                visible: !!modelData.extensionGroup && !!window.extensionProgress && window.extensionProgress.active
                             }
                             Item { visible: updateRow.queuedStatus; Layout.preferredHeight: queuedFooter.implicitHeight + 12 }
                         }

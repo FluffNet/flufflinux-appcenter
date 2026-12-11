@@ -24,6 +24,8 @@ fn display_job(job: &Value) -> Value {
                 "downloadBytes",
                 "receivedBytes",
                 "downloadProgress",
+                "installedCommit",
+                "action",
             ][..],
         ),
     ] {
@@ -105,6 +107,9 @@ impl Manager {
             "sourceReviewed",
             "addon",
             "extension",
+            "extensionVersions",
+            "oldVersion",
+            "newVersion",
             "oldCommit",
             "commit",
             "scanPlan",
@@ -148,7 +153,7 @@ impl Manager {
         let mut positions = HashMap::new();
         let mut visible = vec![];
         for job in &self.jobs {
-            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") && !flag(job,"extension") {
+            if !job.is_null() && !flag(job, "cancelled") && !flag(job, "prepareOnly") && !extensions::job_is_extension(job) {
                 *totals.entry(number(job, "queueBatch")).or_insert(0u64) += 1;
             }
         }
@@ -158,13 +163,18 @@ impl Manager {
             }
             let batch = number(item, "queueBatch");
             let position = positions.entry(batch).or_insert(0u64);
-            if !flag(item,"extension") { *position += 1; }
+            if !extensions::job_is_extension(item) { *position += 1; }
             if flag(item, "hidden") {
                 continue;
             }
             let mut job = display_job(item);
-            job["queuePosition"] = if flag(item,"extension") { 0.into() } else { (*position).into() };
-            job["queueTotal"] = totals.get(&batch).copied().unwrap_or(0).into();
+            if extensions::job_is_extension(item) {
+                let (completed,total)=extensions::counts(&self.jobs,batch);
+                job["queuePosition"]=completed.into();job["queueTotal"]=total.into();
+            } else {
+                job["queuePosition"]=(*position).into();
+                job["queueTotal"]=totals.get(&batch).copied().unwrap_or(0).into();
+            }
             if !flag(&job, "addon") {
                 job["icon"] = self
                     .catalog_app(text(&job, "id"))
@@ -220,6 +230,10 @@ impl Manager {
                 for key in ["queuePosition", "queueTotal"] {
                     shown[key] = self.properties["jobs"][row][key].clone();
                 }
+                if extensions::job_is_extension(&shown) {
+                    let (completed,total)=extensions::counts(&self.jobs,number(&shown,"queueBatch"));
+                    shown["queuePosition"]=completed.into();shown["queueTotal"]=total.into();
+                }
                 if !flag(&shown, "addon") {
                     shown["icon"] = if shown["id"] != self.properties["jobs"][row]["id"]
                         || flag(&self.properties["jobs"][row], "addon")
@@ -256,6 +270,11 @@ impl Manager {
     // Do not rebuild/copy the growing queue for every selected update.
     pub(super) fn enqueue_request(&mut self, mut request: Value) -> bool {
         if request["action"] == "update" {
+            let known=request.get("extensionVersions").filter(|value| value.is_array())
+                .unwrap_or(&self.properties["updates"]["extensions"]);
+            if !rows(&request["plan"]).is_empty() {
+                request["extensionVersions"]=extensions::history(&request,rows(known));
+            }
             // The resolved plan can shrink after earlier jobs deploy shared
             // runtimes. Keep the original scan identity separate so Updates
             // can still attach the live job and distinguish later scans.
@@ -553,6 +572,8 @@ impl Manager {
                 if self.jobs[index]["action"] == "update" {
                     self.requests[index]["plan"] = message["operations"].clone();
                     patch["plan"] = message["operations"].clone();
+                    let known=self.jobs[index]["extensionVersions"].clone();
+                    patch["extensionVersions"]=extensions::history(&self.requests[index],rows(&known));
                     if !text(message, "targetRef").is_empty() {
                         self.requests[index]["targetRef"] = message["targetRef"].clone();
                         patch["targetRef"] = message["targetRef"].clone();
@@ -925,7 +946,7 @@ impl Manager {
                     && !flag(job, "cancelled")
                     && active_batches.contains(&number(job, "queueBatch"))
                 {
-                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"extension":flag(job,"extension"),"cancelled":flag(job,"cancelled")})
+                    json!({"index":index,"queueBatch":job["queueBatch"],"hidden":true,"extension":flag(job,"extension"),"failed":flag(job,"failed"),"receivedBytes":job["receivedBytes"],"downloadTotalBytes":job["downloadTotalBytes"],"cancelled":flag(job,"cancelled")})
                 } else {
                     Value::Null
                 };
@@ -973,6 +994,35 @@ mod tests {
         manager.retry_job(0);
         assert_eq!(manager.jobs[1]["scanPlan"], identity);
         assert_eq!(manager.requests[1]["plan"], json!([]));
+    }
+    #[test]
+    fn app_queue_totals_exclude_runtime_updates_even_without_extension_flag() {
+        let mut manager=Manager::new(vec![]);
+        manager.jobs=vec![
+            json!({"index":0,"queueBatch":1,"action":"update","flatpakRef":"app/org.example.App/x86_64/stable","active":true}),
+            json!({"index":1,"queueBatch":1,"action":"update","flatpakRef":"runtime/org.example.Runtime/x86_64/stable","active":true}),
+            json!({"index":2,"queueBatch":1,"action":"install","addon":true,"flatpakRef":"runtime/org.example.Plugin/x86_64/stable","active":true})];
+        manager.publish_jobs();
+        assert_eq!(manager.properties["jobs"][0]["queuePosition"],1);
+        assert_eq!(manager.properties["jobs"][0]["queueTotal"],2);
+        assert_eq!(manager.properties["jobs"][2]["queuePosition"],2);
+        assert_eq!(manager.properties["jobs"][2]["queueTotal"],2);
+        assert_eq!(manager.properties["jobs"][1]["queueTotal"],1);
+    }
+    #[test]
+    fn version_history_survives_rescan_and_finished_display_compaction() {
+        let mut manager=Manager::new(vec![]);
+        let reference="runtime/org.example.Shared/x86_64/stable";
+        manager.merge("updates",json!({"extensions":[{"installation":"user","flatpakRef":reference,"oldVersion":"1.0","newVersion":"2.0","commit":"new"}]}));
+        let mut input=request("org.example.App");input["action"]="update".into();
+        input["plan"]=json!([{"ref":reference,"commit":"new","downloadBytes":100,"action":"update"}]);
+        manager.enqueue_request(input);
+        manager.merge("updates",json!({"extensions":[]}));
+        let mut shown=display_job(&manager.jobs[0]);shown["active"]=false.into();
+        let finished=display_job(&shown);
+        assert_eq!(finished["extensionVersions"][0]["oldVersion"],"1.0");
+        assert_eq!(finished["extensionVersions"][0]["newVersion"],"2.0");
+        assert!(finished["extensionVersions"][0].get("plan").is_none());
     }
     #[test]
     fn completed_app_keeps_queued_runtime_rows_until_their_own_jobs_finish() {
@@ -1093,7 +1143,7 @@ mod tests {
         assert_eq!(
             shown["operations"],
             json!([{"ref":"runtime/a.b.Runtime/x86_64/stable","commit":"def",
-            "downloadBytes":1000,"receivedBytes":500,"downloadProgress":0.5}])
+            "downloadBytes":1000,"receivedBytes":500,"downloadProgress":0.5,"action":"update"}])
         );
         assert_eq!(manager.jobs[0]["operations"], operations);
         assert_eq!(manager.requests[0]["plan"], plan);

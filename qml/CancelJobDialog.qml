@@ -7,8 +7,14 @@ Dialog {
     id: dialog
     objectName: "cancelJobDialog"
     property var requestedJob: null
-    readonly property var currentJob: requestedJob ? window.backendJobs.find(job => job.index === requestedJob.index
+    readonly property var currentJob: requestedJob && requestedJob.extensions ? (window.extensionProgress && window.extensionProgress.queueBatch===requestedJob.queueBatch ? window.extensionProgress : null) : requestedJob ? window.backendJobs.find(job => job.index === requestedJob.index
         && job.id === requestedJob.id && job.action === requestedJob.action) || null : null
+    function requestExtensions(batch) {
+        const progress=window.extensionProgress
+        if(!progress || !progress.active || progress.queueBatch!==batch || (progress.queued && progress.started!==true)) return
+        requestedJob={extensions:true,queueBatch:batch,action:"update",name:qsTranslate("AppCenter","App Extensions")}
+        open()
+    }
     function request(index) {
         const job=window.backendJobs.find(job=>job.index===index && job.active && !job.cancelling)
         if (!job) return
@@ -20,7 +26,8 @@ Dialog {
     })
     onAccepted: {
         if (window.backend && currentJob && currentJob.active && !currentJob.cancelling)
-            window.backend.cancelJob(currentJob.index)
+            if(requestedJob.extensions) window.backend.cancelExtensionUpdates(requestedJob.queueBatch)
+            else window.backend.cancelJob(currentJob.index)
     }
     onClosed: requestedJob=null
     onOpened: rejectButton.forceActiveFocus(Qt.TabFocusReason)

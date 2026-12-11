@@ -22,6 +22,7 @@ ColumnLayout {
         color: window.textColor
     }
     RowLayout {
+        id: transferRow
         Layout.fillWidth: true
         visible: progress.planned && !progress.removing
         spacing: 12
@@ -30,18 +31,27 @@ ColumnLayout {
             objectName: "downloadBytesLabel"
             Layout.fillWidth: true
             Layout.minimumWidth: 0
+            Layout.preferredWidth: transferMeasure.advanceWidth
             Layout.alignment: Qt.AlignTop
             visible: !!progress.job && progress.job.hasDownload === true
                      && progress.job.downloadComplete !== true
-            text: qsTr("%1 / %2 (%3)").arg(progress.job ? progress.job.downloadedSize || "" : "")
-                                    .arg(progress.job ? progress.job.downloadTotalSize || "" : "")
-                                    .arg(progress.job ? progress.job.downloadSpeed || "" : "")
+            readonly property string singleLineText: qsTr("%1 / %2 (%3)")
+                .arg(progress.job ? progress.job.downloadedSize || "" : "")
+                .arg(progress.job ? progress.job.downloadTotalSize || "" : "")
+                .arg(progress.job ? progress.job.downloadSpeed || "" : "")
+            TextMetrics { id: transferMeasure; font: downloadBytes.font; text: downloadBytes.singleLineText }
+            // Measure the original line, never the already-wrapped text. Move
+            // the whole parenthesized speed so the unit cannot trail behind.
+            text: transferMeasure.advanceWidth > progress.width - (percentage.visible ? percentage.implicitWidth + transferRow.spacing : 0) + 0.5
+                ? singleLineText.replace(/\s+\(([^)]*)\)$/, "\n($1)") : singleLineText
+            textFormat: Text.PlainText
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             color: window.textColor
         }
         Item { Layout.fillWidth: true; visible: !downloadBytes.visible }
         Label {
+            id: percentage
             objectName: "overallPercentageLabel"
             Layout.alignment: Qt.AlignTop | Qt.AlignRight
             horizontalAlignment: Text.AlignRight

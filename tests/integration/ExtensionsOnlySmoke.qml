@@ -28,7 +28,7 @@ AppCenter.Main {
     if(!main.backendJobs.length || main.backendJobs.some(job=>job.active))return
     main.check(main.backendJobs.every(job=>!job.failed),"runtime-only update succeeded")
     main.check(main.downloadQueue.displayJobs.length===0,"runtime excluded from queue count")
-    main.check(main.backendJobs[0].queueTotal===0,"no artificial position")
+    main.check(main.backendJobs[0].queueTotal===1 && main.backendJobs[0].queuePosition===1,"extension notification uses its own completion count")
     main.check(main.updateItems.length===0 && main.updateExtensionCard===null,"no leftover update card")
     main.check(!!main.queueExtensionCard,"informational queue history retained")
     Qt.exit(main.failed ? 4 : 0)
