@@ -120,6 +120,32 @@ TestCase {
         verify(!extensionQueue.completionSeen,"Extension work must not announce premature queue completion")
         extensionQueue.jobs=[]
     }
+    function test_queue_version_details_data(){
+        return [{tag:"update",action:"update",oldVersion:"1.0",newVersion:"2.0",refresh:false,visible:true},
+            {tag:"refresh",action:"update",oldVersion:"1.0",newVersion:"1.0",refresh:true,visible:true},
+            {tag:"addition",action:"update",oldVersion:"",newVersion:"2.0",refresh:false,visible:true},
+            {tag:"install",action:"install",oldVersion:"1.0",newVersion:"2.0",refresh:false,visible:false}]
+    }
+    function test_queue_version_details(data){
+        backend.jobs=[{index:41,id:"org.example.Version",name:"Version test",flatpakRef:"app/org.example.Version/x86_64/stable",
+            active:false,action:data.action,oldVersion:data.oldVersion,newVersion:data.newVersion}]
+        main.showDownloads();const stack=findChild(main,"navigationStack");tryCompare(stack,"busy",false)
+        const label=findChild(stack.currentItem,"downloadJobVersion")
+        compare(label.visible,data.visible)
+        compare(label.text.indexOf("(Refresh)")>=0,data.refresh)
+        compare(label.text.indexOf("↓")>=0,!!data.oldVersion && !data.refresh)
+        backend.jobs=[]
+    }
+    function test_finished_extension_card_hides_size(){
+        backend.jobs=[{index:42,id:"org.example.Runtime",name:"Runtime",flatpakRef:"runtime/org.example.Runtime/x86_64/stable",
+            action:"update",extension:true,active:false,oldVersion:"1.0",newVersion:"2.0",downloadBytes:100}]
+        main.showDownloads();const stack=findChild(main,"navigationStack");tryCompare(stack,"busy",false)
+        const label=findChild(stack.currentItem,"queueExtensionsSize")
+        verify(!!label);verify(!label.visible)
+        main.extensionProgressOverride={active:true,queued:true,total:1,completed:0,progress:0}
+        verify(label.visible)
+        main.extensionProgressOverride=null;backend.jobs=[]
+    }
     function test_completed_dependency_has_clear_instead_of_open() {
         backend.jobs=[{index:12,id:"org.gnome.Platform",name:"GNOME Platform",flatpakRef:"runtime/org.gnome.Platform/x86_64/49",action:"update",active:false,failed:false,operations:[]}]
         backend.installedApps=[]

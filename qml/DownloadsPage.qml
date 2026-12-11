@@ -1,5 +1,6 @@
 import QtQuick
 import "QueueText.js" as QueueText
+import "VersionDisplay.js" as VersionDisplay
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -208,6 +209,17 @@ Page {
                         }
                         HoverHandler { cursorShape: detailsButton.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
                     }
+                    Label {
+                        objectName: "downloadJobVersion"
+                        Layout.fillWidth: true
+                        visible: modelData.action === "update" && !modelData.extensionGroup && text.length > 0
+                        text: VersionDisplay.markup(modelData, window.darkMode, window.surfaceColor,
+                            window.textColor, qsTranslate("AppCenter", "Refresh"), true)
+                        textFormat: Text.RichText
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WrapAnywhere
+                        color: window.textColor
+                    }
                     FluffButton {
                         visible: !!modelData.extensionGroup
                         Layout.alignment: Qt.AlignHCenter
@@ -217,7 +229,8 @@ Page {
                         onClicked: window.openExtensions(true)
                     }
                     Label {
-                        visible: !!modelData.extensionGroup
+                        objectName: "queueExtensionsSize"
+                        visible: !!modelData.extensionGroup && !!window.extensionProgress && window.extensionProgress.active === true
                         Layout.alignment: Qt.AlignHCenter
                         text: qsTranslate("AppCenter", "Size: %1").arg(window.formatDownloadBytes(modelData.downloadBytes))
                         color: window.mutedTextColor
