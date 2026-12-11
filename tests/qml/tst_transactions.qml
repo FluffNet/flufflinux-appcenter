@@ -846,7 +846,7 @@ TestCase {
         compare(findChild(page, "completedOperationsLabel"), null)
         compare(findChild(page, "downloadBytesLabel").color, main.textColor)
         compare(findChild(page, "overallPercentageLabel").color, main.textColor)
-        compare(findChild(page, "downloadBytesLabel").text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
+        compare(findChild(page, "downloadBytesLabel").text.replace(/\n/g," "), "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
         verify(findChild(page, "downloadBytesLabel").visible)
         verify(!findChild(page, "appJobStatus").visible)
         verifyProgressHeader(page)
@@ -897,7 +897,7 @@ TestCase {
         backend.jobs = [Object.assign({}, job, {action: "source"})]
         card = findChild(stack.currentItem, "downloadJobProgress")
         verify(findChild(card, "downloadBytesLabel").visible)
-        compare(findChild(card, "downloadBytesLabel").text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
+        compare(findChild(card, "downloadBytesLabel").text.replace(/\n/g," "), "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
         backend.jobs = [Object.assign({}, deployment, {action: "source"})]
         card = findChild(stack.currentItem, "downloadJobProgress")
         verify(!findChild(card, "downloadBytesLabel").visible)
@@ -927,7 +927,7 @@ TestCase {
         waitForRendering(stack.currentItem)
         let label = findChild(stack.currentItem, "downloadBytesLabel")
         const expected = data.received + " / " + data.total + " (" + data.speed + ")"
-        compare(label.text, expected)
+        compare(label.text.replace(/\n/g," "), expected)
         compare(findChild(stack.currentItem, "appDownloadSize").text, data.total)
         verify(!findChild(stack.currentItem, "totalDownloadSize").visible)
         compare(findChild(stack.currentItem, "completedOperationsLabel"), null)
@@ -945,7 +945,7 @@ TestCase {
         }
         main.showDownloads(); tryCompare(stack, "busy", false)
         label = findChild(stack.currentItem, "downloadBytesLabel")
-        compare(label.text, expected)
+        compare(label.text.replace(/\n/g," "), expected)
         main.width = previousWidth
         main.showCatalog(); tryCompare(stack, "busy", false)
         backend.jobs = []

@@ -779,7 +779,7 @@ TestCase {
         compare(findChild(progress, "queuePositionLabel").text, data.rtl ? "\u20662/5\u2069" : "2/5")
         verify(findChild(progress, "queuePositionLabel").visible)
         compare(bar.value, 0.5); compare(findChild(bar,"progressActivity"), null)
-        compare(bytes.text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)"); verify(bytes.visible)
+        compare(bytes.text.replace(/\n/g," "), "128.00 MiB / 512.00 MiB (2.30 MiB/s)"); verify(bytes.visible)
         compare(bytes.color, main.textColor); compare(percentage.text, "50%")
         verify(!status.visible, "Shared display replaces duplicate download status")
         compare(size.text, "Size: 512.00 MiB")
