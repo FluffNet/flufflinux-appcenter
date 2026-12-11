@@ -99,11 +99,33 @@ pub(super) fn requests(items: &[Value]) -> Vec<Value> {
 pub(super) fn job_is_extension(job: &Value) -> bool {
     flag(job,"extension") || (job["action"]=="update" && is_extension(job))
 }
+// Count distinct extensions across the whole batch, including dependencies
+// already deployed by application transactions. A runtime may occur in several
+// app plans but must contribute only once to the displayed total.
 pub(super) fn counts(jobs: &[Value], batch: u64) -> (u64,u64) {
-    let jobs: Vec<_>=jobs.iter().filter(|job| job_is_extension(job) && number(job,"queueBatch")==batch && !flag(job,"cancelled")).collect();
-    (jobs.iter().filter(|job| !flag(job,"active") && !flag(job,"failed")).count() as u64,jobs.len() as u64)
+    let mut extensions=std::collections::HashMap::<String,bool>::new();
+    for (index,job) in jobs.iter().enumerate().filter(|(_,job)| job["action"]=="update" && number(job,"queueBatch")==batch && !flag(job,"cancelled")) {
+        let done=!flag(job,"active") && !flag(job,"failed");
+        let scope=text(job,"installation");
+        let mut add=|reference:&str| {
+            if reference.starts_with("runtime/") {
+                extensions.entry(identity(scope,reference)).and_modify(|value| *value|=done).or_insert(done);
+            }
+        };
+        for row in rows(&job["extensionVersions"]) { add(text(row,"flatpakRef")); }
+        for key in ["operations","plan","scanPlan"] {
+            for op in rows(&job[key]) { add(text(op,"ref")); }
+        }
+        if job_is_extension(job) {
+            let reference=text(job,"flatpakRef");
+            if reference.starts_with("runtime/") { add(reference); }
+            else { extensions.insert(format!("{scope}:job:{index}"),done); }
+        }
+    }
+    (extensions.values().filter(|done| **done).count() as u64,extensions.len() as u64)
 }
 pub(super) fn progress(jobs: &[Value]) -> Value {
+    let jobs_all=jobs;
     let extension = |job: &&Value| job_is_extension(job);
     let Some(batch) = jobs.iter().filter(extension).map(|job| number(job,"queueBatch")).max() else { return Value::Null };
     let jobs: Vec<_> = jobs.iter().filter(extension).filter(|job| number(job,"queueBatch")==batch && !flag(job,"cancelled")).collect();
@@ -121,7 +143,8 @@ pub(super) fn progress(jobs: &[Value]) -> Value {
     let fraction=if completed==jobs.len() { 1.0 } else if total>0 { (received as f64/total as f64).clamp(0.0,0.99) } else { work_fraction };
     let started=jobs.iter().any(|job| !flag(job,"queued"));
     let current=running.copied().unwrap_or(&Value::Null).clone();
-    json!({"queueBatch":batch,"completed":completed,"total":jobs.len(),"queueTotal":0,
+    let (batch_completed,batch_total)=counts(jobs_all,batch);
+    json!({"queueBatch":batch,"completed":batch_completed,"total":batch_total,"queueTotal":0,
         "active":active>0,"queued":active>0 && !started,"started":started,"progress":fraction,
         "progressPercent":(fraction*100.0).floor() as u64,
         "operations":[{}],"phase":current["phase"],"progressIndeterminate":flag(&current,"progressIndeterminate"),
@@ -153,6 +176,19 @@ mod tests {
         let mut finished=jobs.clone();finished[2]["active"]=false.into();finished[3]["active"]=false.into();
         assert_eq!(progress(&finished)["progress"],1.0);assert!(!flag(&progress(&finished),"active"));
         finished[3]["failed"]=true.into();assert!(progress(&finished)["progress"].as_f64().unwrap()<1.0);
+    }
+    #[test] fn extension_count_includes_app_owned_runtimes_and_deduplicates_shared_refs(){
+        let mut jobs=vec![
+            json!({"action":"update","queueBatch":9,"installation":"user","active":false,"extensionVersions":[{"flatpakRef":"runtime/a.b.One/x86_64/stable"},{"flatpakRef":"runtime/a.b.Two/x86_64/stable"}]}),
+            json!({"action":"update","queueBatch":9,"installation":"user","active":false,"extensionVersions":[{"flatpakRef":"runtime/a.b.One/x86_64/stable"}]}),
+            json!({"action":"update","queueBatch":9,"installation":"user","extension":true,"flatpakRef":"runtime/a.b.Three/x86_64/stable","active":true,"queued":false}),
+            json!({"action":"update","queueBatch":9,"installation":"user","extension":true,"flatpakRef":"runtime/a.b.Four/x86_64/stable","active":true,"queued":true})];
+        assert_eq!(counts(&jobs,9),(2,4));assert_eq!(progress(&jobs)["total"],4);
+        jobs[2]["active"]=false.into();
+        assert_eq!(counts(&jobs,9),(3,4));assert_eq!(progress(&jobs)["completed"],3);
+        jobs[3]["active"]=false.into();assert_eq!(counts(&jobs,9),(4,4));
+        jobs[3]["installation"]="system".into();jobs[3]["flatpakRef"]="runtime/a.b.One/x86_64/stable".into();
+        assert_eq!(counts(&jobs,9),(4,4),"same ref in different scopes is separate");
     }
     #[test] fn extension_cancel_is_scoped_to_the_confirmed_batch(){
         let mut manager=Manager::new(vec![]);
