@@ -34,6 +34,8 @@
   "Apps for %1": "Appar for %1",
   "Apps were last updated: %1": "Appane vart sist oppdaterte: %1",
   "Back": "Tilbake",
+  "Cancel All": "Avbryt alle",
+  "Cancel all running and queued tasks?": "Avbryta alle oppgåver som køyrer eller står i kø?",
   "Cancel": "Avbryt",
   "Cancelling…": "Avbryt…",
   "Cannot Connect to Sources": "Kan ikkje kopla til kjeldene",

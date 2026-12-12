@@ -16,21 +16,28 @@ ToolButton {
     readonly property bool unreadResult: window.downloadQueue.allActiveCount === 0
                                         && !window.downloadQueue.completionSeen
     visible: window.downloadQueue.buttonVisible
-    contentItem: Row {
-        spacing: control.spacing
-        DownloadArrow {
-            width: 24; height: 24
-            anchors.verticalCenter: parent.verticalCenter
-            color: window.textColor
-        }
-        Label {
-            anchors.verticalCenter: parent.verticalCenter
-            text: control.text
-            font: control.font
-            color: window.textColor
+    contentItem: Item {
+        implicitWidth: row.implicitWidth
+        implicitHeight: row.implicitHeight
+        Row {
+            id: row
+            objectName: "queueButtonContent"
+            anchors.centerIn: parent
+            spacing: control.spacing
+            DownloadArrow {
+                width: 24; height: 24
+                anchors.verticalCenter: parent.verticalCenter
+                color: window.textColor
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: control.text
+                font: control.font
+                color: window.textColor
+            }
         }
     }
-    bottomPadding: 8
+    topPadding: 8; bottomPadding: 8
     Accessible.name: window.downloadQueue.allActiveCount === 0
         ? (window.downloadQueue.hasError ? qsTr("Queue finished with errors") : qsTr("Queue complete"))
         : window.downloadQueue.activeCount === 0 ? qsTranslate("AppCenter", "App Extensions")

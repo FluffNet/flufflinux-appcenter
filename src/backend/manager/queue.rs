@@ -484,6 +484,37 @@ impl Manager {
         if !self.jobs.get(index).is_some_and(|job| flag(job, "active")) {
             return;
         }
+        self.mark_cancelled(index);
+        self.publish_jobs();
+        if !flag(&self.jobs[index], "prepareOnly") {
+            self.queue_changed();
+        }
+        self.release_finished_jobs();
+    }
+    pub(super) fn cancel_downloads(&mut self, batch: u64) {
+        // Match the Queue page, including grouped extensions. Uninstalls and
+        // local file previews can run alongside downloads in the same session.
+        let mut changed = false;
+        for index in 0..self.jobs.len() {
+            let job = &self.jobs[index];
+            if flag(job, "active")
+                && !flag(job, "prepareOnly")
+                && !flag(job, "hidden")
+                && job["action"] != "uninstall"
+                && job["queueBatch"] == batch
+            {
+                self.mark_cancelled(index);
+                changed = true;
+            }
+        }
+        // Publish and save once, even for large update batches.
+        if changed {
+            self.publish_jobs();
+            self.queue_changed();
+            self.release_finished_jobs();
+        }
+    }
+    fn mark_cancelled(&mut self, index: usize) {
         let running = self.job_role(index);
         if let Some(role) = running {
             if role == "install" {
@@ -493,12 +524,13 @@ impl Manager {
             self.transport(role, "close", json!({}));
             self.transport(role, "deadline", json!({"timeout":250}));
         }
-        self.patch_job(index,json!({"active":false,"queued":false,"cancelled":true,"status":"","cancelling":running.is_some()}));
-        self.clear_reviews(index);
-        if !flag(&self.jobs[index], "prepareOnly") {
-            self.queue_changed();
+        merge(&mut self.jobs[index], &json!({
+            "active": false, "queued": false, "cancelled": true,
+            "status": "", "cancelling": running.is_some()
+        }));
+        if running.is_some() || self.jobs[index]["action"] == "uninstall" {
+            self.clear_reviews(index);
         }
-        self.release_finished_jobs();
     }
     pub(super) fn cancel_all(&mut self) {
         self.cancel_updates();
@@ -1446,6 +1478,41 @@ mod tests {
         assert_eq!(manager.properties["jobs"][2]["queuePosition"], 3);
         assert_eq!(manager.tasks.len(), 1);
     }
+    #[test]
+    fn cancel_downloads_stops_the_confirmed_batch_and_keeps_history_and_other_work() {
+        let mut manager = Manager::new(vec![]);
+        manager.enqueue_request(request("a.b.Done"));
+        manager.jobs[0]["active"] = false.into();
+        manager.enqueue(request("a.b.Running"));
+        manager.enqueue(request("a.b.Queued"));
+        manager.enqueue(json!({
+            "id": "a.b.Extension", "action": "update", "installation": "user",
+            "flatpakRef": "runtime/a.b.Extension/x86_64/stable"
+        }));
+        manager.enqueue(json!({"id":"a.b.Remove","action":"uninstall","installation":"user"}));
+        manager.enqueue(json!({"action":"source","source":"file:///tmp/test.flatpakref",
+            "prepareOnly":true,"hidden":true}));
+        let batch = manager.batch;
+        manager.initial();
+        manager.dispatch("cancelDownloads", &json!([batch - 1]));
+        assert!(flag(&manager.jobs[1], "active"));
+
+        let response = manager.dispatch("cancelDownloads", &json!([batch]));
+        assert!(flag(&manager.jobs[1], "cancelling"));
+        assert!(manager.jobs[2].is_null() && manager.jobs[3].is_null());
+        assert!(flag(&manager.jobs[4], "active") && flag(&manager.jobs[5], "active"));
+        assert_eq!(manager.properties["review"]["jobIndex"], 4);
+        assert_eq!(manager.properties["jobs"][0]["id"], "a.b.Done");
+        assert_eq!(rows(&manager.properties["jobs"]).len(), 2);
+        let writes: Vec<_> = rows(&response["commands"]).iter()
+            .filter(|command| command["command"] == "write").collect();
+        assert_eq!(writes.len(), 1);
+        assert_eq!(writes[0]["role"], "install");
+        assert_eq!(writes[0]["data"], "{\"cancel\":true}\n");
+        let repeat = manager.dispatch("cancelDownloads", &json!([batch]));
+        assert!(!rows(&repeat["commands"]).iter().any(|cmd| cmd["command"] == "write"));
+    }
+
     #[test]
     fn cancellation_cannot_be_resurrected_by_buffered_progress() {
         let mut manager = Manager::new(vec![]);

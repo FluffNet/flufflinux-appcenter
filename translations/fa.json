@@ -34,6 +34,8 @@
   "Apps for %1": "برنامه‌های %1",
   "Apps were last updated: %1": "آخرین به‌روزرسانی برنامه‌ها: %1",
   "Back": "بازگشت",
+  "Cancel All": "لغو همه",
+  "Cancel all running and queued tasks?": "همهٔ کارهای در حال اجرا و در صف لغو شوند؟",
   "Cancel": "لغو",
   "Cancelling…": "در حال لغو…",
   "Cannot Connect to Sources": "اتصال به منابع ممکن نیست",

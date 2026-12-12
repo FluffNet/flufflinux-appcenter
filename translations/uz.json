@@ -34,6 +34,8 @@
   "Apps for %1": "%1 uchun ilovalar",
   "Apps were last updated: %1": "Ilovalar oxirgi marta yangilangan: %1",
   "Back": "Orqaga",
+  "Cancel All": "Barchasini bekor qilish",
+  "Cancel all running and queued tasks?": "Bajarilayotgan va navbatdagi barcha vazifalar bekor qilinsinmi?",
   "Cancel": "Bekor qilish",
   "Cancelling…": "Bekor qilinmoqda…",
   "Cannot Connect to Sources": "Manbalarga ulanib bo‘lmadi",

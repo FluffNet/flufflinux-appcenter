@@ -34,6 +34,8 @@
   "Apps for %1": "Aplacaidean airson %1",
   "Apps were last updated: %1": "Chaidh na h-aplacaidean ùrachadh mu dheireadh: %1",
   "Back": "Air ais",
+  "Cancel All": "Sguir dhiubh uile",
+  "Cancel all running and queued tasks?": "A bheil thu airson sgur de gach saothair a tha a’ ruith no sa chiudha?",
   "Cancel": "Sguir dheth",
   "Cancelling…": "A' sgur dheth…",
   "Cannot Connect to Sources": "Cha ghabh ceangal ris na tùsan",

@@ -34,6 +34,8 @@
   "Apps for %1": "%1 కోసం యాప్‌లు",
   "Apps were last updated: %1": "యాప్‌లు చివరిగా నవీకరించబడిన సమయం: %1",
   "Back": "వెనుకకు",
+  "Cancel All": "అన్నీ రద్దు చేయి",
+  "Cancel all running and queued tasks?": "నడుస్తున్న మరియు వరుసలో ఉన్న పనులన్నింటినీ రద్దు చేయాలా?",
   "Cancel": "రద్దుచేయి",
   "Cancelling…": "రద్దుచేస్తోంది…",
   "Cannot Connect to Sources": "మూలాలకు అనుసంధానించలేము",

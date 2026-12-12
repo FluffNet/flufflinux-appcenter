@@ -34,6 +34,8 @@
   "Apps for %1": "Ứng dụng cho %1",
   "Apps were last updated: %1": "Ứng dụng được cập nhật lần cuối: %1",
   "Back": "Quay lại",
+  "Cancel All": "Hủy tất cả",
+  "Cancel all running and queued tasks?": "Hủy tất cả tác vụ đang chạy và đang chờ trong hàng đợi?",
   "Cancel": "Hủy",
   "Cancelling…": "Đang hủy…",
   "Cannot Connect to Sources": "Không thể kết nối với các nguồn",

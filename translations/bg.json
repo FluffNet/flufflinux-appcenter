@@ -34,6 +34,8 @@
   "Apps for %1": "Приложения за %1",
   "Apps were last updated: %1": "Приложенията са обновени последно: %1",
   "Back": "Назад",
+  "Cancel All": "Отмяна на всички",
+  "Cancel all running and queued tasks?": "Отмяна на всички изпълнявани и чакащи задачи?",
   "Cancel": "Отказ",
   "Cancelling…": "Отменяне…",
   "Cannot Connect to Sources": "Няма връзка с източниците",
