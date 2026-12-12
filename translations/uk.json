@@ -34,6 +34,8 @@
   "Apps for %1": "Застосунки для %1",
   "Apps were last updated: %1": "Застосунки востаннє оновлено: %1",
   "Back": "Назад",
+  "Cancel All": "Скасувати все",
+  "Cancel all running and queued tasks?": "Скасувати всі завдання, що виконуються або чекають у черзі?",
   "Cancel": "Скасувати",
   "Cancelling…": "Скасування…",
   "Cannot Connect to Sources": "Не вдалося з'єднатися з джерелами",

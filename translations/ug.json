@@ -34,6 +34,8 @@
   "Apps for %1": "%1 ئۈچۈن ئەپلەر",
   "Apps were last updated: %1": "ئەپ ئاخىرقى يېڭىلانغان ۋاقىت: %1",
   "Back": "قايتىش",
+  "Cancel All": "ھەممىنى بىكار قىل",
+  "Cancel all running and queued tasks?": "ئىجرا بولۇۋاتقان ۋە ئۆچرەتتىكى بارلىق ۋەزىپىنى بىكار قىلامسىز؟",
   "Cancel": "بىكار قىلىش",
   "Cancelling…": "بىكار قىلىنىۋاتىدۇ…",
   "Cannot Connect to Sources": "مەنبەلەرگە ئۇلىنالمىدى",

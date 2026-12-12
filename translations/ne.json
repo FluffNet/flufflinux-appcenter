@@ -34,6 +34,8 @@
   "Apps for %1": "%1 का लागि एपहरू",
   "Apps were last updated: %1": "एपहरू अन्तिम पटक अद्यावधिक गरिएका: %1",
   "Back": "पछाडि",
+  "Cancel All": "सबै रद्द गर्नुहोस्",
+  "Cancel all running and queued tasks?": "चलिरहेका र लाममा रहेका सबै कार्यहरू रद्द गर्ने हो?",
   "Cancel": "रद्द गर्नुहोस्",
   "Cancelling…": "रद्द गरिँदै…",
   "Cannot Connect to Sources": "स्रोतहरूसँग जडान हुन सकेन",

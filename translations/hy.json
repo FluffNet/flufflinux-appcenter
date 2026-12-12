@@ -34,6 +34,8 @@
   "Apps for %1": "%1 բաժնի հավելվածներ",
   "Apps were last updated: %1": "Հավելվածների վերջին թարմացումը՝ %1",
   "Back": "Հետ",
+  "Cancel All": "Չեղարկել բոլորը",
+  "Cancel all running and queued tasks?": "Չեղարկե՞լ բոլոր ընթացիկ և հերթագրված առաջադրանքները։",
   "Cancel": "Չեղարկել",
   "Cancelling…": "Չեղարկվում է…",
   "Cannot Connect to Sources": "Հնարավոր չէ միանալ աղբյուրներին",

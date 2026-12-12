@@ -34,6 +34,8 @@
   "Apps for %1": "%1 üçün tətbiqlər",
   "Apps were last updated: %1": "Tətbiqlər son dəfə yenilənib: %1",
   "Back": "Geri",
+  "Cancel All": "Hamısını ləğv et",
+  "Cancel all running and queued tasks?": "İcra olunan və növbədə olan bütün tapşırıqlar ləğv edilsin?",
   "Cancel": "Ləğv et",
   "Cancelling…": "Ləğv edilir…",
   "Cannot Connect to Sources": "Mənbələrə qoşulmaq mümkün deyil",

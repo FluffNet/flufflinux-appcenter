@@ -34,6 +34,8 @@
   "Apps for %1": "%1 için uygulamalar",
   "Apps were last updated: %1": "Uygulamaların son güncellenme zamanı: %1",
   "Back": "Geri",
+  "Cancel All": "Tümünü İptal Et",
+  "Cancel all running and queued tasks?": "Çalışan ve sırada bekleyen tüm görevler iptal edilsin mi?",
   "Cancel": "İptal",
   "Cancelling…": "İptal ediliyor…",
   "Cannot Connect to Sources": "Kaynaklara Bağlanılamıyor",

@@ -34,6 +34,8 @@
   "Apps for %1": "Апликације за %1",
   "Apps were last updated: %1": "Апликације су последњи пут ажуриране: %1",
   "Back": "Назад",
+  "Cancel All": "Откажи све",
+  "Cancel all running and queued tasks?": "Отказати све задатке који се извршавају или чекају у реду?",
   "Cancel": "Откажи",
   "Cancelling…": "Отказивање…",
   "Cannot Connect to Sources": "Није могуће повезивање са изворима",

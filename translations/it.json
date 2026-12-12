@@ -34,6 +34,8 @@
   "Apps for %1": "Applicazioni per %1",
   "Apps were last updated: %1": "Ultimo aggiornamento delle applicazioni: %1",
   "Back": "Indietro",
+  "Cancel All": "Annulla tutto",
+  "Cancel all running and queued tasks?": "Annullare tutte le attività in corso e in coda?",
   "Cancel": "Annulla",
   "Cancelling…": "Annullamento…",
   "Cannot Connect to Sources": "Impossibile connettersi alle fonti",

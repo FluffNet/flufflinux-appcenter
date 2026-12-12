@@ -475,6 +475,11 @@ impl Manager {
                     self.cancel_job(index as usize);
                 }
             }
+            "cancelDownloads" => {
+                if let Some(batch) = arg(0).as_u64() {
+                    self.cancel_downloads(batch);
+                }
+            }
             "retryJob" => {
                 if let Some(index) = arg(0)
                     .as_u64()

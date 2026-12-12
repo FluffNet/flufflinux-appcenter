@@ -7,8 +7,23 @@ Dialog {
     id: dialog
     objectName: "cancelJobDialog"
     property var requestedJob: null
-    readonly property var currentJob: requestedJob && requestedJob.extensions ? (window.extensionProgress && window.extensionProgress.queueBatch===requestedJob.queueBatch ? window.extensionProgress : null) : requestedJob ? window.backendJobs.find(job => job.index === requestedJob.index
-        && job.id === requestedJob.id && job.action === requestedJob.action) || null : null
+    readonly property bool allDownloads: !!requestedJob && requestedJob.allDownloads === true
+    readonly property var currentJob: {
+        if (!requestedJob) return null
+        if (allDownloads)
+            return window.downloadQueue.jobs.find(job => job.active && !job.cancelling
+                && Number(job.queueBatch || 0) === requestedJob.queueBatch) || null
+        if (requestedJob.extensions)
+            return window.extensionProgress && window.extensionProgress.queueBatch === requestedJob.queueBatch
+                ? window.extensionProgress : null
+        return window.backendJobs.find(job => job.index === requestedJob.index
+            && job.id === requestedJob.id && job.action === requestedJob.action) || null
+    }
+    function requestDownloads() {
+        if (!window.downloadQueue.allActiveCount) return
+        requestedJob = {allDownloads: true, queueBatch: window.downloadQueue.currentBatch}
+        open()
+    }
     function requestExtensions(batch) {
         const progress=window.extensionProgress
         if(!progress || !progress.active || progress.queueBatch!==batch || (progress.queued && progress.started!==true)) return
@@ -25,9 +40,10 @@ Dialog {
         if (visible && (!currentJob || !currentJob.active || currentJob.cancelling)) close()
     })
     onAccepted: {
-        if (window.backend && currentJob && currentJob.active && !currentJob.cancelling)
-            if(requestedJob.extensions) window.backend.cancelExtensionUpdates(requestedJob.queueBatch)
-            else window.backend.cancelJob(currentJob.index)
+        if (!window.backend || !currentJob || !currentJob.active || currentJob.cancelling) return
+        if (allDownloads) window.backend.cancelDownloads(requestedJob.queueBatch)
+        else if (requestedJob.extensions) window.backend.cancelExtensionUpdates(requestedJob.queueBatch)
+        else window.backend.cancelJob(currentJob.index)
     }
     onClosed: requestedJob=null
     onOpened: rejectButton.forceActiveFocus(Qt.TabFocusReason)
@@ -40,7 +56,8 @@ Dialog {
     focus: true
     closePolicy: Popup.CloseOnEscape
     padding: 20
-    title: Bidi.format(requestedJob && requestedJob.action === "install" ? qsTr("Cancel installing %1")
+    title: allDownloads ? qsTr("Cancel All")
+        : Bidi.format(requestedJob && requestedJob.action === "install" ? qsTr("Cancel installing %1")
         : requestedJob && requestedJob.action === "uninstall" ? qsTr("Cancel removing %1")
         : qsTr("Cancel updating %1"),
         [requestedJob ? requestedJob.name || requestedJob.id : ""], mirrored)
@@ -67,7 +84,8 @@ Dialog {
     contentItem: Label {
         id: message
         objectName: "cancelJobMessage"
-        text: Bidi.format(dialog.requestedJob && dialog.requestedJob.action === "install"
+        text: dialog.allDownloads ? qsTr("Cancel all running and queued tasks?")
+            : Bidi.format(dialog.requestedJob && dialog.requestedJob.action === "install"
             ? qsTr("Do you want to cancel the installation of %1?")
             : dialog.requestedJob && dialog.requestedJob.action === "uninstall"
             ? qsTr("Do you want to cancel the removal of %1?")

@@ -34,6 +34,8 @@
   "Apps for %1": "Appar för %1",
   "Apps were last updated: %1": "Apparna uppdaterades senast: %1",
   "Back": "Tillbaka",
+  "Cancel All": "Avbryt alla",
+  "Cancel all running and queued tasks?": "Avbryt alla pågående och köade uppgifter?",
   "Cancel": "Avbryt",
   "Cancelling…": "Avbryter…",
   "Cannot Connect to Sources": "Kan inte ansluta till källor",

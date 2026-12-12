@@ -34,6 +34,8 @@
   "Apps for %1": "აპლიკაციები კატეგორიაში %1",
   "Apps were last updated: %1": "აპლიკაციების ბოლო განახლება: %1",
   "Back": "უკან",
+  "Cancel All": "ყველას გაუქმება",
+  "Cancel all running and queued tasks?": "გაუქმდეს ყველა მიმდინარე და რიგში მყოფი დავალება?",
   "Cancel": "გაუქმება",
   "Cancelling…": "უქმდება…",
   "Cannot Connect to Sources": "წყაროებთან დაკავშირება შეუძლებელია",

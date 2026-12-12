@@ -34,6 +34,8 @@
   "Apps for %1": "Aplikace pro %1",
   "Apps were last updated: %1": "Poslední aktualizace aplikací: %1",
   "Back": "Zpět",
+  "Cancel All": "Zrušit vše",
+  "Cancel all running and queued tasks?": "Zrušit všechny probíhající úlohy i úlohy ve frontě?",
   "Cancel": "Zrušit",
   "Cancelling…": "Rušení…",
   "Cannot Connect to Sources": "Nelze se připojit ke zdrojům",

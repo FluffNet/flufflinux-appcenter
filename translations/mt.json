@@ -34,6 +34,8 @@
   "Apps for %1": "Apps għal %1",
   "Apps were last updated: %1": "L-apps ġew aġġornati l-aħħar: %1",
   "Back": "Lura",
+  "Cancel All": "Ikkanċella kollox",
+  "Cancel all running and queued tasks?": "Tikkanċella l-kompiti kollha li qed jitwettqu u dawk fil-kju?",
   "Cancel": "Ikkanċella",
   "Cancelling…": "Qed jikkanċella…",
   "Cannot Connect to Sources": "Ma jistax jgħaqqad mas-sorsi",

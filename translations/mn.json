@@ -34,6 +34,8 @@
   "Apps for %1": "%1 ангиллын аппууд",
   "Apps were last updated: %1": "Аппуудыг хамгийн сүүлд шинэчилсэн: %1",
   "Back": "Буцах",
+  "Cancel All": "Бүгдийг цуцлах",
+  "Cancel all running and queued tasks?": "Ажиллаж байгаа болон дараалалд байгаа бүх даалгаврыг цуцлах уу?",
   "Cancel": "Цуцлах",
   "Cancelling…": "Цуцалж байна…",
   "Cannot Connect to Sources": "Эх сурвалжуудтай холбогдож чадсангүй",

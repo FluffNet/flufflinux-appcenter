@@ -34,6 +34,8 @@
   "Apps for %1": "%1 kategoriako aplikazioak",
   "Apps were last updated: %1": "Aplikazioak azken aldiz eguneratu ziren: %1",
   "Back": "Atzera",
+  "Cancel All": "Utzi denak bertan behera",
+  "Cancel all running and queued tasks?": "Bertan behera utzi abian eta ilaran dauden zeregin guztiak?",
   "Cancel": "Utzi",
   "Cancelling…": "Bertan behera uzten…",
   "Cannot Connect to Sources": "Ezin da iturriekin konektatu",

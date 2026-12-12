@@ -34,6 +34,8 @@
   "Apps for %1": "Apiau ar gyfer %1",
   "Apps were last updated: %1": "Diweddarwyd yr apiau ddiwethaf: %1",
   "Back": "Nôl",
+  "Cancel All": "Canslo popeth",
+  "Cancel all running and queued tasks?": "Canslo pob tasg sy'n rhedeg neu yn y ciw?",
   "Cancel": "Diddymu",
   "Cancelling…": "Wrthi'n diddymu…",
   "Cannot Connect to Sources": "Methu cysylltu â'r ffynonellau",

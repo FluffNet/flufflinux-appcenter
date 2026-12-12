@@ -34,6 +34,8 @@
   "Apps for %1": "Lietotnes: %1",
   "Apps were last updated: %1": "Lietotnes pēdējo reizi atjauninātas: %1",
   "Back": "Atpakaļ",
+  "Cancel All": "Atcelt visus",
+  "Cancel all running and queued tasks?": "Vai atcelt visus pašlaik izpildāmos un rindā gaidošos uzdevumus?",
   "Cancel": "Atcelt",
   "Cancelling…": "Atceļ…",
   "Cannot Connect to Sources": "Nevar savienoties ar avotiem",

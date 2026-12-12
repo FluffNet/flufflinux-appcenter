@@ -341,6 +341,7 @@ ApplicationWindow {
     }
     function uninstallApp(app) { if (backend) backend.uninstallApp(app) }
     function requestCancelJob(index) { cancelJobDialog.request(index) }
+    function requestCancelDownloads() { cancelJobDialog.requestDownloads() }
     function requestCancelExtensions(batch) { cancelJobDialog.requestExtensions(batch) }
     Connections {
         target: window.backend

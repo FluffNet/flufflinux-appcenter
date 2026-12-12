@@ -34,6 +34,8 @@
   "Apps for %1": "%1 සඳහා යෙදුම්",
   "Apps were last updated: %1": "යෙදුම් අවසන් වරට යාවත්කාලීන කළේ: %1",
   "Back": "ආපසු",
+  "Cancel All": "සියල්ල අවලංගු කරන්න",
+  "Cancel all running and queued tasks?": "ක්‍රියාත්මක වන සහ පෝලිමේ ඇති සියලු කාර්යයන් අවලංගු කරන්නද?",
   "Cancel": "අවලංගු කරන්න",
   "Cancelling…": "අවලංගු කරමින්…",
   "Cannot Connect to Sources": "මූලාශ්‍රවලට සම්බන්ධ විය නොහැක",
