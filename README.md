@@ -106,6 +106,12 @@ The main executable is created at `target/release/flufflinux-appcenter`.
 `make` also builds the source-management helper. For an uninstalled development
 run, use `cargo run` as your regular desktop user.
 
+### Build with Nix
+
+On x86_64 or aarch64 Linux with flakes enabled, run `nix build` from the
+repository root. Launch the packaged application with
+`./result/bin/flufflinux-appcenter` from your desktop session.
+
 ## Stage for packaging
 
 ```sh
