@@ -214,7 +214,12 @@ pub fn snapshot(request: &Value, apps: Vec<Value>) -> Value {
     if stable && saved.is_some_and(|date| storage::fresh(date, now)) && !saved_cache {
         eprintln!("Could not save application-list cache; browsing remains available");
     }
-    json!({"apps":apps,"savedAt":saved.map(|date|date.to_rfc3339()).unwrap_or_default(),"cacheSaved":saved_cache})
+    let mut response = json!({
+        "savedAt": saved.map(|date| date.to_rfc3339()).unwrap_or_default(),
+        "cacheSaved": saved_cache,
+    });
+    response["apps"] = Value::Array(apps);
+    response
 }
 
 #[cfg(test)]

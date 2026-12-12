@@ -104,6 +104,7 @@ TestCase {
             searchHaystack: "penguin racing guide track reference learn every supertuxkart track fluffnet org.fluff.penguingguide games"
         }]
 
+        function appId(app) { return app.id }
         function openApp(app) { selectedApp = app }
         function findInstalled(app) { return null } // This fixture has no installed apps.
 
@@ -176,6 +177,17 @@ TestCase {
         window.searchText = "free civ"
         compare(catalogPage.visibleApps.length, 1)
         compare(catalogPage.visibleApps[0].name, "Freeciv21")
+    }
+
+    function test_compact_search_treats_query_as_literal_text() {
+        const literal = catalogPage.compactMatcher("c++[a].*\\")
+        verify(literal("learn c +\t+ [a] .\n*\\"))
+        verify(!literal("learn ca"))
+        verify(catalogPage.compactMatcher("élan")("un é\u00a0lan"))
+        const longQuery = "a".repeat(80)
+        const longMatch = catalogPage.compactMatcher(longQuery)
+        verify(longMatch("a ".repeat(80)))
+        verify(!longMatch("a ".repeat(79)))
     }
 
     function test_space_insensitive_match_uses_the_requested_rank() {

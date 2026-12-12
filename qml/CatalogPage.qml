@@ -233,6 +233,7 @@ Page {
             ? recommendedApps.map(app => page.catalogId(app)) : []
         const query = window.searchText.trim().toLowerCase()
         const compactQuery = page.compactSearchText(query)
+        const compactMatch = compactQuery ? page.compactMatcher(compactQuery) : null
         const activeCategory = query ? window.searchCategoryFilter : window.selectedCategory
         const cache = catalogSelection
         const selectionKey = JSON.stringify([activeCategory, sortIndex, cliCategory, cliMimeType, showingHome])
@@ -242,17 +243,13 @@ Page {
             // Keep still-fresh catalogs from before the display-name change usable.
             const appCategory = app.category === "Audio & Video" ? "Multimedia" : app.category
             const categoryMatches = activeCategory === "All Apps" || appCategory === activeCategory
-            const compactNameMatches = compactQuery.length > 0
-                    && page.compactSearchText(app.searchName).indexOf(compactQuery) >= 0
-            const compactDescriptionMatches = compactQuery.length > 0
-                    && (page.compactSearchText(app.searchSummary).indexOf(compactQuery) >= 0
-                        || page.compactSearchText(app.searchDescription).indexOf(compactQuery) >= 0)
             return categoryMatches
                     && (!page.cliCategory || (app.categories || []).some(value => String(value).toLowerCase() === page.cliCategory.toLowerCase()))
                     && (!page.cliMimeType || (app.mimeTypes || []).some(value => String(value).toLowerCase() === page.cliMimeType))
                     && (!recommendedToOmit.length || recommendedToOmit.indexOf(page.catalogId(app)) < 0)
                     && (!query || app.searchHaystack.indexOf(query) >= 0
-                        || compactNameMatches || compactDescriptionMatches)
+                        || (compactMatch && (compactMatch(app.searchName)
+                            || compactMatch(app.searchSummary) || compactMatch(app.searchDescription))))
         })
         if (!query) {
             cache.key = selectionKey
@@ -260,7 +257,7 @@ Page {
             return matches
         }
         const scoredMatches = matches.map(function(app) {
-            return { app: app, score: page.searchScore(app, query) }
+            return { app: app, score: page.searchScore(app, query, compactQuery) }
         })
         scoredMatches.sort(function(left, right) {
             const scoreDifference = left.score - right.score
@@ -346,37 +343,45 @@ Page {
         return String(text || "").toLowerCase().replace(/\s+/g, "")
     }
 
-    function searchScore(app, query) {
+    function compactMatcher(query) {
+        // Search fields are already lowercase. Compile once per query so a
+        // miss doesn't allocate a whitespace-stripped copy of every description.
+        if (query.length > 64)
+            return text => compactSearchText(text).includes(query)
+        const literals = query.split("").map(c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))
+        const pattern = new RegExp(literals.join("\\s*"))
+        return text => pattern.test(text || "")
+    }
+
+    function searchScore(app, query, compactQuery = compactSearchText(query)) {
         const name = app.searchName
-        const compactName = compactSearchText(name)
-        const compactQuery = compactSearchText(query)
-        const summary = app.searchSummary
-        const compactSummary = compactSearchText(summary)
-        const description = app.searchDescription
-        const compactDescription = compactSearchText(description)
-        const metadata = app.searchMetadata
         if (name === query) return 0
         if (name.startsWith(query)) return 10
         if (containsWholeWord(name, query)) return 20
         if (name.indexOf(query) >= 0) return 30
+        const compactName = compactSearchText(name)
         if (compactName === compactQuery) return 34
         if (compactName.startsWith(compactQuery)) return 35
         if (compactName.indexOf(compactQuery) >= 0) return 36
+        const summary = app.searchSummary
         if (summary === query) return 40
         if (summary.startsWith(query)) return 41
         if (containsWholeWord(summary, query)) return 50
         if (summary.indexOf(query) >= 0) return 60
+        const compactSummary = compactSearchText(summary)
         if (compactSummary === compactQuery) return 61
         if (compactSummary.startsWith(compactQuery)) return 62
         if (compactSummary.indexOf(compactQuery) >= 0) return 63
+        const description = app.searchDescription
         if (description === query) return 70
         if (description.startsWith(query)) return 71
         if (containsWholeWord(description, query)) return 75
         if (description.indexOf(query) >= 0) return 80
+        const compactDescription = compactSearchText(description)
         if (compactDescription === compactQuery) return 81
         if (compactDescription.startsWith(compactQuery)) return 82
         if (compactDescription.indexOf(compactQuery) >= 0) return 83
-        if (metadata.indexOf(query) >= 0) return 90
+        if (app.searchMetadata.indexOf(query) >= 0) return 90
         return 120
     }
     header: Control {

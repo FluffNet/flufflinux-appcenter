@@ -118,18 +118,17 @@ fn run() -> Result<i32, String> {
                 last_progress = overall;
             }
         });
-        let json = appstream::to_json(&apps);
         eprintln!("APPCENTER_CATALOG_PROGRESS 96");
         if args.len() == 2 {
             let request = serde_json::from_str(&args[1]).map_err(|e| e.to_string())?;
-            let apps = serde_json::from_str(&json).map_err(|e| e.to_string())?;
+            let apps = apps.into_iter().map(appstream::App::into_snapshot).collect();
             eprintln!("APPCENTER_CATALOG_PROGRESS 98");
             let result = backend::catalog::snapshot(&request, apps);
             eprintln!("APPCENTER_CATALOG_PROGRESS 99");
             println!("{result}");
             return Ok(0);
         }
-        println!("{json}");
+        println!("{}", appstream::to_json(&apps));
         return Ok(0);
     }
     // The unprivileged worker doesn't parse the catalog or initialize a GUI.
