@@ -159,13 +159,33 @@ pub fn write_cache(
     if fingerprint.is_empty() {
         return Err(io::Error::other("Unstable source inputs"));
     }
-    let mut document = json!({"version":CACHE_VERSION,"fingerprint":fingerprint,"savedAt":saved_at.to_rfc3339(),"apps":apps});
-    document["checksum"] = checksum(&document).into();
-    let content = document.to_string();
+    // Borrow the catalog for both passes. Keep fields sorted to match the
+    // canonical JSON used by read_cache and existing version 3 snapshots.
+    #[derive(serde::Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct CacheDocument<'a> {
+        apps: &'a [Value],
+        #[serde(skip_serializing_if = "Option::is_none")]
+        checksum: Option<String>,
+        fingerprint: &'a str,
+        saved_at: String,
+        version: u32,
+    }
+    let mut document = CacheDocument {
+        apps,
+        checksum: None,
+        fingerprint,
+        saved_at: saved_at.to_rfc3339(),
+        version: CACHE_VERSION,
+    };
+    let mut content = serde_json::to_vec(&document)?;
+    document.checksum = Some(format!("{:x}", Sha256::digest(&content)));
+    content.clear();
+    serde_json::to_writer(&mut content, &document)?;
     if content.len() as u64 > CACHE_LIMIT {
         return Err(io::Error::other("Application list too large"));
     }
-    write_json(path, &document)
+    atomic_write(path, &content)
 }
 pub fn history_date(path: &Path, scope: &str, reference: &str) -> String {
     let value = read_json(path, 4 * 1024 * 1024).unwrap_or_else(|_| json!({}));
