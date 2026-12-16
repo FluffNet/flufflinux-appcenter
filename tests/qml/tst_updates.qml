@@ -193,7 +193,7 @@ TestCase {
             tryCompare(cancel, "status", 1)
             ready(); backend.busy = true
             const install = findChild(page(), "updateActionButton")
-            verify(!install.enabled); compare(install.contentItem.opacity, 0.45)
+            verify(install.enabled); compare(install.contentItem.opacity, 1)
             compare(findChild(install, "fluffButtonMonochromeIcon").color, main.textColor)
             main.networkStatus = {state:"offline", ready:true}
             verify(!findChild(root(), "updatesButton").enabled)
@@ -938,7 +938,7 @@ TestCase {
         backend.updates = {state:"ready", items:[]}
         compare(findChild(page(), "updatesEmpty").text, "Your apps are up to date.")
         ready(); backend.busy = true
-        verify(!findChild(page(), "updateActionButton").enabled)
+        verify(findChild(page(), "updateActionButton").enabled)
         verify(!findChild(page(), "selectAllUpdates").enabled)
     }
     function test_unavailable_sources_are_not_offered() {

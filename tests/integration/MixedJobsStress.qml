@@ -9,6 +9,7 @@ AppCenter.Main {
     catalogPreferences: null
     catalogStats: null
     networkStatus: ({state:"online",ready:true})
+    property int updateCount: 12
     property int phase: 0
     property int reviewed: 0
     property int priorToken: 0
@@ -49,11 +50,11 @@ AppCenter.Main {
             }
             if (main.phase===0) {
                 if (main.catalogLoading || main.installedLoading || backend.busy) return
-                main.check(main.installedApps.length===24,"24 isolated apps installed")
+                main.check(main.installedApps.length===main.updateCount+12,"24 isolated apps installed")
                 main.showUpdates();backend.checkForUpdates();main.phase=1
             } else if (main.phase===1) {
                 if (backend.updateStatus.state!=="ready" || backend.busy) return
-                main.check(main.updateItems.length===13,"12 app updates plus one shared runtime")
+                main.check(main.updateItems.length===main.updateCount+1,"12 app updates plus one shared runtime")
                 const sizeApp=main.findInstalled({id:"org.example.MixedRemove01"})
                 main.sizeTarget={id:sizeApp.id,remote:sizeApp.installedOrigin,flatpakRef:sizeApp.installedRef}
                 backend.requestInstallInfo(main.sizeTarget)

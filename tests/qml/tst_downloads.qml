@@ -41,8 +41,8 @@ TestCase {
         const textColumn = findChild(row, "downloadAppText")
         tryCompare(icon, "status", Image.Ready)
         compare(icon.source.toString(), main.iconSource(artwork))
-        compare(icon.width, 56)
-        compare(icon.height, 56)
+        compare(icon.width, 40)
+        compare(icon.height, 40)
         compare(icon.fillMode, Image.PreserveAspectFit)
         const iconPosition = icon.mapToItem(row, 0, 0)
         const titlePosition = title.mapToItem(row, 0, 0)
@@ -95,6 +95,21 @@ TestCase {
         compare(queue.hasError, true)
         compare(queue.activeCount, 0)
         compare(button.visible, true)
+    }
+    function test_queue_button_centers_its_arrow_and_label() {
+        main.showCatalog()
+        const stack = findChild(main, "navigationStack")
+        tryCompare(stack, "busy", false)
+        const button = findChild(stack.currentItem, "downloadsButton")
+        const content = findChild(button, "queueButtonContent")
+        for (const active of [true, false]) {
+            main.downloadQueue.jobs = [job("Firefox", 0.5, active, false)]
+            waitForPolish(button)
+            const center = content.mapToItem(button, content.width / 2, content.height / 2)
+            fuzzyCompare(center.x, button.width / 2, 1)
+            fuzzyCompare(center.y, button.height / 2, 1)
+        }
+        main.downloadQueue.jobs = []
     }
     function test_only_queued_hides_header_progress() {
         main.showCatalog()

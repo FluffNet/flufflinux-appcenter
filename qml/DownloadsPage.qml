@@ -67,10 +67,12 @@ Page {
             FluffSeparator { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom }
         }
         RowLayout {
+            id: toolbar
             anchors.fill: parent; anchors.margins: 12
+            readonly property real sideWidth: Math.max(backButton.implicitWidth, actions.implicitWidth)
             Item {
-                Layout.preferredWidth: Math.max(backButton.implicitWidth, clearHistory.implicitWidth)
-                Layout.preferredHeight: Math.max(backButton.implicitHeight, clearHistory.implicitHeight)
+                Layout.preferredWidth: toolbar.sideWidth
+                Layout.preferredHeight: backButton.implicitHeight
                 FluffToolButton {
                     id: backButton
                     objectName: "downloadsBackButton"
@@ -81,6 +83,7 @@ Page {
                 }
             }
             Label {
+                id: titleLabel
                 objectName: "downloadsTitle"
                 Layout.fillWidth: true
                 text: qsTr("Queue"); color: window.textColor
@@ -90,16 +93,37 @@ Page {
             }
             // Equal side columns keep the title centered on the whole page.
             Item {
-                Layout.preferredWidth: Math.max(backButton.implicitWidth, clearHistory.implicitWidth)
-                Layout.preferredHeight: Math.max(backButton.implicitHeight, clearHistory.implicitHeight)
-                FluffToolButton {
-                    id: clearHistory
-                    objectName: "clearDownloadHistoryButton"
+                Layout.preferredWidth: toolbar.sideWidth
+                Layout.preferredHeight: actions.implicitHeight
+                Row {
+                    id: actions
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Clear History")
-                    icon.name: "edit-clear-history"
-                    enabled: window.downloadQueue.jobs.some(function(job) { return !job.active })
-                    onClicked: if (window.backend) window.backend.clearDownloadHistory()
+                    spacing: 8
+                    FluffToolButton {
+                        id: cancelDownloads
+                        objectName: "cancelAllDownloadsButton"
+                        visible: window.downloadQueue.allActiveCount > 0
+                        text: qsTr("Cancel All")
+                        icon.name: "dialog-cancel"
+                        onClicked: window.requestCancelDownloads()
+                    }
+                    FluffToolButton {
+                        id: clearHistory
+                        objectName: "clearDownloadHistoryButton"
+                        readonly property string label: qsTr("Clear History")
+                        // Keep the title centered when translated labels are wide.
+                        readonly property bool compact: cancelDownloads.visible
+                            && cancelDownloads.implicitWidth + actions.spacing + labelWidth.advanceWidth
+                                + leftPadding + rightPadding + 28 > (toolbar.width - titleLabel.implicitWidth) / 2 - toolbar.spacing
+                        TextMetrics { id: labelWidth; font: clearHistory.font; text: clearHistory.label }
+                        text: compact ? "" : label
+                        Accessible.name: label
+                        ToolTip.visible: compact && hovered
+                        ToolTip.text: label
+                        icon.name: "edit-clear-history"
+                        enabled: window.downloadQueue.jobs.some(function(job) { return !job.active })
+                        onClicked: if (window.backend) window.backend.clearDownloadHistory()
+                    }
                 }
             }
         }
@@ -303,6 +327,7 @@ Page {
                           : !modelData.active ? ""
                           : modelData.cancelling ? qsTr("Cancelling…")
                           : window.backend && window.backend.review && window.backend.review.jobIndex === modelData.index ? qsTr("Waiting for confirmation")
+                          : modelData.waitingStartup ? ""
                           : modelData.queued ? QueueText.pending(modelData, qsTr("Pending…"), window.rtl)
                           : !(modelData.operations || []).length ? qsTr("Preparing…") : ""
                     textFormat: Text.PlainText; wrapMode: Text.Wrap
@@ -311,6 +336,7 @@ Page {
                     color: modelData.failed ? window.accentTextColor : font.bold ? window.textColor : window.mutedTextColor
                 }
 
+                StartupJobLoading { Layout.fillWidth: true; job: modelData.extensionGroup ? null : modelData }
                 InstallationProgress {
                     objectName: "downloadJobProgress"
                     Layout.fillWidth: true

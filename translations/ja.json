@@ -34,6 +34,8 @@
   "Apps for %1": "%1 のアプリ",
   "Apps were last updated: %1": "アプリの最終更新: %1",
   "Back": "戻る",
+  "Cancel All": "すべてキャンセル",
+  "Cancel all running and queued tasks?": "実行中および待機中のタスクをすべてキャンセルしますか？",
   "Cancel": "キャンセル",
   "Cancelling…": "キャンセル中…",
   "Cannot Connect to Sources": "提供元に接続できません",

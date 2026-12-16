@@ -34,6 +34,8 @@
   "Apps for %1": "Aplikacione për %1",
   "Apps were last updated: %1": "Aplikacionet u përditësuan së fundi: %1",
   "Back": "Prapa",
+  "Cancel All": "Anulo të gjitha",
+  "Cancel all running and queued tasks?": "Të anulohen të gjitha detyrat në ekzekutim dhe në radhë?",
   "Cancel": "Anulo",
   "Cancelling…": "Duke anuluar…",
   "Cannot Connect to Sources": "Nuk mund të lidhet me burimet",

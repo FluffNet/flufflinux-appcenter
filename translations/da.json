@@ -34,6 +34,8 @@
   "Apps for %1": "Apps til %1",
   "Apps were last updated: %1": "Apps blev sidst opdateret: %1",
   "Back": "Tilbage",
+  "Cancel All": "Annuller alle",
+  "Cancel all running and queued tasks?": "Annuller alle igangværende opgaver og opgaver i kø?",
   "Cancel": "Annullér",
   "Cancelling…": "Annullerer…",
   "Cannot Connect to Sources": "Kan ikke forbinde til kilder",

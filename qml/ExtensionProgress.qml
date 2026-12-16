@@ -14,8 +14,10 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         onClicked: window.requestCancelExtensions(group.job.queueBatch)
     }
+    StartupJobLoading { Layout.fillWidth: true; job: group.job }
     PageStatusLabel {
         objectName: "extensionCompletedCount"
+        visible: !group.job || !group.job.waitingStartup
         Layout.fillWidth: true
         horizontalAlignment: group.job && group.job.queued ? Text.AlignHCenter : Text.AlignLeft
         text: !group.job ? "" : (group.job.queued ? qsTranslate("AppCenter","Pending…")+" " : "")

@@ -261,7 +261,7 @@ impl Manager {
         self.command(json!({"command":"defer","action":action}));
     }
     fn busy(&self) -> bool {
-        self.jobs.iter().any(|job| flag(job, "active"))
+        self.jobs.iter().any(|job| flag(job, "active") && !(flag(job,"queued") && flag(job,"waitingStartup")))
             || ["install", "remove", "sources", "desktop", "updates"]
                 .iter()
                 .any(|role| self.tasks.contains_key(*role))
@@ -475,6 +475,11 @@ impl Manager {
                     self.cancel_job(index as usize);
                 }
             }
+            "cancelDownloads" => {
+                if let Some(batch) = arg(0).as_u64() {
+                    self.cancel_downloads(batch);
+                }
+            }
             "retryJob" => {
                 if let Some(index) = arg(0)
                     .as_u64()
@@ -535,6 +540,7 @@ impl Manager {
         self.refresh_after_queue();
         self.refresh_desktop_icons_if_idle();
         self.start_catalog_refresh();
+        self.start_pending_update_check();
         self.finish_envelope(result)
     }
     fn event(&mut self, event: &Value) {

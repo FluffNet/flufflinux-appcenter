@@ -2,6 +2,13 @@ use super::*;
 use crate::backend::{addons, permissions, sizes, sources};
 use std::os::unix::fs::MetadataExt;
 
+fn catalog_sources(app: &Value) -> &[Value] {
+    match rows(&app["sources"]) {
+        [] => std::slice::from_ref(app),
+        variants => variants,
+    }
+}
+
 fn installed_columns(line: &str, line_number: usize) -> Result<[&str; 9], String> {
     let mut columns: Vec<_> = line.split('\t').map(str::trim).collect();
     // Flatpak's table printer trims trailing whitespace, including separators
@@ -39,29 +46,17 @@ impl Manager {
             return Some(request);
         }
         let catalog = self.catalog_app(id).unwrap_or(app);
-        let variants = rows(&catalog["sources"]);
-        let chosen = if variants.is_empty() {
-            catalog
-        } else {
-            variants.iter().find(|candidate| {
-                ["remote", "flatpakRef", "sourceUrl"]
-                    .iter()
-                    .all(|key| candidate[*key] == app[*key])
-            })?
-        };
+        let chosen = catalog_sources(catalog).iter().find(|candidate| {
+            ["remote", "flatpakRef", "sourceUrl"]
+                .iter()
+                .all(|key| candidate[*key] == app[*key])
+        })?;
         let mut request = json!({"action":"install","id":id,"name":app["name"],"installation":"user","flatpakRef":chosen["flatpakRef"],"remote":chosen["remote"],"sourceUrl":chosen["sourceUrl"]});
         // Retain the selected catalog source's known app size if a later
         // metadata read fails offline. Its dependency total must be recalculated.
-        let known_size = chosen["downloadBytes"].as_u64().or_else(|| {
-            if ["remote", "flatpakRef", "sourceUrl"]
-                .iter()
-                .all(|key| chosen[*key] == app[*key])
-            {
-                app["downloadBytes"].as_u64()
-            } else {
-                None
-            }
-        });
+        let known_size = chosen["downloadBytes"]
+            .as_u64()
+            .or_else(|| app["downloadBytes"].as_u64());
         if let Some(size) = known_size {
             request["previewSizes"] = json!({"state":"partial","appBytes":size,"appSize":bytes(size)});
         }
@@ -134,19 +129,15 @@ impl Manager {
             .cloned()
     }
     pub(super) fn install_app(&mut self, app: &Value) {
-        if self.tasks.contains_key("sources") {
-            self.error("Please wait for software sources to finish updating.");
-            return;
-        }
         let id = app_id(app);
         if id.is_empty()
-            || rows(&self.properties["installedApps"])
-                .iter()
-                .any(|app| app_id(app) == id)
+            || (!flag(&self.properties,"installedLoading") && rows(&self.properties["installedApps"])
+                .iter().any(|app| app_id(app) == id))
         {
             return;
         }
-        if let Some(request) = self.install_request(app) {
+        if let Some(mut request) = self.install_request(app) {
+            request["waitingStartup"] = (flag(&self.properties,"installedLoading") || self.catalog_work_pending()).into();
             self.enqueue(request);
         } else {
             self.error(
@@ -375,8 +366,7 @@ impl Manager {
         }
         self.addons_token += 1;
         let id = app_id(&app);
-        let mut parent = self.metadata(id);
-        if let Some(installed) = rows(&self.properties["installedApps"])
+        let parent = if let Some(installed) = rows(&self.properties["installedApps"])
             .iter()
             .find(|installed| {
                 app_id(installed) == id
@@ -384,17 +374,20 @@ impl Manager {
                     && installed["installedRef"] == app["installedRef"]
             })
         {
-            parent = installed.clone();
-            for source in rows(&self.metadata(id)["sources"]) {
-                if source["flatpakRef"] == installed["installedRef"]
-                    && source["remote"] == installed["installedOrigin"]
-                {
-                    parent["addons"] = source["addons"].clone();
-                    parent["sourceUrl"] = source["sourceUrl"].clone();
-                    break;
-                }
+            let mut parent = installed.clone();
+            if let Some(source) = self.catalog_app(id).and_then(|catalog| {
+                catalog_sources(catalog).iter().find(|source| {
+                    source["flatpakRef"] == installed["installedRef"]
+                        && source["remote"] == installed["installedOrigin"]
+                })
+            }) {
+                parent["addons"] = source["addons"].clone();
+                parent["sourceUrl"] = source["sourceUrl"].clone();
             }
-        }
+            parent
+        } else {
+            self.metadata(id)
+        };
         self.set("appAddons", json!({"state":"loading"}));
         self.worker(
             "addons",
@@ -533,6 +526,61 @@ fn scope_arg(scope: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn startup_app()->Value {json!({"id":"org.example.Startup","name":"Startup","remote":"fixture","flatpakRef":"app/org.example.Startup/x86_64/stable","sourceUrl":"file:///tmp/startup-repo","sources":[]})}
+    #[test] fn install_click_queues_once_and_waits_for_inventory(){
+        let app=startup_app();let mut manager=Manager::new(vec![app.clone()]);
+        manager.install_app(&app);manager.install_app(&app);
+        assert_eq!(manager.jobs.len(),1);assert!(flag(&manager.jobs[0],"waitingStartup"));
+        assert!(!manager.tasks.contains_key("install"));assert!(!manager.busy());
+        manager.set("installedLoading",false.into());manager.start_next();
+        assert!(manager.tasks.contains_key("install"));assert!(!flag(&manager.jobs[0],"waitingStartup"));
+    }
+    #[test] fn queued_install_does_not_block_catalog_preparation_and_can_be_cancelled(){
+        let app=startup_app();let mut manager=Manager::new(vec![app.clone()]);
+        manager.catalog.pending=true;manager.install_app(&app);manager.start_catalog_refresh();
+        assert!(manager.tasks.contains_key("sources"),"Queued intent cannot deadlock startup");
+        manager.cancel_job(0);manager.tasks.remove("sources");manager.catalog.pending=false;
+        manager.set("installedLoading",false.into());manager.start_next();
+        assert!(!manager.tasks.contains_key("install"));
+    }
+    #[test] fn startup_install_already_present_does_not_reinstall(){
+        let app=startup_app();let mut manager=Manager::new(vec![app.clone()]);manager.install_app(&app);
+        manager.set("installedApps",json!([{"id":"org.example.Startup","installation":"user"}]));
+        manager.set("installedLoading",false.into());manager.start_next();
+        assert!(!flag(&manager.jobs[0],"active"));assert!(!manager.tasks.contains_key("install"));
+    }
+    #[test]
+    fn compact_and_explicit_sources_validate_installs_and_resolve_installed_addons() {
+        let app = json!({
+            "id": "org.example.App", "remote": "stable", "sources": [],
+            "flatpakRef": "app/org.example.App/x86_64/stable",
+            "sourceUrl": "https://example.org/stable", "downloadBytes": 123,
+            "addons": [{"id": "org.example.App.Plugin"}]
+        });
+        let installed = json!({
+            "id": app["id"], "installedRef": app["flatpakRef"],
+            "installedOrigin": app["remote"], "installation": "user"
+        });
+        for sources in [json!([]), json!([app])] {
+            let mut catalog = app.clone();
+            catalog["sources"] = sources;
+            let mut manager = Manager::new(vec![catalog]);
+            let request = manager.install_request(&app).unwrap();
+            assert_eq!(request["previewSizes"]["appBytes"], 123);
+            let mut stale = app.clone();
+            stale["sourceUrl"] = "https://example.org/old".into();
+            assert!(manager.install_request(&stale).is_none());
+
+            manager.properties["installedApps"] = json!([installed]);
+            manager.request_addons(installed.clone());
+            let command = manager.commands.last().unwrap();
+            let parent: Value = serde_json::from_str(command["args"][1].as_str().unwrap()).unwrap();
+            assert_eq!(parent["sourceUrl"], app["sourceUrl"]);
+            assert_eq!(parent["addons"][0]["id"], "org.example.App.Plugin");
+        }
+    }
+
     #[test]
     fn telegram_install_request_and_worker_keep_the_canonical_id() {
         for id in ["org.telegram.desktop", "org.example.App.desktop", "io.example.desktop.Tool"] {

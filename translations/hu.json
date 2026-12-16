@@ -34,6 +34,8 @@
   "Apps for %1": "Alkalmazások ehhez: %1",
   "Apps were last updated: %1": "Az alkalmazások utolsó frissítése: %1",
   "Back": "Vissza",
+  "Cancel All": "Összes megszakítása",
+  "Cancel all running and queued tasks?": "Megszakítja az összes futó és várakozó feladatot?",
   "Cancel": "Mégse",
   "Cancelling…": "Megszakítás…",
   "Cannot Connect to Sources": "Nem lehet kapcsolódni a forrásokhoz",

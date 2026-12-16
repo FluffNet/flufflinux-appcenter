@@ -34,6 +34,8 @@
   "Apps for %1": "%1 的應用程式",
   "Apps were last updated: %1": "應用程式上次更新時間：%1",
   "Back": "返回",
+  "Cancel All": "全部取消",
+  "Cancel all running and queued tasks?": "要取消所有執行中和排隊等候的工作嗎？",
   "Cancel": "取消",
   "Cancelling…": "正在取消…",
   "Cannot Connect to Sources": "無法連線至來源",

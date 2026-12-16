@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[derive(Clone, Default)]
+#[derive(Clone, Default, PartialEq)]
 pub struct App {
     pub id: String,
     pub name: String,
@@ -530,78 +530,94 @@ fn clean_markup(value: &str) -> String {
     decoded.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-pub(crate) fn escape_json(value: &str) -> String {
-    let mut result = String::with_capacity(value.len() + 2);
-    result.push('"');
-    for c in value.chars() {
-        match c {
-            '"' => result.push_str("\\\""),
-            '\\' => result.push_str("\\\\"),
-            '\n' => result.push_str("\\n"),
-            '\r' => result.push_str("\\r"),
-            '\t' => result.push_str("\\t"),
-            c if c.is_control() => result.push_str(&format!("\\u{:04x}", c as u32)),
-            c => result.push(c),
+impl App {
+    // The full --catalog export keeps its explicit source list. For the GUI
+    // and its cache, an empty list means the app itself is the only source.
+    pub fn into_snapshot(mut self) -> serde_json::Value {
+        if self.sources.len() == 1 {
+            let source = self.sources.pop().unwrap();
+            // Merging two installations can fill missing fields on the parent.
+            // Retain the original source whenever its metadata differs.
+            if source != self {
+                self.sources.push(source);
+            }
         }
+        serde_json::to_value(self).expect("AppStream fields are JSON-compatible")
     }
-    result.push('"');
-    result
+}
+
+impl serde::Serialize for App {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+
+        let search_name = self.name.to_lowercase();
+        let search_summary = self.summary.to_lowercase();
+        let search_description = self.description.to_lowercase();
+        let search_metadata =
+            format!("{} {} {}", self.developer, self.id, self.category).to_lowercase();
+        let search_haystack =
+            format!("{search_name} {search_summary} {search_description} {search_metadata}");
+
+        let mut app = serializer.serialize_struct("App", 26)?;
+        app.serialize_field("id", &self.id)?;
+        app.serialize_field("name", &self.name)?;
+        app.serialize_field("summary", &self.summary)?;
+        app.serialize_field("description", &self.description)?;
+        app.serialize_field("icon", &self.icon)?;
+        app.serialize_field("category", &self.category)?;
+        app.serialize_field("developer", &self.developer)?;
+        app.serialize_field("license", &self.license)?;
+        app.serialize_field("homepage", &self.homepage)?;
+        app.serialize_field("screenshots", &self.screenshots)?;
+        app.serialize_field("searchName", &search_name)?;
+        app.serialize_field("searchSummary", &search_summary)?;
+        app.serialize_field("searchDescription", &search_description)?;
+        app.serialize_field("searchMetadata", &search_metadata)?;
+        app.serialize_field("searchHaystack", &search_haystack)?;
+        app.serialize_field("flatpakRef", &self.flatpak_ref)?;
+        app.serialize_field("remote", &self.remote)?;
+        app.serialize_field("version", &self.version)?;
+        app.serialize_field("sourceUrl", &self.source_url)?;
+        app.serialize_field("sources", &self.sources)?;
+        app.serialize_field("releaseDate", &self.release_date)?;
+        app.serialize_field("releaseTimestamp", &self.release_timestamp)?;
+        app.serialize_field("downloadBytes", &self.download_bytes)?;
+        app.serialize_field("categories", &self.categories)?;
+        app.serialize_field("mimeTypes", &self.mime_types)?;
+        app.serialize_field("addons", &self.addons)?;
+        app.end()
+    }
 }
 
 pub fn to_json(apps: &[App]) -> String {
-    let mut output = String::from("[");
-    for (index, app) in apps.iter().enumerate() {
-        if index > 0 {
-            output.push(',');
-        }
-        let screenshots = app
-            .screenshots
-            .iter()
-            .map(|value| escape_json(value))
-            .collect::<Vec<_>>()
-            .join(",");
-        let search_name = app.name.to_lowercase();
-        let search_summary = app.summary.to_lowercase();
-        let search_description = app.description.to_lowercase();
-        let search_metadata =
-            format!("{} {} {}", app.developer, app.id, app.category).to_lowercase();
-        let search_haystack =
-            format!("{search_name} {search_summary} {search_description} {search_metadata}");
-        output.push_str(&format!(
-            "{{\"id\":{},\"name\":{},\"summary\":{},\"description\":{},\"icon\":{},\"category\":{},\"developer\":{},\"license\":{},\"homepage\":{},\"screenshots\":[{}],\"searchName\":{},\"searchSummary\":{},\"searchDescription\":{},\"searchMetadata\":{},\"searchHaystack\":{},\"flatpakRef\":{},\"remote\":{},\"version\":{},\"sourceUrl\":{},\"sources\":{},\"releaseDate\":{},\"releaseTimestamp\":{},\"downloadBytes\":{}}}",
-            escape_json(&app.id), escape_json(&app.name), escape_json(&app.summary),
-            escape_json(&app.description), escape_json(&app.icon), escape_json(&app.category),
-            escape_json(&app.developer), escape_json(&app.license), escape_json(&app.homepage), screenshots,
-            escape_json(&search_name), escape_json(&search_summary),
-            escape_json(&search_description), escape_json(&search_metadata),
-            escape_json(&search_haystack), escape_json(&app.flatpak_ref), escape_json(&app.remote),
-            escape_json(&app.version), escape_json(&app.source_url), to_json(&app.sources),
-            escape_json(&app.release_date), app.release_timestamp.map(|value| value.to_string()).unwrap_or("null".into()),
-            app.download_bytes.map(|value| value.to_string()).unwrap_or("null".into())
-        ));
-        output.pop();
-        output.push_str(&format!(
-            ",\"categories\":[{}],\"mimeTypes\":[{}],\"addons\":{}}}",
-            app.categories
-                .iter()
-                .map(|v| escape_json(v))
-                .collect::<Vec<_>>()
-                .join(","),
-            app.mime_types
-                .iter()
-                .map(|v| escape_json(v))
-                .collect::<Vec<_>>()
-                .join(","),
-            to_json(&app.addons)
-        ));
-    }
-    output.push(']');
-    output
+    serde_json::to_string(apps).expect("AppStream fields are JSON-compatible")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn snapshot_only_omits_an_identical_single_source() {
+        let mut app = App {
+            id: "org.example.App".into(),
+            name: "Example".into(),
+            remote: "stable".into(),
+            download_bytes: Some(0),
+            ..App::default()
+        };
+        app.sources.push(app.clone());
+        let exported: serde_json::Value = serde_json::from_str(&to_json(&[app.clone()])).unwrap();
+        let compact = app.clone().into_snapshot();
+        assert_eq!(compact, exported[0]["sources"][0]);
+        assert_eq!(compact["sources"], serde_json::json!([]));
+
+        app.summary = "Filled from another installation".into();
+        let snapshot = app.clone().into_snapshot();
+        assert_eq!(snapshot["sources"], exported[0]["sources"]);
+        assert_eq!(snapshot["summary"], app.summary);
+    }
+
     #[test]
     fn addons_match_parent_and_source_without_entering_app_lists() {
         let mut parent = App {
@@ -689,6 +705,7 @@ mod tests {
             .sources
             .iter()
             .all(|source| source.sources.is_empty()));
+        assert_eq!(current.clone().into_snapshot()["sources"].as_array().unwrap().len(), 2);
         assert!(to_json(&[current]).contains("\"sourceUrl\":\"https://example.org/beta\""));
     }
     #[test]
@@ -703,7 +720,7 @@ mod tests {
         ] {
             let app = parse_component(&format!("{prefix}{releases}</component>"), Path::new("/tmp/appstream.xml")).unwrap();
             assert_eq!(app.version, expected);
-            assert!(to_json(&[app]).contains(&format!("\"version\":{}", escape_json(expected))));
+            assert!(to_json(&[app]).contains(&format!("\"version\":{}", serde_json::to_string(expected).unwrap())));
         }
     }
 

@@ -202,7 +202,7 @@ Page {
                 Layout.alignment: Qt.AlignRight
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: page.width - 56
-                enabled: page.checking || (!window.networkOffline && !page.busy
+                enabled: page.checking || (!window.networkOffline
                     && (!page.hasUpdates || page.selected.length > 0))
                 onClicked: {
                     if (page.checking) window.backend.cancelUpdateCheck()
@@ -368,7 +368,7 @@ Page {
                         || ({key: updateKey, name: "", selected: false, remote: "", permissions: {state: "unchanged"}})
                     objectName: "updateRow-" + modelData.key
                     readonly property var job: modelData.extensionGroup ? null : page.jobFor(modelData)
-                    readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
+                    readonly property bool queuedStatus: !!job && job.active && job.queued && !job.waitingStartup && !job.failed && !job.cancelling
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
                     readonly property bool spaciousDetails: !job
                         && (page.updating || modelData.runtime || permissionChanges.state === "unchanged")
@@ -451,10 +451,10 @@ Page {
                             Label {
                                 objectName: updateRow.queuedStatus ? "" : "updateJobStatus"
                                 horizontalAlignment: Text.AlignHCenter
-                                readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
+                                readonly property bool queuedStatus: !!job && job.active && job.queued && !job.waitingStartup && !job.failed && !job.cancelling
                                 // The shared installation display supplies normal
                                 // transfer/deployment details. Keep actionable states.
-                                visible: !!job && !queuedStatus && (!job.active || job.failed || job.error || job.cancelling
+                                visible: !!job && !job.waitingStartup && !queuedStatus && (!job.active || job.failed || job.error || job.cancelling
                                     || !updateProgress.planned || (job.index !== undefined && window.backend.review && window.backend.review.jobIndex === job.index))
                                 text: job ? (queuedStatus ? QueueText.pending(job, qsTranslate("AppCenter", "Pending…"), page.mirrored) : window.jobStatus(job))
                                     + (job.error ? "\n" + window.jobError(job) : "") : ""
@@ -462,6 +462,7 @@ Page {
                                 font.bold: queuedStatus
                                 color: job && job.failed ? window.accentTextColor : queuedStatus ? window.textColor : window.mutedTextColor
                             }
+                            StartupJobLoading { Layout.fillWidth: true; job: updateRow.job }
                             InstallationProgress {
                                 id: updateProgress
                                 objectName: "updateJobProgress"

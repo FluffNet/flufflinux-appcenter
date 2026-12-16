@@ -34,6 +34,8 @@
   "Apps for %1": "Programos: %1",
   "Apps were last updated: %1": "Programos paskutinį kartą atnaujintos: %1",
   "Back": "Atgal",
+  "Cancel All": "Atšaukti viską",
+  "Cancel all running and queued tasks?": "Ar atšaukti visas vykdomas ir eilėje laukiančias užduotis?",
   "Cancel": "Atsisakyti",
   "Cancelling…": "Atšaukiama…",
   "Cannot Connect to Sources": "Nepavyksta prisijungti prie šaltinių",

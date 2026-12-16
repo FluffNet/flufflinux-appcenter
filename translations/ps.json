@@ -34,6 +34,8 @@
   "Apps for %1": "د %1 لپاره کاریالونه",
   "Apps were last updated: %1": "کاریالونه وروستی ځل اوسمهال شوي: %1",
   "Back": "شاته",
+  "Cancel All": "ټول لغوه کړئ",
+  "Cancel all running and queued tasks?": "ټولې روانې او په کتار کې پرتې دندې لغوه شي؟",
   "Cancel": "لغوه کول",
   "Cancelling…": "لغوه کېږي…",
   "Cannot Connect to Sources": "له سرچینو سره اړیکه نه نیول کېږي",

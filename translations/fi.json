@@ -34,6 +34,8 @@
   "Apps for %1": "Sovellukset: %1",
   "Apps were last updated: %1": "Sovellukset päivitettiin viimeksi: %1",
   "Back": "Takaisin",
+  "Cancel All": "Peru kaikki",
+  "Cancel all running and queued tasks?": "Perutaanko kaikki käynnissä ja jonossa olevat tehtävät?",
   "Cancel": "Peru",
   "Cancelling…": "Perutaan…",
   "Cannot Connect to Sources": "Lähteisiin ei saada yhteyttä",

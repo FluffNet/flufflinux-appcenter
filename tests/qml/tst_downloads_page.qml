@@ -19,12 +19,14 @@ TestCase {
         property var installSizes: ({})
         property var launched: null
         property int cancelledIndex: -1
+        property int cancelledBatch: -1
         property int clearCount: 0
         property int clearedIndex: -1
         signal appOpened(var app)
         signal inputError(string message)
         function launchApp(app) { launched = app }
         function cancelJob(index) { cancelledIndex = index }
+        function cancelDownloads(batch) { cancelledBatch = batch }
         function clearDownloadHistory() { ++clearCount; jobs = jobs.filter(job => job.active) }
         function clearFailedJob(index) {
             clearedIndex = index
@@ -69,7 +71,7 @@ TestCase {
         main.showCatalog()
         tryCompare(stack(), "busy", false)
         backend.jobs = []; backend.installedApps = []; backend.review = ({})
-        backend.launched = null; backend.cancelledIndex = -1
+        backend.launched = null; backend.cancelledIndex = -1; backend.cancelledBatch = -1
         backend.clearCount = 0; main.catalog = []
         backend.clearedIndex = -1
     }
@@ -170,6 +172,43 @@ TestCase {
             compare(stack().currentItem.app.id, app.id, "One press/release opens details despite progress updates")
         }
     }
+    function test_cancel_all_tracks_the_confirmed_batch() {
+        main.width = 720
+        const page = stack().currentItem
+        const cancel = findChild(page, "cancelAllDownloadsButton")
+        const dialog = findChild(main, "cancelJobDialog")
+        const running = Object.assign({}, job, {queueBatch: 7})
+        const extension = Object.assign({}, job, {queueBatch: 7, index: 4, queued: true,
+            action: "update", flatpakRef: "runtime/org.example.Extension/x86_64/stable"})
+        backend.jobs = [running, extension]
+        waitForPolish(page)
+        const title = findChild(page, "downloadsTitle")
+        verify(Math.abs(title.mapToItem(page, title.width / 2, 0).x - page.width / 2) < 1)
+        verify(title.mapToItem(page, title.width, 0).x <= cancel.mapToItem(page, 0, 0).x)
+        mouseClick(cancel)
+        tryCompare(dialog, "opened", true)
+        compare(dialog.title, "Cancel All")
+        mouseClick(findChild(dialog, "rejectCancelJobButton"))
+        tryCompare(dialog, "visible", false)
+        compare(backend.cancelledBatch, -1)
+        mouseClick(cancel)
+        tryCompare(dialog, "opened", true)
+        backend.jobs = [extension]
+        confirmCancellation()
+        compare(backend.cancelledBatch, 7)
+        compare(backend.clearCount, 0)
+        backend.jobs = [Object.assign({}, running, {active: false})]
+        verify(!cancel.visible)
+    }
+    function test_cancel_all_dismisses_when_a_new_batch_replaces_the_queue() {
+        backend.jobs = [Object.assign({}, job, {queueBatch: 1})]
+        mouseClick(findChild(stack().currentItem, "cancelAllDownloadsButton"))
+        const dialog = findChild(main, "cancelJobDialog")
+        tryCompare(dialog, "opened", true)
+        backend.jobs = [Object.assign({}, job, {queueBatch: 2})]
+        tryCompare(dialog, "visible", false)
+        compare(backend.cancelledBatch, -1)
+    }
     function test_clear_history_preserves_active_jobs() {
         const clear = findChild(stack().currentItem, "clearDownloadHistoryButton")
         verify(clear.visible && !clear.enabled)
@@ -214,12 +253,12 @@ TestCase {
         const running = Object.assign({}, job, {queuePosition: 2, queueTotal: 5})
         backend.jobs = [running]
         const originalCard = card()
-        compare(findChild(originalCard, "queuePositionLabel").text, "App 2/5")
+        compare(findChild(originalCard, "queuePositionLabel").text, "2/5")
         backend.jobs = [Object.assign({}, running, {queueTotal: 6}),
             Object.assign({}, job, {id: "org.example.Added", index: 9, name: "Added app", queued: true,
                 queuePosition: 6, queueTotal: 6, progress: 0})]
         compare(card(), originalCard)
-        compare(findChild(card(), "queuePositionLabel").text, "App 2/6")
+        compare(findChild(card(), "queuePositionLabel").text, "2/6")
         compare(findChild(stack().currentItem, "downloadJobs").count, 2)
         compare(findChild(card(), "downloadBytesLabel").text, "128.00 MiB / 512.00 MiB (2.30 MiB/s)")
     }

@@ -34,6 +34,8 @@
   "Apps for %1": "Apps voor %1",
   "Apps were last updated: %1": "Apps voor het laatst bijgewerkt: %1",
   "Back": "Terug",
+  "Cancel All": "Alles annuleren",
+  "Cancel all running and queued tasks?": "Alle actieve taken en taken in de wachtrij annuleren?",
   "Cancel": "Annuleren",
   "Cancelling…": "Annuleren…",
   "Cannot Connect to Sources": "Kan geen verbinding maken met bronnen",

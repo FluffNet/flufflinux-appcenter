@@ -34,6 +34,8 @@
   "Apps for %1": "Feidhmchláir do %1",
   "Apps were last updated: %1": "Nuashonraíodh na feidhmchláir go deireanach: %1",
   "Back": "Siar",
+  "Cancel All": "Cealaigh uile",
+  "Cancel all running and queued tasks?": "An bhfuil fonn ort gach tasc atá ar siúl nó sa scuaine a chealú?",
   "Cancel": "Cealaigh",
   "Cancelling…": "Á chur ar ceal…",
   "Cannot Connect to Sources": "Ní féidir ceangal leis na foinsí",

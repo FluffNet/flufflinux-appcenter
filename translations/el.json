@@ -34,6 +34,8 @@
   "Apps for %1": "Εφαρμογές για %1",
   "Apps were last updated: %1": "Τελευταία ενημέρωση εφαρμογών: %1",
   "Back": "Πίσω",
+  "Cancel All": "Ακύρωση όλων",
+  "Cancel all running and queued tasks?": "Να ακυρωθούν όλες οι εργασίες που εκτελούνται ή βρίσκονται σε αναμονή;",
   "Cancel": "Ακύρωση",
   "Cancelling…": "Ακύρωση…",
   "Cannot Connect to Sources": "Αδυναμία σύνδεσης στις πηγές",
