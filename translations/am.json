@@ -34,6 +34,8 @@
   "Apps for %1": "የ%1 መተግበሪያዎች",
   "Apps were last updated: %1": "መተግበሪያዎች ለመጨረሻ ጊዜ የዘመኑት፦ %1",
   "Back": "ተመለስ",
+  "Cancel All": "ሁሉንም ሰርዝ",
+  "Cancel all running and queued tasks?": "በመካሄድ ላይ ያሉ እና ተራቸውን የሚጠብቁ ሁሉንም ተግባራት ይሰርዙ?",
   "Cancel": "ሰርዝ",
   "Cancelling…": "እየሰረዘ ነው…",
   "Cannot Connect to Sources": "ከምንጮች ጋር መገናኘት አልተቻለም",

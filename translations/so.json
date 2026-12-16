@@ -34,6 +34,8 @@
   "Apps for %1": "Abka loogu talagalay %1",
   "Apps were last updated: %1": "Abka markii ugu dambaysay la cusboonaysiiyay: %1",
   "Back": "Dib u noqo",
+  "Cancel All": "Dhammaan jooji",
+  "Cancel all running and queued tasks?": "Ma joojinaysaa dhammaan hawlaha socda iyo kuwa safka ku jira?",
   "Cancel": "Jooji",
   "Cancelling…": "Waa la joojinayaa…",
   "Cannot Connect to Sources": "Lama xiriiri karo ilaha",

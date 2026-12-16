@@ -34,6 +34,8 @@
   "Apps for %1": "Mga app para sa %1",
   "Apps were last updated: %1": "Huling na-update ang mga app: %1",
   "Back": "Bumalik",
+  "Cancel All": "Kanselahin lahat",
+  "Cancel all running and queued tasks?": "Kanselahin ang lahat ng tumatakbo at nakapilang gawain?",
   "Cancel": "Kanselahin",
   "Cancelling…": "Kinakansela…",
   "Cannot Connect to Sources": "Hindi makakonekta sa mga pinagmulan",

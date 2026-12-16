@@ -34,6 +34,8 @@
   "Apps for %1": "Aplicacions per a %1",
   "Apps were last updated: %1": "Darrera actualització de les aplicacions: %1",
   "Back": "Enrere",
+  "Cancel All": "Cancel·la-ho tot",
+  "Cancel all running and queued tasks?": "Voleu cancel·lar totes les tasques en curs i en cua?",
   "Cancel": "Cancel·la",
   "Cancelling…": "S'està cancel·lant…",
   "Cannot Connect to Sources": "No es pot connectar amb les fonts",

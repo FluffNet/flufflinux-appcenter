@@ -34,6 +34,8 @@
   "Apps for %1": "Aplicații pentru %1",
   "Apps were last updated: %1": "Ultima actualizare a aplicațiilor: %1",
   "Back": "Înapoi",
+  "Cancel All": "Anulează tot",
+  "Cancel all running and queued tasks?": "Anulați toate sarcinile în curs de execuție și pe cele din coadă?",
   "Cancel": "Anulează",
   "Cancelling…": "Se anulează…",
   "Cannot Connect to Sources": "Nu se poate conecta la surse",

@@ -96,6 +96,21 @@ TestCase {
         compare(queue.activeCount, 0)
         compare(button.visible, true)
     }
+    function test_queue_button_centers_its_arrow_and_label() {
+        main.showCatalog()
+        const stack = findChild(main, "navigationStack")
+        tryCompare(stack, "busy", false)
+        const button = findChild(stack.currentItem, "downloadsButton")
+        const content = findChild(button, "queueButtonContent")
+        for (const active of [true, false]) {
+            main.downloadQueue.jobs = [job("Firefox", 0.5, active, false)]
+            waitForPolish(button)
+            const center = content.mapToItem(button, content.width / 2, content.height / 2)
+            fuzzyCompare(center.x, button.width / 2, 1)
+            fuzzyCompare(center.y, button.height / 2, 1)
+        }
+        main.downloadQueue.jobs = []
+    }
     function test_only_queued_hides_header_progress() {
         main.showCatalog()
         const stack = findChild(main, "navigationStack")

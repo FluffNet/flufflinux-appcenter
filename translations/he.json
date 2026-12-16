@@ -34,6 +34,8 @@
   "Apps for %1": "יישומים עבור %1",
   "Apps were last updated: %1": "היישומים עודכנו לאחרונה: %1",
   "Back": "חזרה",
+  "Cancel All": "ביטול הכול",
+  "Cancel all running and queued tasks?": "לבטל את כל המשימות הפעילות והממתינות בתור?",
   "Cancel": "ביטול",
   "Cancelling…": "מבטל...",
   "Cannot Connect to Sources": "לא ניתן להתחבר למקורות",

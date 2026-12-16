@@ -34,6 +34,8 @@
   "Apps for %1": "Rakendused: %1",
   "Apps were last updated: %1": "Rakendusi uuendati viimati: %1",
   "Back": "Tagasi",
+  "Cancel All": "Katkesta kõik",
+  "Cancel all running and queued tasks?": "Kas katkestada kõik pooleliolevad ja järjekorras olevad toimingud?",
   "Cancel": "Loobu",
   "Cancelling…": "Katkestamine…",
   "Cannot Connect to Sources": "Allikatega ei saa ühendust",

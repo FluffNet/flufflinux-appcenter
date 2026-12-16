@@ -34,6 +34,8 @@
   "Apps for %1": "Forrit fyrir %1",
   "Apps were last updated: %1": "Forrit voru síðast uppfærð: %1",
   "Back": "Til baka",
+  "Cancel All": "Hætta við allt",
+  "Cancel all running and queued tasks?": "Hætta við öll verkefni í gangi og í biðröð?",
   "Cancel": "Hætta við",
   "Cancelling…": "Hætt við…",
   "Cannot Connect to Sources": "Ekki hægt að tengjast hugbúnaðarlindum",

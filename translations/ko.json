@@ -34,6 +34,8 @@
   "Apps for %1": "%1용 앱",
   "Apps were last updated: %1": "앱의 마지막 업데이트: %1",
   "Back": "뒤로",
+  "Cancel All": "모두 취소",
+  "Cancel all running and queued tasks?": "실행 중이거나 대기 중인 작업을 모두 취소하시겠습니까?",
   "Cancel": "취소",
   "Cancelling…": "취소 중…",
   "Cannot Connect to Sources": "소스에 연결할 수 없음",

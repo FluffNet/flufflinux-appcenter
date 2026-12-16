@@ -34,6 +34,8 @@
   "Apps for %1": "Programi za %1",
   "Apps were last updated: %1": "Programi so bili nazadnje posodobljeni: %1",
   "Back": "Nazaj",
+  "Cancel All": "Prekliči vse",
+  "Cancel all running and queued tasks?": "Ali želite preklicati vsa izvajajoča se opravila in opravila v čakalni vrsti?",
   "Cancel": "Prekliči",
   "Cancelling…": "Preklicevanje…",
   "Cannot Connect to Sources": "Povezava z viri ni mogoča",

@@ -34,6 +34,8 @@
   "Apps for %1": "%1 বিভাগের অ্যাপ",
   "Apps were last updated: %1": "অ্যাপগুলি সর্বশেষ হালনাগাদ হয়েছে: %1",
   "Back": "ফিরুন",
+  "Cancel All": "সব বাতিল করুন",
+  "Cancel all running and queued tasks?": "চলমান ও সারিতে থাকা সব কাজ বাতিল করবেন?",
   "Cancel": "বাতিল",
   "Cancelling…": "বাতিল হচ্ছে…",
   "Cannot Connect to Sources": "উৎসগুলির সঙ্গে সংযোগ করা যাচ্ছে না",
