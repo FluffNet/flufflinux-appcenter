@@ -384,7 +384,7 @@ Page {
                     onProgressCenterChanged: cardMeasure.restart()
                     onCardContentHeightChanged: slotMeasure.restart()
                     Component.onCompleted: slotMeasure.restart()
-                    color: cardHover.hovered && selectionEnabled && !detailsButton.hovered
+                    color: cardHover.hovered && (selectionEnabled || modelData.extensionGroup) && !detailsButton.hovered
                         ? window.cardHoverColor : window.surfaceColor
                     radius: window.cornerRadius; border.color: window.borderColor
                     HoverHandler { id: cardHover }

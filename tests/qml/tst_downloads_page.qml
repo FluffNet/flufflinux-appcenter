@@ -201,7 +201,7 @@ TestCase {
         compare(stack().currentItem, downloads, "Dragging must scroll without opening app details")
         view.cancelFlick()
     }
-    function test_extensions_card_has_no_navigation_or_hover() {
+    function test_extensions_card_hovers_without_navigation() {
         backend.jobs = [Object.assign({}, job, {id:"org.example.Runtime", action:"update", extension:true,
             runtime:true, flatpakRef:"runtime/org.example.Runtime/x86_64/stable", operations:[]})]
         const view = findChild(stack().currentItem, "downloadJobs")
@@ -212,7 +212,10 @@ TestCase {
         compare(item.detailsApp, null)
         verify(!header.enabled); verify(!header.hoverEnabled)
         mouseMove(header)
-        compare(item.background.color, main.surfaceColor)
+        tryCompare(item.background, "color", main.cardHoverColor)
+        compare(header.background.color, Qt.color("transparent"))
+        mouseMove(item, item.width - 5, item.height - 5)
+        compare(item.background.color, main.cardHoverColor)
         const downloads = stack().currentItem
         mouseClick(header)
         mouseClick(item, item.width - 5, item.height - 5)

@@ -155,7 +155,7 @@ Page {
         model: jobRows
         delegate: AbstractButton {
             focusPolicy: Qt.NoFocus
-            hoverEnabled: !!detailsApp
+            hoverEnabled: !!detailsApp || !!modelData.extensionGroup
             id: downloadCard
             readonly property int jobIndex: parent && parent.cardModel ? parent.cardModel.jobIndex : -1
             readonly property real cardContentHeight: implicitHeight
@@ -188,7 +188,7 @@ Page {
             HoverHandler { enabled: !!downloadCard.detailsApp; cursorShape: Qt.PointingHandCursor }
             background: Rectangle {
                 radius: window.cornerRadius
-                color: downloadCard.detailsApp && downloadCard.hovered ? window.cardHoverColor : window.surfaceColor
+                color: (downloadCard.detailsApp || modelData.extensionGroup) && downloadCard.hovered ? window.cardHoverColor : window.surfaceColor
                 border.color: window.borderColor
             }
             contentItem: ColumnLayout {

@@ -302,7 +302,7 @@ TestCase {
         const header = findChild(card, "updateAppDetailsButton")
         verify(!header.enabled); verify(!header.hoverEnabled)
         mouseMove(header)
-        compare(card.color, main.surfaceColor)
+        tryCompare(card, "color", main.cardHoverColor)
         compare(header.background.color, Qt.color("transparent"))
         mouseClick(header)
         compare(stack().depth, 1, "Extensions header must not open an app page")
