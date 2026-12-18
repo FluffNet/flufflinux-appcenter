@@ -384,7 +384,10 @@ Page {
                     onProgressCenterChanged: cardMeasure.restart()
                     onCardContentHeightChanged: slotMeasure.restart()
                     Component.onCompleted: slotMeasure.restart()
-                    color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
+                    color: cardHover.hovered && (selectionEnabled || detailsButton.hovered)
+                        ? window.cardHoverColor : window.surfaceColor
+                    radius: window.cornerRadius; border.color: window.borderColor
+                    HoverHandler { id: cardHover }
                     MouseArea {
                         objectName: "updateSelectionArea"
                         anchors.fill: parent
@@ -418,14 +421,18 @@ Page {
                             objectName: "updateAppDetailsButton"
                             Layout.fillWidth: true
                             focusPolicy: Qt.TabFocus
+                            hoverEnabled: true
                             PointerFocusHandler {}
+                            HoverHandler { enabled: detailsButton.enabled; cursorShape: Qt.PointingHandCursor }
                             enabled: !!updateRow.detailsApp
                             Accessible.name: Bidi.format(qsTranslate("AppCenter", "View details for %1"), [modelData.name], page.mirrored)
                             onClicked: window.openApp(updateRow.detailsApp)
                             background: Rectangle {
-                                color: "transparent"; radius: window.cornerRadius
-                                border.color: detailsButton.visualFocus ? window.accentColor : "transparent"
-                                border.width: detailsButton.visualFocus ? 2 : 0
+                                color: detailsButton.hovered || detailsButton.down ? window.hoverColor : "transparent"
+                                radius: window.cornerRadius
+                                border.color: detailsButton.visualFocus ? window.accentColor
+                                    : detailsButton.hovered ? window.borderColor : "transparent"
+                                border.width: detailsButton.visualFocus ? 2 : detailsButton.hovered ? 1 : 0
                             }
                             contentItem: RowLayout {
                                 spacing: page.updating ? 14 : 8

@@ -496,6 +496,40 @@ TestCase {
             dialog.close(); tryCompare(dialog, "visible", false)
         } finally { main.showCatalog(); tryCompare(stack(), "busy", false); main.contentItem.LayoutMirroring.enabled = false }
     }
+    function test_card_hover_regions_data() {
+        return test_changed_permissions_orange_contrast_data()
+    }
+    function test_card_hover_regions(data) {
+        const oldBackground = main.palette.window, oldForeground = main.palette.windowText
+        main.palette.window = data.background; main.palette.windowText = data.foreground
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        try {
+            open(); ready()
+            const card = findChild(page(), "updateRow-user:Alpha")
+            const header = findChild(card, "updateAppDetailsButton")
+            mouseMove(main, 2, 2)
+            tryCompare(card, "color", main.surfaceColor)
+            mouseMove(header)
+            tryCompare(header, "hovered", true)
+            compare(card.color, main.cardHoverColor)
+            compare(header.background.color, main.hoverColor)
+            compare(header.background.border.width, 1)
+            mouseMove(card, card.width / 2, card.height - 5)
+            tryCompare(header, "hovered", false)
+            compare(card.color, main.cardHoverColor)
+            compare(header.background.color, Qt.color("transparent"))
+            compare(page().selected.length, 2, "Hover does not change selection")
+            mouseMove(main, 2, 2)
+            tryCompare(card, "color", main.surfaceColor)
+            header.forceActiveFocus(Qt.TabFocusReason)
+            verify(header.visualFocus)
+            compare(header.background.border.width, 2)
+            compare(header.background.border.color, main.accentColor)
+        } finally {
+            main.contentItem.LayoutMirroring.enabled = false
+            main.palette.window = oldBackground; main.palette.windowText = oldForeground
+        }
+    }
     function test_card_drag_scroll_does_not_toggle_selection() {
         open()
         const items = []
