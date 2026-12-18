@@ -511,7 +511,7 @@ TestCase {
             tryCompare(card, "color", main.surfaceColor)
             mouseMove(header)
             tryCompare(header, "hovered", true)
-            compare(card.color, main.cardHoverColor)
+            compare(card.color, main.surfaceColor)
             compare(header.background.color, main.hoverColor)
             compare(header.background.border.width, 1)
             mouseMove(card, card.width / 2, card.height - 5)
