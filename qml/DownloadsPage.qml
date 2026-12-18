@@ -191,6 +191,14 @@ Page {
                 && !String(modelData.flatpakRef || "").startsWith("runtime/")
                 && !!installedApp && (!appJob || !appJob.active)
             padding: 12
+            Timer {
+                id: measureRows
+                interval: 0
+                onTriggered: {
+                    if (versionRows.width > 0 && detailsButton.width > 0)
+                        scroll.reserveRows(detailsButton.implicitHeight, versionRows.implicitHeight)
+                }
+            }
             implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
             onClicked: if (detailsApp) window.openApp(detailsApp)
             HoverHandler { enabled: !!downloadCard.detailsApp; cursorShape: Qt.PointingHandCursor }
@@ -211,8 +219,8 @@ Page {
                         Layout.preferredHeight: scroll.headerHeight
                         Layout.fillHeight: false
                         implicitHeight: contentItem.implicitHeight
-                        onImplicitHeightChanged: scroll.reserveRows(implicitHeight, 0)
-                        Component.onCompleted: scroll.reserveRows(implicitHeight, 0)
+                        onImplicitHeightChanged: measureRows.restart()
+                        Component.onCompleted: measureRows.restart()
                         focusPolicy: Qt.TabFocus
                         PointerFocusHandler {}
                         id: detailsButton
@@ -260,10 +268,11 @@ Page {
                         Layout.fillWidth: true
                         Layout.preferredHeight: scroll.versionHeight
                         ColumnLayout {
+                            id: versionRows
                             width: parent.width
                             spacing: 6
-                            onImplicitHeightChanged: scroll.reserveRows(0, implicitHeight)
-                            Component.onCompleted: scroll.reserveRows(0, implicitHeight)
+                            onImplicitHeightChanged: measureRows.restart()
+                            Component.onCompleted: measureRows.restart()
                             Label {
                                 objectName: "downloadJobVersion"
                                 Layout.fillWidth: true
