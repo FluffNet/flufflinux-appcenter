@@ -67,6 +67,8 @@ TestCase {
         waitForRendering(stack().currentItem)
     }
     function cleanup() {
+        main.extensionPreviewCard = null
+        main.extensionProgressOverride = null
         main.contentItem.LayoutMirroring.enabled = main.rtl
         main.showCatalog()
         tryCompare(stack(), "busy", false)
@@ -74,6 +76,46 @@ TestCase {
         backend.launched = null; backend.cancelledIndex = -1; backend.cancelledBatch = -1
         backend.clearCount = 0; main.catalog = []
         backend.clearedIndex = -1
+    }
+    function test_queue_action_alignment_data() {
+        return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
+    }
+    function test_queue_action_alignment(data) {
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        const jobs = [
+            {oldVersion:"1.0", newVersion:"2.0", developer:"Example"},
+            {oldVersion:"2.17.7", newVersion:"2.17.7", queued:true},
+            {name:"Application with a very long title that wraps", newVersion:"3.1"},
+            {action:"install"},
+            {active:false, oldVersion:"1.2", newVersion:"1.3"}
+        ].map((entry, i) => Object.assign({}, job, {index:i, id:"org.example.App"+i, action:"update"}, entry))
+        main.extensionPreviewCard = main.makeExtensionCard([{downloadBytes:1024}])
+        main.extensionProgressOverride = {active:true, started:true, queued:false, completed:1, total:2}
+        backend.jobs = jobs
+        const view = findChild(stack().currentItem, "downloadJobs")
+        tryCompare(view, "count", jobs.length + 1)
+        tryVerify(() => view.itemAtIndex(5) !== null)
+        waitForRendering(view)
+        waitForPolish(view)
+        function top(item, name) { return findChild(item, name).mapToItem(item, 0, 0).y }
+        const actionY = top(view.itemAtIndex(0), "cancelDownloadButton")
+        const versionY = top(view.itemAtIndex(0), "downloadJobVersion")
+        const group = view.itemAtIndex(5)
+        compare(top(group, "cancelExtensionUpdatesButton"), actionY)
+        verify(findChild(group, "cancelExtensionUpdatesButton").visible)
+        verify(actionY > versionY && actionY < 240, "Unexpected action position " + actionY)
+        for (let i = 0; i < jobs.length; ++i) {
+            const item = view.itemAtIndex(i)
+            compare(top(item, i === 4 ? "clearCompletedDownloadButton" : "cancelDownloadButton"), actionY)
+            const label = findChild(item, "downloadJobVersion")
+            if (label.visible) {
+                compare(top(item, "downloadJobVersion"), versionY)
+                verify(versionY + label.contentHeight <= actionY, [i,versionY,label.contentHeight,actionY,view.headerHeight,view.versionHeight].join(","))
+            }
+        }
+        backend.jobs = jobs.map(entry => Object.assign({}, entry, {queued:false, progress:0.8}))
+        waitForPolish(view)
+        compare(top(view.itemAtIndex(1), "cancelDownloadButton"), actionY)
     }
     function test_whole_card_hover() {
         tryVerify(()=>card()!==null)

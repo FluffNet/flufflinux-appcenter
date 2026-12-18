@@ -5,11 +5,13 @@ import "Bidi.js" as Bidi
 ColumnLayout {
     id: group
     property var job: window.extensionProgress
+    property bool inlineCancel: true
+    readonly property bool canCancel: !!job && (job.started === true || job.queued !== true)
     visible: !!job && job.active === true
     spacing: 8
     FluffButton {
-        objectName: "cancelExtensionUpdatesButton"
-        visible: !!group.job && (group.job.started === true || group.job.queued !== true)
+        objectName: group.inlineCancel ? "cancelExtensionUpdatesButton" : ""
+        visible: group.inlineCancel && group.canCancel
         text: qsTranslate("AppCenter", "Cancel"); icon.name: "dialog-cancel"
         Layout.alignment: Qt.AlignHCenter
         onClicked: window.requestCancelExtensions(group.job.queueBatch)
