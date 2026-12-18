@@ -455,6 +455,61 @@ TestCase {
         compare(backend.submitted, ["user:Alpha", "user:Beta"])
         verify(!findChild(page(), "updateActionButton").activeFocus)
     }
+    function test_card_click_regions_data() {
+        return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
+    }
+    function test_card_click_regions(data) {
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        try {
+            open(); ready()
+            let card = findChild(page(), "updateRow-user:Alpha")
+            const version = findChild(card, "updateVersion")
+            mouseClick(version)
+            compare(page().selected.length, 1, "Card details toggle selection once")
+            mouseClick(card, card.width / 2, card.height - 5)
+            compare(page().selected.length, 2, "Empty card space toggles selection")
+            mouseClick(findChild(card, "selectUpdate-user:Alpha"))
+            compare(page().selected.length, 1, "Checkbox must not also activate card selection")
+            backend.busy = true
+            mouseClick(version)
+            compare(page().selected.length, 1, "Busy cards cannot change selection")
+            backend.busy = false
+            for (const target of ["updateAppIcon", "updateAppName", "updateAppPublisher"]) {
+                open(); ready()
+                backend.updates = Object.assign({}, backend.updates, {items: backend.updates.items.map(item => Object.assign({}, item, {developer:"Example publisher"}))})
+                waitForPolish(page())
+                card = findChild(page(), "updateRow-user:Alpha")
+                mouseClick(findChild(card, target))
+                tryCompare(stack(), "depth", 2)
+                compare(main.selectedApp.id, "Alpha", "Header opens the app details")
+                main.goBack(); tryCompare(stack(), "busy", false)
+            }
+            open(); ready()
+            const changed = Object.assign(row("Alpha", "user"), {permissions:{state:"changed",groups:[]}})
+            backend.updates = {state:"ready",items:[changed]}
+            waitForPolish(page())
+            card = findChild(page(), "updateRow-user:Alpha")
+            mouseClick(findChild(card, "viewUpdatePermissionChanges"))
+            compare(page().selected.length, 1, "Permission button must not toggle selection")
+            const dialog = findChild(page(), "appPermissionsDialog")
+            tryCompare(dialog, "opened", true)
+            dialog.close(); tryCompare(dialog, "visible", false)
+        } finally { main.showCatalog(); tryCompare(stack(), "busy", false); main.contentItem.LayoutMirroring.enabled = false }
+    }
+    function test_card_drag_scroll_does_not_toggle_selection() {
+        open()
+        const items = []
+        for (let index = 0; index < 40; ++index) items.push(row("Scroll app " + index, "user"))
+        backend.updates = {state:"ready", items:items}
+        const view = findChild(page(), "updatesList")
+        tryVerify(() => view.contentHeight > view.height)
+        tryVerify(() => view.itemAtIndex(0) !== null)
+        const card = view.itemAtIndex(0)
+        mouseDrag(card, card.width / 2, card.height - 10, 0, -120)
+        tryVerify(() => view.contentY > 0)
+        compare(page().selected.length, 40, "Scrolling must not toggle a card")
+        view.cancelFlick()
+    }
     function test_single_update_all_label() {
         open()
         backend.updates = {state:"ready", items:[row("Alpha", "user")]}

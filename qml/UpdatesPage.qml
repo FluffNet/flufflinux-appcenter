@@ -369,6 +369,11 @@ Page {
                     objectName: "updateRow-" + modelData.key
                     readonly property var job: modelData.extensionGroup ? null : page.jobFor(modelData)
                     readonly property bool queuedStatus: !!job && job.active && job.queued && !job.waitingStartup && !job.failed && !job.cancelling
+                    readonly property bool selectionEnabled: !page.updating && !modelData.extensionGroup
+                        && !page.busy && page.updateData.state === "ready"
+                    readonly property var detailsApp: modelData.runtime || modelData.extensionGroup ? null
+                        : window.findInstalled(modelData) || window.catalogApp(modelData.id)
+                        || Object.assign({summary: "", description: "", screenshots: [], developer: "", category: "", license: "", homepage: ""}, modelData)
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
                     readonly property bool spaciousDetails: !job
                         && (page.updating || modelData.runtime || permissionChanges.state === "unchanged")
@@ -380,6 +385,14 @@ Page {
                     onCardContentHeightChanged: slotMeasure.restart()
                     Component.onCompleted: slotMeasure.restart()
                     color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
+                    MouseArea {
+                        objectName: "updateSelectionArea"
+                        anchors.fill: parent
+                        enabled: updateRow.selectionEnabled
+                        acceptedButtons: Qt.LeftButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: window.backend.selectUpdate(modelData.key, !modelData.selected)
+                    }
                     ColumnLayout {
                         id: contents
                         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12
@@ -395,16 +408,34 @@ Page {
                             id: selectionBox
                             objectName: "selectUpdate-" + modelData.key
                             visible: !page.updating && !modelData.extensionGroup
-                            checked: modelData.selected; enabled: !page.busy && page.updateData.state === "ready"
+                            checked: modelData.selected; enabled: updateRow.selectionEnabled
                             Accessible.name: qsTr("Update %1").arg(modelData.name)
                             onClicked: window.backend.selectUpdate(modelData.key, checked)
                         }
                         }
-                        AppIcon { objectName: "updateAppIcon"; icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
-                        ColumnLayout {
-                            Layout.fillWidth: true; spacing: 2
-                            Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; Layout.minimumWidth: 0; elide: Text.ElideRight; ToolTip.visible: truncated && nameHover.hovered; ToolTip.text: text; HoverHandler { id: nameHover } }
-                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true; maximumLineCount: 2; wrapMode: Text.Wrap }
+                        AbstractButton {
+                            id: detailsButton
+                            objectName: "updateAppDetailsButton"
+                            Layout.fillWidth: true
+                            focusPolicy: Qt.TabFocus
+                            PointerFocusHandler {}
+                            enabled: !!updateRow.detailsApp
+                            Accessible.name: Bidi.format(qsTranslate("AppCenter", "View details for %1"), [modelData.name], page.mirrored)
+                            onClicked: window.openApp(updateRow.detailsApp)
+                            background: Rectangle {
+                                color: "transparent"; radius: window.cornerRadius
+                                border.color: detailsButton.visualFocus ? window.accentColor : "transparent"
+                                border.width: detailsButton.visualFocus ? 2 : 0
+                            }
+                            contentItem: RowLayout {
+                                spacing: page.updating ? 14 : 8
+                                AppIcon { objectName: "updateAppIcon"; icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+                                ColumnLayout {
+                                    Layout.fillWidth: true; spacing: 2
+                                    Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; Layout.minimumWidth: 0; elide: Text.ElideRight; ToolTip.visible: truncated && nameHover.hovered; ToolTip.text: text; HoverHandler { id: nameHover } }
+                                    AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true; maximumLineCount: 2; wrapMode: Text.Wrap }
+                                }
+                            }
                         }
                         }
                         ColumnLayout {
