@@ -421,7 +421,8 @@ Page {
                             objectName: "updateAppDetailsButton"
                             Layout.fillWidth: true
                             focusPolicy: Qt.TabFocus
-                            hoverEnabled: true
+                            hoverEnabled: enabled
+                            Accessible.ignored: !enabled
                             PointerFocusHandler {}
                             HoverHandler { enabled: detailsButton.enabled; cursorShape: Qt.PointingHandCursor }
                             enabled: !!updateRow.detailsApp

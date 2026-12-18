@@ -1,6 +1,7 @@
 import QtQuick
 import "QueueText.js" as QueueText
 import "VersionDisplay.js" as VersionDisplay
+import "Bidi.js" as Bidi
 import QtQuick.Controls
 import QtQuick.Layouts
 
@@ -152,9 +153,9 @@ Page {
             visible: page.visible && size < 1
         }
         model: jobRows
-        delegate: Pane {
-            focusPolicy: Qt.ClickFocus
-            hoverEnabled: true
+        delegate: AbstractButton {
+            focusPolicy: Qt.NoFocus
+            hoverEnabled: !!detailsApp
             id: downloadCard
             readonly property int jobIndex: parent && parent.cardModel ? parent.cardModel.jobIndex : -1
             readonly property real cardContentHeight: implicitHeight
@@ -169,11 +170,11 @@ Page {
             readonly property bool addon: modelData.addon === true
             readonly property var installedApp: window.findInstalled({id: appId,
                 installation: installation || undefined, installedBranch: installedBranch || undefined})
-            readonly property var detailsApp: addon
+            readonly property var detailsApp: modelData.extensionGroup ? null : addon
                 ? window.installedApps.find(item => modelData.parent
                     && item.installedRef === modelData.parent.installedRef
                     && item.installation === modelData.parent.installation) || null
-                : !appId ? null : installedApp
+                : modelData.runtime || String(modelData.flatpakRef || "").startsWith("runtime/") || !appId ? null : installedApp
                 || window.catalogApp(appId)
                 || Object.assign({summary: "", description: "", screenshots: [], developer: "", category: "", license: "", homepage: ""}, modelData)
             readonly property var appJob: window.jobForApp(installedApp)
@@ -182,7 +183,14 @@ Page {
                 && !String(modelData.flatpakRef || "").startsWith("runtime/")
                 && !!installedApp && (!appJob || !appJob.active)
             padding: 12
-            background: Rectangle { radius: window.cornerRadius; color: downloadCard.hovered ? window.cardHoverColor : window.surfaceColor; border.color: window.borderColor }
+            implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
+            onClicked: if (detailsApp) window.openApp(detailsApp)
+            HoverHandler { enabled: !!downloadCard.detailsApp; cursorShape: Qt.PointingHandCursor }
+            background: Rectangle {
+                radius: window.cornerRadius
+                color: downloadCard.detailsApp && downloadCard.hovered ? window.cardHoverColor : window.surfaceColor
+                border.color: window.borderColor
+            }
             contentItem: ColumnLayout {
                 spacing: 10
                 ColumnLayout {
@@ -196,9 +204,10 @@ Page {
                         id: detailsButton
                         objectName: "downloadAppDetailsButton"
                         Layout.fillWidth: true
-                        hoverEnabled: true
+                        hoverEnabled: enabled
+                        Accessible.ignored: !enabled
                         enabled: !!downloadCard.detailsApp
-                        Accessible.name: (modelData.addon ? qsTr("View parent app details for %1") : qsTr("View details for %1")).arg(modelData.name)
+                        Accessible.name: Bidi.format(modelData.addon ? qsTr("View parent app details for %1") : qsTr("View details for %1"), [modelData.name], window.rtl)
                         onClicked: window.openApp(downloadCard.detailsApp)
                         background: Rectangle {
                             color: "transparent"; radius: window.cornerRadius
@@ -231,7 +240,7 @@ Page {
                                 }
                             }
                         }
-                        HoverHandler { cursorShape: detailsButton.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                        HoverHandler { enabled: detailsButton.enabled; cursorShape: Qt.PointingHandCursor }
                     }
                     Label {
                         objectName: "downloadJobVersion"

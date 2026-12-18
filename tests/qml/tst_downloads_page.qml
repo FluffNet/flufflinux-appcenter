@@ -153,6 +153,71 @@ TestCase {
         compare(stack().currentItem, downloads, "Back should return to the same Downloads page")
         compare(backend.jobs.length, 1)
     }
+    function test_whole_card_navigation_data() {
+        const cases = []
+        for (const rtl of [false, true]) for (const target of ["body", "downloadJobVersion", "downloadBytesLabel"])
+            cases.push({tag:(rtl ? "rtl-" : "ltr-") + target, rtl:rtl, target:target})
+        return cases
+    }
+    function test_whole_card_navigation(data) {
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        main.catalog = [Object.assign({}, app, {description:"Card details", screenshots:[]})]
+        backend.jobs = [Object.assign({}, job, {action:"update", oldVersion:"1.0", newVersion:"2.0"})]
+        const downloads = stack().currentItem
+        if (data.target === "body") mouseClick(card(), card().width - 5, card().height - 5)
+        else mouseClick(findChild(card(), data.target))
+        tryCompare(stack(), "busy", false)
+        compare(stack().currentItem.app.id, app.id)
+        compare(stack().currentItem.app.description, "Card details")
+        main.goBack(); tryCompare(stack(), "busy", false)
+        compare(stack().currentItem, downloads)
+        mouseClick(findChild(card(), "cancelDownloadButton"))
+        compare(stack().currentItem, downloads, "Cancel must not open app details")
+        const dialog = findChild(main, "cancelJobDialog")
+        tryCompare(dialog, "opened", true)
+        mouseClick(findChild(dialog, "rejectCancelJobButton"))
+        tryCompare(dialog, "visible", false)
+    }
+    function test_card_drag_scroll_does_not_navigate_data() {
+        return [{tag:"mouse", touch:false}, {tag:"touch", touch:true}]
+    }
+    function test_card_drag_scroll_does_not_navigate(data) {
+        backend.jobs = Array.from({length:40}, (_, index) => Object.assign({}, job, {index:index}))
+        const downloads = stack().currentItem
+        const view = findChild(downloads, "downloadJobs")
+        tryCompare(view, "count", 40)
+        tryVerify(() => view.contentHeight > view.height && view.itemAtIndex(0) !== null)
+        const item = view.itemAtIndex(0), x = item.width - 8, y = item.height - 8
+        if (data.touch) {
+            const sequence = touchEvent(item)
+            sequence.press(0, item, x, y).commit()
+            for (let step = 1; step <= 5; ++step) {
+                sequence.move(0, item, x, y - step * 26).commit()
+                wait(20)
+            }
+            sequence.release(0, item, x, y - 130).commit()
+        } else mouseDrag(item, x, y, 0, -130)
+        tryVerify(() => view.contentY > 0)
+        compare(stack().currentItem, downloads, "Dragging must scroll without opening app details")
+        view.cancelFlick()
+    }
+    function test_extensions_card_has_no_navigation_or_hover() {
+        backend.jobs = [Object.assign({}, job, {id:"org.example.Runtime", action:"update", extension:true,
+            runtime:true, flatpakRef:"runtime/org.example.Runtime/x86_64/stable", operations:[]})]
+        const view = findChild(stack().currentItem, "downloadJobs")
+        tryCompare(view, "count", 1)
+        tryVerify(() => view.itemAtIndex(0) !== null)
+        const item = view.itemAtIndex(0), header = findChild(item, "downloadAppDetailsButton")
+        verify(item.modelData.extensionGroup)
+        compare(item.detailsApp, null)
+        verify(!header.enabled); verify(!header.hoverEnabled)
+        mouseMove(header)
+        compare(item.background.color, main.surfaceColor)
+        const downloads = stack().currentItem
+        mouseClick(header)
+        mouseClick(item, item.width - 5, item.height - 5)
+        compare(stack().currentItem, downloads)
+    }
     function test_progress_updates_preserve_a_pressed_card_data() {
         return [{tag: "icon", object: "downloadAppIcon"}, {tag: "title", object: "downloadAppName"},
                 {tag: "cancel", object: "cancelDownloadButton"}]

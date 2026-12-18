@@ -299,6 +299,13 @@ TestCase {
         verify(page().allSelected)
         const card=findChild(page(),"updatesList").itemAtIndex(2)
         verify(!findChild(card,"selectUpdate-"+group.key).visible)
+        const header = findChild(card, "updateAppDetailsButton")
+        verify(!header.enabled); verify(!header.hoverEnabled)
+        mouseMove(header)
+        compare(card.color, main.surfaceColor)
+        compare(header.background.color, Qt.color("transparent"))
+        mouseClick(header)
+        compare(stack().depth, 1, "Extensions header must not open an app page")
         backend.updates={state:"ready",items:[alpha,Object.assign({},beta,{selected:false}),group]}
         compare(page().selectedApps.length,1)
         compare(page().selectedBytes,300)
