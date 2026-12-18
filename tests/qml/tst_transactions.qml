@@ -484,8 +484,8 @@ TestCase {
         compare(backend.requested, "install:" + app.id)
         verify(contrastRatio(install.background.color, label.color) >= 4.5, "Hover text must remain readable")
         backend.installedLoading = true
-        verify(!install.enabled)
-        compare(install.contentItem.opacity, 0.45)
+        verify(install.enabled)
+        compare(install.contentItem.opacity, 1)
         backend.installedLoading = false
         backend.installedApps = [Object.assign({}, app, {installation: "user"})]
         const open = findChild(page, "openAppButton"), uninstall = findChild(page, "uninstallAppButton")

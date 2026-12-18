@@ -19,7 +19,6 @@ GridLayout {
             objectName: "installAppButton"
             downloadArrow: true
             visible: !buttons.actions.installed && !buttons.actions.running
-            enabled: !window.installedLoading && !(window.backend && window.backend.sourcesBusy)
             text: qsTr("Install")
             icon.name: "download"
             onClicked: window.installApp(buttons.actions.app)

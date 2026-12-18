@@ -2,6 +2,11 @@ use super::*;
 use crate::backend::catalog;
 use std::{path::Path, time::Duration};
 impl Manager {
+    pub(super) fn catalog_work_pending(&self) -> bool {
+        self.tasks.contains_key("sources") || self.tasks.contains_key("catalog")
+            || self.catalog.pending || self.catalog.awaiting || self.catalog.expiry_pending
+    }
+
     fn catalog_expiry_timer(&mut self, interval: u64) {
         self.command(json!({"command":"timer","action":"catalogExpiry","interval":interval}));
     }
@@ -109,7 +114,7 @@ impl Manager {
             && !self.busy()
             && !self.stopping
             && !self.tasks.contains_key("catalog")
-            && !self.jobs.iter().any(|job| flag(job, "active"))
+            && !self.jobs.iter().any(|job| flag(job, "active") && !(flag(job,"queued") && flag(job,"waitingStartup")))
             && !self.catalog.background_refresh
         {
             let background =

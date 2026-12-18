@@ -50,7 +50,8 @@ with tempfile.TemporaryDirectory(prefix="appcenter-mixed-jobs-") as directory:
     runtime = f"{runtime_id}/{arch}/stable"
     removal_runtime_id = "org.example.MixedRemovalRuntime"
     removal_runtime = f"{removal_runtime_id}/{arch}/stable"
-    updates = [f"org.example.MixedUpdate{i:02}" for i in range(12)]
+    update_count=int(os.environ.get("APPCENTER_MIXED_UPDATES","12"))
+    updates = [f"org.example.MixedUpdate{i:02}" for i in range(update_count)]
     removals = [f"org.example.MixedRemove{i:02}" for i in range(12)]
     export(env, root, runtime_id, runtime, 1, True)
     export(env, root, removal_runtime_id, removal_runtime, 1, True)
@@ -70,6 +71,9 @@ with tempfile.TemporaryDirectory(prefix="appcenter-mixed-jobs-") as directory:
     command(env, "flatpak", "build-update-repo", str(root / "repo"))
     target = {app: command(env, "ostree", "--repo=" + str(root / "repo"), "rev-parse", f"app/{app}/{arch}/stable")
               for app in updates}
+    wrapper=root/"Run.qml"
+    wrapper.write_text("import QtQuick\nimport "+json.dumps((project/"tests/integration").as_uri())+" as Tests\nTests.MixedJobsStress { updateCount: "+str(update_count)+" }\n")
+    env["FLUFF_APP_CENTER_QML"]=str(wrapper)
     peak_parent = peak_total = 0
     with (root / "gui.log").open("w+") as log:
         process = subprocess.Popen(["dbus-run-session", "--", binary], env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -152,5 +156,5 @@ with tempfile.TemporaryDirectory(prefix="appcenter-mixed-jobs-") as directory:
     assert original_data.is_symlink() and (protected / "sentinel").read_text().startswith("Never follow")
     assert (root / "declined-data-preserved" / guarded / "config/proof").read_text().endswith(guarded)
     print(json.dumps(dict(sampledGuiPeakKiB=peak_parent, sampledProcessTreePeakKiB=peak_total)))
-    print("PASS: 11 app updates + shared runtime, one queued cancellation, 9 approved removals, 3 declined removals, preserved app data, correct final commits, no unrelated source/system changes")
+    print(f"PASS: {len(updates)-1} app updates + shared runtime, one queued cancellation, 9 approved removals, 3 declined removals, preserved app data, correct final commits, no unrelated source/system changes")
     print("PASS: unsafe symlinked app data produces an explicit failure and preserves the protected target")

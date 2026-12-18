@@ -193,7 +193,7 @@ TestCase {
             tryCompare(cancel, "status", 1)
             ready(); backend.busy = true
             const install = findChild(page(), "updateActionButton")
-            verify(!install.enabled); compare(install.contentItem.opacity, 0.45)
+            verify(install.enabled); compare(install.contentItem.opacity, 1)
             compare(findChild(install, "fluffButtonMonochromeIcon").color, main.textColor)
             main.networkStatus = {state:"offline", ready:true}
             verify(!findChild(root(), "updatesButton").enabled)
@@ -299,6 +299,13 @@ TestCase {
         verify(page().allSelected)
         const card=findChild(page(),"updatesList").itemAtIndex(2)
         verify(!findChild(card,"selectUpdate-"+group.key).visible)
+        const header = findChild(card, "updateAppDetailsButton")
+        verify(!header.enabled); verify(!header.hoverEnabled)
+        mouseMove(header)
+        tryCompare(card, "color", main.cardHoverColor)
+        compare(header.background.color, Qt.color("transparent"))
+        mouseClick(header)
+        compare(stack().depth, 1, "Extensions header must not open an app page")
         backend.updates={state:"ready",items:[alpha,Object.assign({},beta,{selected:false}),group]}
         compare(page().selectedApps.length,1)
         compare(page().selectedBytes,300)
@@ -454,6 +461,95 @@ TestCase {
         mouseClick(all); mouseClick(findChild(page(), "updateActionButton"))
         compare(backend.submitted, ["user:Alpha", "user:Beta"])
         verify(!findChild(page(), "updateActionButton").activeFocus)
+    }
+    function test_card_click_regions_data() {
+        return [{tag:"ltr", rtl:false}, {tag:"rtl", rtl:true}]
+    }
+    function test_card_click_regions(data) {
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        try {
+            open(); ready()
+            let card = findChild(page(), "updateRow-user:Alpha")
+            const version = findChild(card, "updateVersion")
+            mouseClick(version)
+            compare(page().selected.length, 1, "Card details toggle selection once")
+            mouseClick(card, card.width / 2, card.height - 5)
+            compare(page().selected.length, 2, "Empty card space toggles selection")
+            mouseClick(findChild(card, "selectUpdate-user:Alpha"))
+            compare(page().selected.length, 1, "Checkbox must not also activate card selection")
+            backend.busy = true
+            mouseClick(version)
+            compare(page().selected.length, 1, "Busy cards cannot change selection")
+            backend.busy = false
+            for (const target of ["updateAppIcon", "updateAppName", "updateAppPublisher"]) {
+                open(); ready()
+                backend.updates = Object.assign({}, backend.updates, {items: backend.updates.items.map(item => Object.assign({}, item, {developer:"Example publisher"}))})
+                waitForPolish(page())
+                card = findChild(page(), "updateRow-user:Alpha")
+                mouseClick(findChild(card, target))
+                tryCompare(stack(), "depth", 2)
+                compare(main.selectedApp.id, "Alpha", "Header opens the app details")
+                main.goBack(); tryCompare(stack(), "busy", false)
+            }
+            open(); ready()
+            const changed = Object.assign(row("Alpha", "user"), {permissions:{state:"changed",groups:[]}})
+            backend.updates = {state:"ready",items:[changed]}
+            waitForPolish(page())
+            card = findChild(page(), "updateRow-user:Alpha")
+            mouseClick(findChild(card, "viewUpdatePermissionChanges"))
+            compare(page().selected.length, 1, "Permission button must not toggle selection")
+            const dialog = findChild(page(), "appPermissionsDialog")
+            tryCompare(dialog, "opened", true)
+            dialog.close(); tryCompare(dialog, "visible", false)
+        } finally { main.showCatalog(); tryCompare(stack(), "busy", false); main.contentItem.LayoutMirroring.enabled = false }
+    }
+    function test_card_hover_regions_data() {
+        return test_changed_permissions_orange_contrast_data()
+    }
+    function test_card_hover_regions(data) {
+        const oldBackground = main.palette.window, oldForeground = main.palette.windowText
+        main.palette.window = data.background; main.palette.windowText = data.foreground
+        main.contentItem.LayoutMirroring.enabled = data.rtl
+        try {
+            open(); ready()
+            const card = findChild(page(), "updateRow-user:Alpha")
+            const header = findChild(card, "updateAppDetailsButton")
+            mouseMove(main, 2, 2)
+            tryCompare(card, "color", main.surfaceColor)
+            mouseMove(header)
+            tryCompare(header, "hovered", true)
+            compare(card.color, main.surfaceColor)
+            compare(header.background.color, main.hoverColor)
+            compare(header.background.border.width, 1)
+            mouseMove(card, card.width / 2, card.height - 5)
+            tryCompare(header, "hovered", false)
+            compare(card.color, main.cardHoverColor)
+            compare(header.background.color, Qt.color("transparent"))
+            compare(page().selected.length, 2, "Hover does not change selection")
+            mouseMove(main, 2, 2)
+            tryCompare(card, "color", main.surfaceColor)
+            header.forceActiveFocus(Qt.TabFocusReason)
+            verify(header.visualFocus)
+            compare(header.background.border.width, 2)
+            compare(header.background.border.color, main.accentColor)
+        } finally {
+            main.contentItem.LayoutMirroring.enabled = false
+            main.palette.window = oldBackground; main.palette.windowText = oldForeground
+        }
+    }
+    function test_card_drag_scroll_does_not_toggle_selection() {
+        open()
+        const items = []
+        for (let index = 0; index < 40; ++index) items.push(row("Scroll app " + index, "user"))
+        backend.updates = {state:"ready", items:items}
+        const view = findChild(page(), "updatesList")
+        tryVerify(() => view.contentHeight > view.height)
+        tryVerify(() => view.itemAtIndex(0) !== null)
+        const card = view.itemAtIndex(0)
+        mouseDrag(card, card.width / 2, card.height - 10, 0, -120)
+        tryVerify(() => view.contentY > 0)
+        compare(page().selected.length, 40, "Scrolling must not toggle a card")
+        view.cancelFlick()
     }
     function test_single_update_all_label() {
         open()
@@ -938,7 +1034,7 @@ TestCase {
         backend.updates = {state:"ready", items:[]}
         compare(findChild(page(), "updatesEmpty").text, "Your apps are up to date.")
         ready(); backend.busy = true
-        verify(!findChild(page(), "updateActionButton").enabled)
+        verify(findChild(page(), "updateActionButton").enabled)
         verify(!findChild(page(), "selectAllUpdates").enabled)
     }
     function test_unavailable_sources_are_not_offered() {
