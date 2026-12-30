@@ -38,6 +38,48 @@ TestCase {
             main.contentItem.LayoutMirroring.enabled=false
         }
     }
+    function test_installed_scroll_round_trip_data() {
+        return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
+    }
+    function test_installed_scroll_round_trip(data) {
+        const previousHeight=main.height, previousWidth=main.width
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        main.width=1536; main.height=790
+        main.selectedCategory="Installed"
+        const view=findChild(stack.currentItem,"installedList")
+        const apps=[]
+        for(let i=0;i<48;i++) apps.push({
+            id:"org.example.Card"+i, name:"App "+i, developer:"Author", icon:"",
+            installedVersion:"8.1.1", installedSize:"2.01 MiB", installation:"user",
+            installedOrigin:"flathub", installedDate:"29/10/2026 12:07", updatedDate:"19/12/2026 16:22"
+        })
+        try {
+            main.installedApps=apps
+            tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).height===Math.ceil(view.itemAtIndex(0).cardContentHeight))
+            wait(150)
+            const height=view.cardsHeight, extent=view.contentHeight
+            for(let i=0;i<4;i++) {
+                view.positionViewAtEnd()
+                tryVerify(()=>view.itemAtIndex(47) && !view.itemAtIndex(0))
+                wait(120)
+                compare(view.cardsHeight,height)
+                compare(view.contentHeight,extent)
+                view.positionViewAtBeginning()
+                tryVerify(()=>view.itemAtIndex(0) && !view.itemAtIndex(47))
+                wait(120)
+                compare(view.cardsHeight,height)
+                compare(view.contentHeight,extent)
+                compare(view.contentY,0)
+            }
+        } finally {
+            main.installedApps=[]; main.selectedCategory="All Apps"
+            main.contentItem.LayoutMirroring.enabled=false
+            main.height=previousHeight; main.width=previousWidth
+        }
+    }
     function test_shrink_after_long_metadata() {
         main.showCatalog()
         const stack=findChild(main,"navigationStack")
@@ -121,7 +163,7 @@ TestCase {
             waitForPolish(row)
             compare(row.topPadding, 12); compare(row.bottomPadding, 12)
             compare(row.leftPadding, 16); compare(row.rightPadding, 16)
-            tryCompare(row, "height", Math.max(108, row.contentItem.implicitHeight + 24))
+            tryVerify(()=>row.height===Math.ceil(Math.max(170, row.contentItem.implicitHeight + 24)))
             const last = findChild(row, "installedUpdatedDateValue")
             verify(last.visible)
             verify(last.mapToItem(row, 0, last.height).y <= row.height - row.bottomPadding + 1)

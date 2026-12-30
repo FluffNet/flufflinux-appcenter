@@ -25,7 +25,9 @@ Flickable {
     function forceLayout() {
         let height=0
         for(let i=0;i<cards.count;i++) { const slot=cards.itemAt(i); if(slot) height=Math.max(height,slot.measuredHeight) }
-        if (installedCards) window.fitInstalledCardHeight(height)
+        if (installedCards) {
+            if (height > 0) window.fitInstalledCardHeight(height)
+        }
         else window.fitAppCardHeight(height)
         height=installedCards ? window.installedCardHeight : window.appCardHeight
         cardsHeight=height
@@ -51,7 +53,7 @@ Flickable {
             id: slot
             required property var model
             readonly property var card: loader.item
-            property real measuredHeight:170
+            property real measuredHeight: view.installedCards ? 0 : 170
             property bool positioned:false
             width:Math.min(view.width,view.widthFor(model))
             height:view.cardsHeight
@@ -59,7 +61,24 @@ Flickable {
             onMeasuredHeightChanged:layoutTimer.restart()
             Timer {
                 id:measureTimer;interval:0
-                onTriggered:if(loader.item) slot.measuredHeight=loader.item.cardContentHeight
+                // A recreated Installed card can briefly report stacked metadata
+                // before its columns have widths. A premature resize can unload
+                // other cards and leave that temporary height cached offscreen.
+                property real candidate: -1
+                function schedule() {
+                    candidate = -1
+                    restart()
+                }
+                onTriggered: {
+                    if (!loader.item || loader.width <= 0) return
+                    const height = loader.item.cardContentHeight
+                    if (view.installedCards && candidate !== height) {
+                        candidate = height
+                        restart()
+                        return
+                    }
+                    slot.measuredHeight = height
+                }
             }
             Loader {
                 id:loader
@@ -67,10 +86,10 @@ Flickable {
                 anchors.fill:parent
                 active:view.visible && slot.positioned && slot.y+slot.height>=view.contentY-200 && slot.y<=view.contentY+view.height+200
                 sourceComponent:view.delegate
-                onLoaded:measureTimer.restart()
+                onLoaded:measureTimer.schedule()
                 Connections {
                     target:loader.item
-                    function onCardContentHeightChanged() { measureTimer.restart() }
+                    function onCardContentHeightChanged() { measureTimer.schedule() }
                 }
             }
         }
