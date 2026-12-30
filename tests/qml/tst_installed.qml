@@ -38,6 +38,28 @@ TestCase {
             main.contentItem.LayoutMirroring.enabled=false
         }
     }
+    function test_shrink_after_long_metadata() {
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.selectedCategory="Installed"
+        const view=findChild(stack.currentItem,"installedList")
+        const app={id:"org.example.App", name:"AnyDesk", developer:"AnyDesk Software GmbH", icon:"",
+            installation:"user", installedVersion:"8.1.1", installedSize:"2.01 MiB", installedOrigin:"flathub",
+            installedDate:"29/10/2026 12:07", updatedDate:"19/12/2026 16:22"}
+        try {
+            main.installedApps=[Object.assign({},app,{installedOrigin:"long-source-".repeat(12)})]
+            tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).height>350)
+            const tall=main.installedCardHeight
+            main.installedApps=[app]
+            tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).app.installedOrigin==="flathub")
+            const card=view.itemAtIndex(0)
+            waitForPolish(card)
+            tryVerify(()=>card.height<tall && card.height===Math.ceil(Math.max(170,card.cardContentHeight)))
+        } finally {
+            main.installedApps=[];main.selectedCategory="All Apps"
+        }
+    }
     function test_missing_dates_keep_matching_card_heights() {
         main.showCatalog()
         const stack=findChild(main,"navigationStack")
@@ -49,6 +71,8 @@ TestCase {
         tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(1))
         const a=view.itemAtIndex(0),b=view.itemAtIndex(1)
         tryVerify(()=>a.height>=a.cardContentHeight)
+        waitForPolish(a)
+        tryCompare(a, "height", Math.ceil(Math.max(170, a.cardContentHeight, b.cardContentHeight)))
         compare(a.height,b.height)
         verify(!findChild(b,"installedDateValue").visible)
         verify(!findChild(b,"installedUpdatedDateValue").visible)

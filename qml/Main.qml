@@ -7,7 +7,7 @@ ApplicationWindow {
     id: window
     readonly property int appCardWidth: 280
     property real appCardHeight: 264
-    property real installedCardHeight: 264
+    property real installedCardHeight: 170
     // Overrides keep simulated fixtures separate from the native backend.
     property var extensionPreviewRows: null
     property var extensionPreviewCard: null
@@ -65,7 +65,7 @@ ApplicationWindow {
         rows: queueView ? window.queueExtensions : window.updateExtensions
     }
     function fitInstalledCardHeight(height) {
-        if (height > installedCardHeight) installedCardHeight = Math.ceil(height)
+        installedCardHeight = Math.max(170, Math.ceil(height))
     }
     function fitAppCardHeight(height) {
         if (height > appCardHeight) appCardHeight = Math.ceil(height)
