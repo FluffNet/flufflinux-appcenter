@@ -133,7 +133,7 @@ TestCase {
         tryCompare(about, "opened", true)
         compare(findChild(about, "aboutVersion").text, "Version 2026.10")
         const copyright = findChild(about, "aboutCopyright")
-        compare(copyright.text, "Copyright © 2026-2027 FluffNet LLC - MIT License")
+        compare(copyright.text, "Copyright © 2027 FluffNet LLC - MIT License")
         compare(copyright.lineCount, 1)
         const close = findChild(about, "aboutCloseButton")
         waitForRendering(close)
