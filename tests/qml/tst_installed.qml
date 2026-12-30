@@ -38,6 +38,116 @@ TestCase {
             main.contentItem.LayoutMirroring.enabled=false
         }
     }
+    function test_installed_scroll_round_trip_data() {
+        return [{tag:"ltr",rtl:false},{tag:"rtl",rtl:true}]
+    }
+    function test_installed_scroll_round_trip(data) {
+        const previousHeight=main.height, previousWidth=main.width
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.contentItem.LayoutMirroring.enabled=data.rtl
+        main.width=1536; main.height=790
+        main.selectedCategory="Installed"
+        const view=findChild(stack.currentItem,"installedList")
+        const apps=[]
+        for(let i=0;i<48;i++) apps.push({
+            id:"org.example.Card"+i, name:"App "+i, developer:"Author", icon:"",
+            installedVersion:"8.1.1", installedSize:"2.01 MiB", installation:"user",
+            installedOrigin:"flathub", installedDate:"29/10/2026 12:07", updatedDate:"19/12/2026 16:22"
+        })
+        try {
+            main.installedApps=apps
+            tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).height===Math.ceil(view.itemAtIndex(0).cardContentHeight))
+            wait(150)
+            const height=view.cardsHeight, extent=view.contentHeight
+            // A transient increase can evict another delegate and strand its
+            // unpolished height in the grid even if the first card recovers.
+            const heights=[]
+            const recordHeight=()=>heights.push(view.cardsHeight)
+            view.cardsHeightChanged.connect(recordHeight)
+            try {
+                for(let i=0;i<4;i++) {
+                    view.positionViewAtEnd()
+                    tryVerify(()=>view.itemAtIndex(47) && !view.itemAtIndex(0))
+                    wait(120)
+                    compare(view.cardsHeight,height)
+                    compare(view.contentHeight,extent)
+                    view.positionViewAtBeginning()
+                    tryVerify(()=>view.itemAtIndex(0) && !view.itemAtIndex(47))
+                    wait(120)
+                    compare(view.cardsHeight,height)
+                    compare(view.contentHeight,extent)
+                    compare(view.contentY,0)
+                }
+            } finally {
+                view.cardsHeightChanged.disconnect(recordHeight)
+            }
+            compare(heights.length,0,"Unexpected heights " + heights.join(", "))
+        } finally {
+            main.installedApps=[]; main.selectedCategory="All Apps"
+            main.contentItem.LayoutMirroring.enabled=false
+            main.height=previousHeight; main.width=previousWidth
+        }
+    }
+    function test_wheel_recreates_installed_rows() {
+        const oldWidth=main.width, oldHeight=main.height, oldFont=main.font
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.width=1536; main.height=790
+        main.font=Qt.font({family:"DejaVu Sans",pixelSize:15})
+        main.selectedCategory="Installed"
+        const view=findChild(stack.currentItem,"installedList")
+        const apps=[]
+        for(let i=0;i<14;i++) apps.push({
+            id:"org.example.Test"+i,name:"App "+(100+i),developer:"Test",icon:"",
+            installedVersion:"8.1.1",installedSize:"2.01 MiB",installedOrigin:"flathub",
+            installation:"user",installedDate:"29/10/2026 12:07",updatedDate:"19/12/2026 16:22"
+        })
+        const heights=[]
+        const record=()=>heights.push(view.cardsHeight)
+        try {
+            main.installedApps=apps
+            tryVerify(()=>view.itemAtIndex(0) && view.contentHeight>view.height)
+            wait(250)
+            view.cardsHeightChanged.connect(record)
+            for(let i=0;i<4;i++) {
+                mouseWheel(view,100,100,0,-1800)
+                tryVerify(()=>view.atYEnd && !view.itemAtIndex(0))
+                mouseWheel(view,100,100,0,1800)
+                tryVerify(()=>view.atYBeginning && view.itemAtIndex(0))
+                wait(120)
+            }
+            compare(heights.length,0,"Height changed during wheel scrolling: "+heights.join(", "))
+        } finally {
+            view.cardsHeightChanged.disconnect(record)
+            main.installedApps=[]; main.selectedCategory="All Apps"
+            main.width=oldWidth; main.height=oldHeight; main.font=oldFont
+        }
+    }
+    function test_shrink_after_long_metadata() {
+        main.showCatalog()
+        const stack=findChild(main,"navigationStack")
+        tryCompare(stack,"busy",false)
+        main.selectedCategory="Installed"
+        const view=findChild(stack.currentItem,"installedList")
+        const app={id:"org.example.App", name:"AnyDesk", developer:"AnyDesk Software GmbH", icon:"",
+            installation:"user", installedVersion:"8.1.1", installedSize:"2.01 MiB", installedOrigin:"flathub",
+            installedDate:"29/10/2026 12:07", updatedDate:"19/12/2026 16:22"}
+        try {
+            main.installedApps=[Object.assign({},app,{installedOrigin:"long-source-".repeat(12)})]
+            tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).height>350)
+            const tall=main.installedCardHeight
+            main.installedApps=[app]
+            tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(0).app.installedOrigin==="flathub")
+            const card=view.itemAtIndex(0)
+            waitForPolish(card)
+            tryVerify(()=>card.height<tall && card.height===Math.ceil(Math.max(170,card.cardContentHeight)))
+        } finally {
+            main.installedApps=[];main.selectedCategory="All Apps"
+        }
+    }
     function test_missing_dates_keep_matching_card_heights() {
         main.showCatalog()
         const stack=findChild(main,"navigationStack")
@@ -49,6 +159,8 @@ TestCase {
         tryVerify(()=>view.itemAtIndex(0) && view.itemAtIndex(1))
         const a=view.itemAtIndex(0),b=view.itemAtIndex(1)
         tryVerify(()=>a.height>=a.cardContentHeight)
+        waitForPolish(a)
+        tryCompare(a, "height", Math.ceil(Math.max(170, a.cardContentHeight, b.cardContentHeight)))
         compare(a.height,b.height)
         verify(!findChild(b,"installedDateValue").visible)
         verify(!findChild(b,"installedUpdatedDateValue").visible)
@@ -97,7 +209,7 @@ TestCase {
             waitForPolish(row)
             compare(row.topPadding, 12); compare(row.bottomPadding, 12)
             compare(row.leftPadding, 16); compare(row.rightPadding, 16)
-            tryCompare(row, "height", Math.max(108, row.contentItem.implicitHeight + 24))
+            tryVerify(()=>row.height===Math.ceil(Math.max(170, row.contentItem.implicitHeight + 24)))
             const last = findChild(row, "installedUpdatedDateValue")
             verify(last.visible)
             verify(last.mapToItem(row, 0, last.height).y <= row.height - row.bottomPadding + 1)

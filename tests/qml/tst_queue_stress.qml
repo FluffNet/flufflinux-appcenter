@@ -52,7 +52,7 @@ TestCase {
         tryCompare(stack, "busy", false)
         const page = stack.currentItem
         const view = findChild(page, "downloadJobs")
-        compare(view.count, 200)
+        compare(view.count, 201) // 200 app cards plus the grouped extensions card.
         wait(100)
         let liveCards = 0
         for (let index = 0; index < view.count; ++index)

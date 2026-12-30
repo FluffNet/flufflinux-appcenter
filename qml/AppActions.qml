@@ -32,12 +32,13 @@ ColumnLayout {
         Layout.fillWidth: true
         job: actions.job
     }
+    StartupJobLoading { Layout.fillWidth: true; job: actions.job }
     Label {
         objectName: "appJobStatus"
         Layout.fillWidth: true
         // The unified bar already gives all normal install/download details.
         // Keep errors, cancellation, source trust and removal messages visible.
-        visible: !!actions.job && (actions.job.failed === true || (actions.running
+        visible: !!actions.job && !actions.job.waitingStartup && (actions.job.failed === true || (actions.running
                  && (actions.pending || actions.removing || !installationProgress.planned || actions.job.cancelling === true
                      || (window.backend.review && window.backend.review.jobIndex === actions.job.index))))
         text: actions.awaitingRemovalConfirmation ? qsTr("Waiting for confirmation")

@@ -7,7 +7,7 @@ ApplicationWindow {
     id: window
     readonly property int appCardWidth: 280
     property real appCardHeight: 264
-    property real installedCardHeight: 264
+    property real installedCardHeight: 170
     // Overrides keep simulated fixtures separate from the native backend.
     property var extensionPreviewRows: null
     property var extensionPreviewCard: null
@@ -65,7 +65,7 @@ ApplicationWindow {
         rows: queueView ? window.queueExtensions : window.updateExtensions
     }
     function fitInstalledCardHeight(height) {
-        if (height > installedCardHeight) installedCardHeight = Math.ceil(height)
+        installedCardHeight = Math.max(170, Math.ceil(height))
     }
     function fitAppCardHeight(height) {
         if (height > appCardHeight) appCardHeight = Math.ceil(height)
@@ -500,7 +500,7 @@ ApplicationWindow {
             Label { text: qsTr("Discover and manage Flatpak apps on Fluff Linux."); Layout.fillWidth: true; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter }
             Label {
                 objectName: "aboutCopyright"
-                text: qsTr("Copyright © 2026 FluffNet LLC - MIT License")
+                text: qsTr("Copyright © 2027 FluffNet LLC - MIT License")
                 Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
             }

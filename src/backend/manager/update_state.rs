@@ -9,10 +9,14 @@ impl Manager {
             "skipped":[],"progress":0,"target":"","phase":""}));
     }
     pub(super) fn check_updates(&mut self) {
-        if self.busy() || self.stopping {
-            return;
-        }
-        self.merge("updates",json!({"state":"checking","groupExtensions":true,"extensions":[],"progress":0,"phase":"inventory","target":"","items":[],"error":"","skipped":[],"status":"Checking for app updates…"}));
+        if self.stopping || self.properties["updates"]["state"]=="checking" { return; }
+        self.merge("updates",json!({"state":"checking","waitingStartup":true,"groupExtensions":true,"extensions":[],"progress":0,"phase":"inventory","target":"","items":[],"error":"","skipped":[],"status":"Checking for app updates…"}));
+        self.start_pending_update_check();
+    }
+    pub(super) fn start_pending_update_check(&mut self) {
+        if self.stopping || self.properties["updates"]["state"]!="checking" || !flag(&self.properties["updates"],"waitingStartup")
+            || self.busy() || self.catalog_work_pending() { return; }
+        self.merge("updates",json!({"waitingStartup":false}));
         self.update_sources_changed = false;
         self.worker(
             "updates",
@@ -28,7 +32,7 @@ impl Manager {
         if self.properties["updates"]["state"] != "checking" {
             return;
         }
-        self.merge("updates", json!({"state":"cancelled","items":[]}));
+        self.merge("updates", json!({"state":"cancelled","waitingStartup":false,"items":[]}));
         self.transport("updates", "kill", json!({}));
     }
     pub(super) fn select_update(&mut self, key: Option<&str>, selected: bool) {
@@ -49,12 +53,13 @@ impl Manager {
         self.merge("updates", patch);
     }
     pub(super) fn install_updates(&mut self) {
-        if self.properties["updates"]["state"] != "ready" || self.busy() {
+        if self.properties["updates"]["state"] != "ready" || self.stopping {
             return;
         }
         let selected = extensions::requests(rows(&self.properties["updateItems"]));
         for mut row in selected {
             row["action"] = "update".into();
+            row["waitingStartup"] = self.catalog_work_pending().into();
             self.enqueue_request(row);
         }
         self.publish_jobs();
@@ -119,6 +124,19 @@ impl Manager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn update_check_waits_for_catalog_then_starts_once(){
+        let mut manager=Manager::new(vec![]);manager.catalog.pending=true;
+        manager.check_updates();manager.check_updates();
+        assert_eq!(manager.properties["updates"]["state"],"checking");assert!(flag(&manager.properties["updates"],"waitingStartup"));
+        assert!(!manager.tasks.contains_key("updates"));manager.catalog.pending=false;
+        manager.start_pending_update_check();let serial=manager.tasks["updates"].serial;
+        manager.start_pending_update_check();assert_eq!(manager.tasks["updates"].serial,serial);
+    }
+    #[test] fn cancelling_deferred_update_check_prevents_later_start(){
+        let mut manager=Manager::new(vec![]);manager.catalog.pending=true;manager.check_updates();manager.cancel_updates();
+        manager.catalog.pending=false;manager.start_pending_update_check();assert!(!manager.tasks.contains_key("updates"));
+        assert_eq!(manager.properties["updates"]["state"],"cancelled");
+    }
     #[test]
     fn leaving_unused_scan_discards_results_but_keeps_a_started_batch() {
         let mut manager = Manager::new(vec![]);

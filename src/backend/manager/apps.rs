@@ -129,19 +129,15 @@ impl Manager {
             .cloned()
     }
     pub(super) fn install_app(&mut self, app: &Value) {
-        if self.tasks.contains_key("sources") {
-            self.error("Please wait for software sources to finish updating.");
-            return;
-        }
         let id = app_id(app);
         if id.is_empty()
-            || rows(&self.properties["installedApps"])
-                .iter()
-                .any(|app| app_id(app) == id)
+            || (!flag(&self.properties,"installedLoading") && rows(&self.properties["installedApps"])
+                .iter().any(|app| app_id(app) == id))
         {
             return;
         }
-        if let Some(request) = self.install_request(app) {
+        if let Some(mut request) = self.install_request(app) {
+            request["waitingStartup"] = (flag(&self.properties,"installedLoading") || self.catalog_work_pending()).into();
             self.enqueue(request);
         } else {
             self.error(
@@ -531,6 +527,29 @@ fn scope_arg(scope: &str) -> String {
 mod tests {
     use super::*;
 
+    fn startup_app()->Value {json!({"id":"org.example.Startup","name":"Startup","remote":"fixture","flatpakRef":"app/org.example.Startup/x86_64/stable","sourceUrl":"file:///tmp/startup-repo","sources":[]})}
+    #[test] fn install_click_queues_once_and_waits_for_inventory(){
+        let app=startup_app();let mut manager=Manager::new(vec![app.clone()]);
+        manager.install_app(&app);manager.install_app(&app);
+        assert_eq!(manager.jobs.len(),1);assert!(flag(&manager.jobs[0],"waitingStartup"));
+        assert!(!manager.tasks.contains_key("install"));assert!(!manager.busy());
+        manager.set("installedLoading",false.into());manager.start_next();
+        assert!(manager.tasks.contains_key("install"));assert!(!flag(&manager.jobs[0],"waitingStartup"));
+    }
+    #[test] fn queued_install_does_not_block_catalog_preparation_and_can_be_cancelled(){
+        let app=startup_app();let mut manager=Manager::new(vec![app.clone()]);
+        manager.catalog.pending=true;manager.install_app(&app);manager.start_catalog_refresh();
+        assert!(manager.tasks.contains_key("sources"),"Queued intent cannot deadlock startup");
+        manager.cancel_job(0);manager.tasks.remove("sources");manager.catalog.pending=false;
+        manager.set("installedLoading",false.into());manager.start_next();
+        assert!(!manager.tasks.contains_key("install"));
+    }
+    #[test] fn startup_install_already_present_does_not_reinstall(){
+        let app=startup_app();let mut manager=Manager::new(vec![app.clone()]);manager.install_app(&app);
+        manager.set("installedApps",json!([{"id":"org.example.Startup","installation":"user"}]));
+        manager.set("installedLoading",false.into());manager.start_next();
+        assert!(!flag(&manager.jobs[0],"active"));assert!(!manager.tasks.contains_key("install"));
+    }
     #[test]
     fn compact_and_explicit_sources_validate_installs_and_resolve_installed_addons() {
         let app = json!({

@@ -145,7 +145,7 @@ pub(super) fn progress(jobs: &[Value]) -> Value {
     let current=running.copied().unwrap_or(&Value::Null).clone();
     let (batch_completed,batch_total)=counts(jobs_all,batch);
     json!({"queueBatch":batch,"completed":batch_completed,"total":batch_total,"queueTotal":0,
-        "active":active>0,"queued":active>0 && !started,"started":started,"progress":fraction,
+        "active":active>0,"waitingStartup":jobs.iter().any(|job|flag(job,"active") && flag(job,"waitingStartup")),"queued":active>0 && !started,"started":started,"progress":fraction,
         "progressPercent":(fraction*100.0).floor() as u64,
         "operations":[{}],"phase":current["phase"],"progressIndeterminate":flag(&current,"progressIndeterminate"),
         "hasDownload":total>0,"downloadComplete":active>0 && jobs.iter().filter(|job| flag(job,"active")).all(|job| flag(job,"downloadComplete")),

@@ -361,11 +361,25 @@ impl Manager {
     pub(super) fn start_next(&mut self) {
         if self.stopping
             || self.tasks.contains_key("sources")
+            || self.tasks.contains_key("updates")
             || (self.catalog.background_refresh && self.tasks.contains_key("catalog"))
         {
             return;
         }
         for index in 0..self.jobs.len() {
+            if flag(&self.jobs[index],"active") && flag(&self.jobs[index],"waitingStartup") {
+                if self.catalog_work_pending() || (self.jobs[index]["action"]=="install" && flag(&self.properties,"installedLoading")) { continue; }
+                // The installed inventory may have been unknown when clicked.
+                // An app already present needs no duplicate transaction.
+                if self.jobs[index]["action"]=="install" && rows(&self.properties["installedApps"]).iter().any(|app|app_id(app)==app_id(&self.jobs[index])) {
+                    self.patch_job(index,json!({"waitingStartup":false,"active":false,"queued":false,"progress":1,"status":"Complete"}));
+                    self.requests[index]=Value::Null;
+                    self.queue_changed();
+                    continue;
+                }
+                self.requests[index]["waitingStartup"]=false.into();
+                self.patch_job(index,json!({"waitingStartup":false}));
+            }
             let job = &self.jobs[index];
             if !flag(job, "active") {
                 continue;

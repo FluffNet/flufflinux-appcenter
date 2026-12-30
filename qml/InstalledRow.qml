@@ -13,6 +13,13 @@ AbstractButton {
     readonly property bool removalPending: removing && job.removalConfirmed === true && job.queued === true
     readonly property bool removalFailed: !!job && job.action === "uninstall" && job.failed === true
     readonly property real cardContentHeight: Math.max(108, contentItem.implicitHeight + topPadding + bottomPadding)
+    // Recreated delegates can still have zero-width columns before the next
+    // render pass. Resolve the layout before publishing a shared height.
+    function settleLayout() {
+        contentItem.ensurePolished()
+        metadataGrid.ensurePolished()
+        contentItem.ensurePolished()
+    }
     height: window.installedCardHeight
     padding: 16
     topPadding: 12
@@ -26,7 +33,10 @@ AbstractButton {
         id: valueLabel
         property var parts: []
         readonly property real naturalWidth: valueMeasure.advanceWidth
+        readonly property real widestPart: Math.max(firstMeasure.advanceWidth, secondMeasure.advanceWidth)
         TextMetrics { id: valueMeasure; font: valueLabel.font; text: valueLabel.parts.join(" ") }
+        TextMetrics { id: firstMeasure; font: valueLabel.font; text: valueLabel.parts[0] || "" }
+        TextMetrics { id: secondMeasure; font: valueLabel.font; text: valueLabel.parts[1] || "" }
         text: parts.join(naturalWidth > width + 0.5 ? "\n" : " ")
         textFormat: Text.PlainText
         color: window.textColor
@@ -88,11 +98,11 @@ AbstractButton {
                 readonly property real valueWidth: Math.ceil(Math.max.apply(null,
                     [versionValue,sizeValue,sourceValue]
                         .concat(row.app.installedDate ? [installedValue] : [], row.app.updatedDate ? [updatedValue] : [])
-                        .map(label=>label.naturalWidth !== undefined ? label.naturalWidth : label.implicitWidth)))
-                readonly property bool stacked: captionWidth+columnSpacing+valueWidth+2>width
+                        .map(label=>label.widestPart !== undefined ? label.widestPart : label.implicitWidth)))
+                readonly property bool stacked: captionWidth+columnSpacing+valueWidth+2>row.availableWidth
                 columns: stacked ? 1 : 2
                 columnSpacing: 8
-                rowSpacing: 2
+                rowSpacing: stacked ? 1 : 2
                 component Caption: MetadataLabel {
                     Layout.fillWidth: metadataGrid.stacked
                     Layout.minimumWidth: metadataGrid.stacked ? 0 : metadataGrid.captionWidth

@@ -10,7 +10,7 @@ Application state, Flatpak operations, queue management and caching are written
 in Rust. Small native adapters connect Qt/QML and KDE desktop services. Page
 scrolling uses Kirigami while screenshot gestures keep their existing behavior.
 
-The current development candidate is **2026.12-1** (upstream version **2026.12**).
+The current development candidate and displayed app version are **2027.1-1**, matching the package version.
 
 ## Screenshots
 
@@ -179,4 +179,4 @@ Use a disposable development environment for transaction and packaging tests.
 
 App Center is distributed under the [MIT License](LICENSE).
 
-Copyright © 2026 FluffNet LLC
+Copyright © 2027 FluffNet LLC

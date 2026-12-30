@@ -202,7 +202,7 @@ Page {
                 Layout.alignment: Qt.AlignRight
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: page.width - 56
-                enabled: page.checking || (!window.networkOffline && !page.busy
+                enabled: page.checking || (!window.networkOffline
                     && (!page.hasUpdates || page.selected.length > 0))
                 onClicked: {
                     if (page.checking) window.backend.cancelUpdateCheck()
@@ -368,7 +368,12 @@ Page {
                         || ({key: updateKey, name: "", selected: false, remote: "", permissions: {state: "unchanged"}})
                     objectName: "updateRow-" + modelData.key
                     readonly property var job: modelData.extensionGroup ? null : page.jobFor(modelData)
-                    readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
+                    readonly property bool queuedStatus: !!job && job.active && job.queued && !job.waitingStartup && !job.failed && !job.cancelling
+                    readonly property bool selectionEnabled: !page.updating && !modelData.extensionGroup
+                        && !page.busy && page.updateData.state === "ready"
+                    readonly property var detailsApp: modelData.runtime || modelData.extensionGroup ? null
+                        : window.findInstalled(modelData) || window.catalogApp(modelData.id)
+                        || Object.assign({summary: "", description: "", screenshots: [], developer: "", category: "", license: "", homepage: ""}, modelData)
                     readonly property var permissionChanges: modelData.permissions || ({state:"unavailable", groups:[]})
                     readonly property bool spaciousDetails: !job
                         && (page.updating || modelData.runtime || permissionChanges.state === "unchanged")
@@ -379,7 +384,18 @@ Page {
                     onProgressCenterChanged: cardMeasure.restart()
                     onCardContentHeightChanged: slotMeasure.restart()
                     Component.onCompleted: slotMeasure.restart()
-                    color: window.surfaceColor; radius: window.cornerRadius; border.color: window.borderColor
+                    color: cardHover.hovered && (selectionEnabled || modelData.extensionGroup) && !detailsButton.hovered
+                        ? window.cardHoverColor : window.surfaceColor
+                    radius: window.cornerRadius; border.color: window.borderColor
+                    HoverHandler { id: cardHover }
+                    MouseArea {
+                        objectName: "updateSelectionArea"
+                        anchors.fill: parent
+                        enabled: updateRow.selectionEnabled
+                        acceptedButtons: Qt.LeftButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: window.backend.selectUpdate(modelData.key, !modelData.selected)
+                    }
                     ColumnLayout {
                         id: contents
                         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 12
@@ -395,16 +411,39 @@ Page {
                             id: selectionBox
                             objectName: "selectUpdate-" + modelData.key
                             visible: !page.updating && !modelData.extensionGroup
-                            checked: modelData.selected; enabled: !page.busy && page.updateData.state === "ready"
+                            checked: modelData.selected; enabled: updateRow.selectionEnabled
                             Accessible.name: qsTr("Update %1").arg(modelData.name)
                             onClicked: window.backend.selectUpdate(modelData.key, checked)
                         }
                         }
-                        AppIcon { objectName: "updateAppIcon"; icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
-                        ColumnLayout {
-                            Layout.fillWidth: true; spacing: 2
-                            Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; Layout.minimumWidth: 0; elide: Text.ElideRight; ToolTip.visible: truncated && nameHover.hovered; ToolTip.text: text; HoverHandler { id: nameHover } }
-                            AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true; maximumLineCount: 2; wrapMode: Text.Wrap }
+                        AbstractButton {
+                            id: detailsButton
+                            objectName: "updateAppDetailsButton"
+                            Layout.fillWidth: true
+                            focusPolicy: Qt.TabFocus
+                            hoverEnabled: enabled
+                            Accessible.ignored: !enabled
+                            PointerFocusHandler {}
+                            HoverHandler { enabled: detailsButton.enabled; cursorShape: Qt.PointingHandCursor }
+                            enabled: !!updateRow.detailsApp
+                            Accessible.name: Bidi.format(qsTranslate("AppCenter", "View details for %1"), [modelData.name], page.mirrored)
+                            onClicked: window.openApp(updateRow.detailsApp)
+                            background: Rectangle {
+                                color: detailsButton.hovered || detailsButton.down ? window.hoverColor : "transparent"
+                                radius: window.cornerRadius
+                                border.color: detailsButton.visualFocus ? window.accentColor
+                                    : detailsButton.hovered ? window.borderColor : "transparent"
+                                border.width: detailsButton.visualFocus ? 2 : detailsButton.hovered ? 1 : 0
+                            }
+                            contentItem: RowLayout {
+                                spacing: page.updating ? 14 : 8
+                                AppIcon { objectName: "updateAppIcon"; icon: modelData.icon || ""; sourceSize: Qt.size(48, 48); Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+                                ColumnLayout {
+                                    Layout.fillWidth: true; spacing: 2
+                                    Label { objectName: "updateAppName"; horizontalAlignment: Text.AlignLeft; text: modelData.name; textFormat: Text.PlainText; font.pixelSize: 16; font.weight: Font.DemiBold; color: window.textColor; Layout.fillWidth: true; wrapMode: Text.Wrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 14; Layout.minimumWidth: 0; elide: Text.ElideRight; ToolTip.visible: truncated && nameHover.hovered; ToolTip.text: text; HoverHandler { id: nameHover } }
+                                    AppPublisher { objectName: "updateAppPublisher"; app: modelData; horizontalAlignment: Text.AlignLeft; Layout.fillWidth: true; maximumLineCount: 2; wrapMode: Text.Wrap }
+                                }
+                            }
                         }
                         }
                         ColumnLayout {
@@ -451,10 +490,10 @@ Page {
                             Label {
                                 objectName: updateRow.queuedStatus ? "" : "updateJobStatus"
                                 horizontalAlignment: Text.AlignHCenter
-                                readonly property bool queuedStatus: !!job && job.active && job.queued && !job.failed && !job.cancelling
+                                readonly property bool queuedStatus: !!job && job.active && job.queued && !job.waitingStartup && !job.failed && !job.cancelling
                                 // The shared installation display supplies normal
                                 // transfer/deployment details. Keep actionable states.
-                                visible: !!job && !queuedStatus && (!job.active || job.failed || job.error || job.cancelling
+                                visible: !!job && !job.waitingStartup && !queuedStatus && (!job.active || job.failed || job.error || job.cancelling
                                     || !updateProgress.planned || (job.index !== undefined && window.backend.review && window.backend.review.jobIndex === job.index))
                                 text: job ? (queuedStatus ? QueueText.pending(job, qsTranslate("AppCenter", "Pending…"), page.mirrored) : window.jobStatus(job))
                                     + (job.error ? "\n" + window.jobError(job) : "") : ""
@@ -462,6 +501,7 @@ Page {
                                 font.bold: queuedStatus
                                 color: job && job.failed ? window.accentTextColor : queuedStatus ? window.textColor : window.mutedTextColor
                             }
+                            StartupJobLoading { Layout.fillWidth: true; job: updateRow.job }
                             InstallationProgress {
                                 id: updateProgress
                                 objectName: "updateJobProgress"
