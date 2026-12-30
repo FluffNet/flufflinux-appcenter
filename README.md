@@ -179,4 +179,4 @@ Use a disposable development environment for transaction and packaging tests.
 
 App Center is distributed under the [MIT License](LICENSE).
 
-Copyright © 2026 FluffNet LLC
+Copyright © 2026-2027 FluffNet LLC

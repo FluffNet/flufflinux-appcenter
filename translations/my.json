@@ -56,7 +56,7 @@
   "Confirm action": "လုပ်ဆောင်ချက်ကို အတည်ပြုပါ",
   "Connect to a network to browse apps and check for app updates.": "အက်ပ်များကြည့်ရန်နှင့် အပ်ဒိတ်များစစ်ရန် ကွန်ရက်သို့ ချိတ်ဆက်ပါ။",
   "Continue": "ဆက်လုပ်",
-  "Copyright © 2026 FluffNet LLC - MIT License": "မူပိုင်ခွင့် © 2026 FluffNet LLC - MIT လိုင်စင်",
+  "Copyright © 2026-2027 FluffNet LLC - MIT License": "မူပိုင်ခွင့် © 2026-2027 FluffNet LLC - MIT လိုင်စင်",
   "Could not check all app updates. Please try again.": "အက်ပ်အပ်ဒိတ်အားလုံးကို မစစ်ဆေးနိုင်ပါ။ ထပ်ကြိုးစားပါ။",
   "Could not open Flatpak": "Flatpak ကို ဖွင့်မရပါ",
   "Could not verify installed state. Check again.": "ထည့်သွင်းထားသည့် အခြေအနေကို အတည်မပြုနိုင်ပါ။ ထပ်စစ်ပါ။",

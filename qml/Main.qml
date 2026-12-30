@@ -500,7 +500,7 @@ ApplicationWindow {
             Label { text: qsTr("Discover and manage Flatpak apps on Fluff Linux."); Layout.fillWidth: true; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter }
             Label {
                 objectName: "aboutCopyright"
-                text: qsTr("Copyright © 2026 FluffNet LLC - MIT License")
+                text: qsTr("Copyright © 2026-2027 FluffNet LLC - MIT License")
                 Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
             }
