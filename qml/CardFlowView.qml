@@ -61,23 +61,10 @@ Flickable {
             onMeasuredHeightChanged:layoutTimer.restart()
             Timer {
                 id:measureTimer;interval:0
-                // A recreated Installed card can briefly report stacked metadata
-                // before its columns have widths. A premature resize can unload
-                // other cards and leave that temporary height cached offscreen.
-                property real candidate: -1
-                function schedule() {
-                    candidate = -1
-                    restart()
-                }
                 onTriggered: {
                     if (!loader.item || loader.width <= 0) return
-                    const height = loader.item.cardContentHeight
-                    if (view.installedCards && candidate !== height) {
-                        candidate = height
-                        restart()
-                        return
-                    }
-                    slot.measuredHeight = height
+                    if (view.installedCards) loader.item.settleLayout()
+                    slot.measuredHeight = loader.item.cardContentHeight
                 }
             }
             Loader {
@@ -86,10 +73,10 @@ Flickable {
                 anchors.fill:parent
                 active:view.visible && slot.positioned && slot.y+slot.height>=view.contentY-200 && slot.y<=view.contentY+view.height+200
                 sourceComponent:view.delegate
-                onLoaded:measureTimer.schedule()
+                onLoaded:measureTimer.restart()
                 Connections {
                     target:loader.item
-                    function onCardContentHeightChanged() { measureTimer.schedule() }
+                    function onCardContentHeightChanged() { measureTimer.restart() }
                 }
             }
         }

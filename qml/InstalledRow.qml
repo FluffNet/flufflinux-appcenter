@@ -13,6 +13,13 @@ AbstractButton {
     readonly property bool removalPending: removing && job.removalConfirmed === true && job.queued === true
     readonly property bool removalFailed: !!job && job.action === "uninstall" && job.failed === true
     readonly property real cardContentHeight: Math.max(108, contentItem.implicitHeight + topPadding + bottomPadding)
+    // Recreated delegates can still have zero-width columns before the next
+    // render pass. Resolve the layout before publishing a shared height.
+    function settleLayout() {
+        contentItem.ensurePolished()
+        metadataGrid.ensurePolished()
+        contentItem.ensurePolished()
+    }
     height: window.installedCardHeight
     padding: 16
     topPadding: 12
@@ -92,7 +99,7 @@ AbstractButton {
                     [versionValue,sizeValue,sourceValue]
                         .concat(row.app.installedDate ? [installedValue] : [], row.app.updatedDate ? [updatedValue] : [])
                         .map(label=>label.widestPart !== undefined ? label.widestPart : label.implicitWidth)))
-                readonly property bool stacked: captionWidth+columnSpacing+valueWidth+2>width
+                readonly property bool stacked: captionWidth+columnSpacing+valueWidth+2>row.availableWidth
                 columns: stacked ? 1 : 2
                 columnSpacing: 8
                 rowSpacing: stacked ? 1 : 2
